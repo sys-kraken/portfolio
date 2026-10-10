@@ -55,6 +55,9 @@
 
     $('#to-top').addEventListener('click', () => scrollToTarget(0));
 
+    addEventListener('overlay:open', () => { if (lenis) lenis.stop(); });
+    addEventListener('overlay:close', () => { if (lenis && !menu.classList.contains('is-open')) lenis.start(); });
+
     /* ── Text roll links ─────────────────────────────────── */
     $$('[data-roll]').forEach(a => {
         const t = a.textContent.trim();

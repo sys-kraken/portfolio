@@ -194,7 +194,7 @@
 
 /* ─── Direct routes ─────────────────────────── */
 .c-reach { padding-bottom: clamp(80px, 10vw, 130px) }
-.reach-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px }
+.reach-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px }
 .reach-card {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
     padding: 22px;
@@ -219,6 +219,7 @@ a.reach-card:hover, button.reach-card:hover { border-color: rgba(77, 163, 255, .
 @media (max-width: 1024px) {
     .c-grid { grid-template-columns: 1fr }
     .reach-grid { grid-template-columns: repeat(2, 1fr) }
+    .reach-grid > :last-child { grid-column: span 2 }
 }
 
 @media (max-width: 640px) {
@@ -226,6 +227,7 @@ a.reach-card:hover, button.reach-card:hover { border-color: rgba(77, 163, 255, .
     .c-status { font-size: .82rem }
     .term-body { font-size: .76rem; height: 380px; padding: 14px }
     .reach-grid { grid-template-columns: 1fr }
+    .reach-grid > :last-child { grid-column: auto }
     .reach-card { display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 14px; row-gap: 2px; padding: 16px }
     .reach-card .reach-icon { grid-row: 1 / span 2; margin-bottom: 0 }
     .send-btn { width: 100%; justify-content: center }
