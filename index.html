@@ -12,8 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="preload" href="assets/3d/avatar.glb" as="fetch" type="model/gltf-binary" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-    <link rel="stylesheet" href="site.css?v=11">
-    <link rel="stylesheet" href="lab.css?v=11">
+    <link rel="stylesheet" href="site.css?v=13">
+    <link rel="stylesheet" href="lab.css?v=13">
     <noscript>
         <style>
             .loader { display: none !important }
@@ -301,10 +301,43 @@
             </div>
         </section>
 
+        <!-- ── Personal project ──────────────────────── -->
+        <section class="section personal" id="personal">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>02</span>Personal project</div>
+                <article class="feature" data-reveal>
+                    <a class="feature-shot" href="https://globalrisk.site/" target="_blank" rel="noopener" aria-label="Open GlobalRisk (opens in a new tab)">
+                        <div class="feature-bar">
+                            <span class="feature-dots"><i></i><i></i><i></i></span>
+                            <span class="feature-url">globalrisk.site</span>
+                            <span class="feature-live"><i></i>Live</span>
+                        </div>
+                        <img src="./assets/globalrisk.png" alt="GlobalRisk dashboard: a 3D globe of the Asia-Pacific with typhoon tracks, event markers and a Philippines intelligence panel" loading="lazy">
+                    </a>
+                    <div class="feature-info">
+                        <span class="work-num">05</span>
+                        <h3>GlobalRisk</h3>
+                        <p class="work-cat">Live global risk monitor</p>
+                        <p class="feature-desc">A real-time dashboard that plots what is happening around the world — disasters,
+                            conflict, severe weather, flights and satellites — on an interactive globe, with a
+                            country-by-country intelligence view.</p>
+                        <ul class="chips feature-chips">
+                            <li>3D globe + flat map</li><li>Storm tracks &amp; forecast cones</li><li>Live flights</li>
+                            <li>Satellite orbits</li><li>180 countries</li><li>Maritime &amp; energy data</li>
+                        </ul>
+                        <div class="feature-actions">
+                            <a class="btn-pill solid" href="https://globalrisk.site/" target="_blank" rel="noopener">Visit live site <i aria-hidden="true">↗</i></a>
+                            <button class="btn-pill" type="button" onclick="openModal('globalrisk')">Project details</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <!-- ── Behind the builds ─────────────────────── -->
         <section class="section behind" id="lab-cards">
             <div class="shell">
-                <div class="eyebrow" data-reveal><span>02</span>Behind the builds</div>
+                <div class="eyebrow" data-reveal><span>03</span>Behind the builds</div>
                 <h2 class="display sm" data-reveal>Design &amp; <span class="grad">infrastructure</span></h2>
                 <div class="infra-grid">
                     <button class="infra-card" onclick="openModal('design')" data-reveal data-tilt>
@@ -344,7 +377,7 @@
         <!-- ── Stack Lab ─────────────────────────────── -->
         <section class="section" id="network">
             <div class="shell">
-                <div class="eyebrow" data-reveal><span>03</span>Stack Lab</div>
+                <div class="eyebrow" data-reveal><span>04</span>Stack Lab</div>
                 <h2 class="display sm" data-reveal>Trace the <span class="grad">stack</span></h2>
                 <p class="lab-lead" data-reveal>
                     The whole system wired together — design, delivery, automation and the rack it runs
@@ -398,7 +431,7 @@
         <!-- ── Location ──────────────────────────────── -->
         <section class="section" id="location">
             <div class="shell">
-                <div class="eyebrow" data-reveal><span>04</span>Philippines</div>
+                <div class="eyebrow" data-reveal><span>05</span>Philippines</div>
                 <h2 class="display sm" data-reveal>Where I'm <span class="grad">based</span></h2>
                 <div class="map-console" data-reveal>
                     <div class="map-console-bar">
@@ -481,6 +514,7 @@
                     <div class="modal-role-label" id="modal-role-label">My Role</div>
                     <p id="modal-role"></p>
                 </div>
+                <a class="btn-pill solid modal-link" id="modal-link" href="#" target="_blank" rel="noopener" hidden>Visit live site <i aria-hidden="true">↗</i></a>
             </div>
         </div>
     </div>
@@ -493,7 +527,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-    <script src="site.js?v=11"></script>
+    <script src="site.js?v=13"></script>
     <script src="network-lab.js" defer></script>
 </body>
 

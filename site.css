@@ -693,6 +693,61 @@ body::after {
 .work-progress { width: min(100% - var(--gutter) * 2, var(--shell)); margin: 34px auto 0; height: 2px; background: rgba(255, 255, 255, .08); border-radius: 2px; overflow: hidden }
 .work-progress i { display: block; height: 100%; width: 0; background: var(--grad) }
 
+/* ─── Personal project ──────────────────────── */
+.personal { padding-bottom: 0 }
+.feature {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0b0f15, #05070a);
+    transition: border-color .4s;
+}
+.feature:hover { border-color: rgba(77, 163, 255, .45) }
+.feature-shot { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #03060a; border-right: 1px solid var(--border) }
+.feature-bar { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, .03) }
+.feature-dots { display: flex; gap: 6px }
+.feature-dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a3039 }
+.feature-url { flex: 1; text-align: center; font-family: var(--mono); font-size: .74rem; color: var(--text-secondary); padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .04); max-width: 260px; margin-inline: auto }
+.feature-live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #ff6b6b }
+.feature-live i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; animation: live-blink 1.6s steps(1) infinite }
+@keyframes live-blink { 0%, 55% { opacity: 1 } 56%, 100% { opacity: .3 } }
+.feature-shot img { flex: 1; width: 100%; min-height: 0; height: 100%; object-fit: cover; object-position: 40% 30%; transform: scale(1.02); transition: transform 1.4s var(--ease) }
+.feature:hover .feature-shot img { transform: scale(1.07) }
+.feature-info { padding: clamp(24px, 3vw, 42px); display: flex; flex-direction: column }
+.feature-info h3 { margin-top: 18px; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -.04em; line-height: 1 }
+.feature-desc { margin-top: 14px; color: var(--text-secondary) }
+.feature-chips { list-style: none; margin-top: 18px }
+.feature-chips li { padding: 6px 12px; border-radius: 999px; font-size: .8rem; background: rgba(255, 255, 255, .06); border: 1px solid var(--border) }
+.feature-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 26px }
+
+.btn-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-med);
+    font-size: .92rem;
+    font-weight: 500;
+    transition: background .3s, border-color .3s, color .3s, transform .4s var(--ease), box-shadow .4s;
+}
+.btn-pill:hover { border-color: var(--accent); color: var(--accent-2) }
+.btn-pill.solid { background: var(--grad); border-color: transparent; color: #04101c; font-weight: 600 }
+.btn-pill.solid:hover { color: #04101c; transform: translateY(-2px); box-shadow: 0 10px 34px rgba(77, 163, 255, .35) }
+.btn-pill i { font-style: normal }
+.modal-link { align-self: flex-start; margin-top: 4px }
+.modal-link[hidden] { display: none }
+
+@media (max-width: 1024px) {
+    .feature { grid-template-columns: 1fr }
+    .feature-shot { border-right: 0; border-bottom: 1px solid var(--border) }
+    .feature-shot img { flex: none; height: auto; aspect-ratio: 16 / 9 }
+}
+@media (max-width: 640px) {
+    .feature-url { display: none }
+    .feature-actions .btn-pill { flex: 1; justify-content: center }
+}
+
 /* ─── Behind the builds ─────────────────────── */
 .infra-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: clamp(36px, 5vw, 60px) }
 .infra-card { grid-column: span 2; text-align: left; padding: 14px 14px 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--border); transition: border-color .4s; transform-style: preserve-3d; will-change: transform }

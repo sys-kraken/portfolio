@@ -934,6 +934,13 @@
 
     /* ── Project modal ───────────────────────────────────── */
     const modalData = {
+        globalrisk: {
+            name: "GlobalRisk", tag: "Personal Project", image: './assets/globalrisk.png',
+            link: 'https://globalrisk.site/',
+            desc: "A real-time global risk monitor. Reported events — natural disasters, conflict, fires and weather alerts — are plotted as markers on an interactive 3D globe or flat map, with active tropical storms drawn along their track and forecast cone. Live flight and satellite layers sit alongside, and every country opens an intelligence panel with maritime port activity, energy disruptions and the latest news.",
+            roleLabel: "What I built",
+            role: "Designed and built it end to end as a personal project: the data feeds and how they come together, the globe and map layers, storm and orbit rendering, and the country intelligence panels. It runs as a live public site at globalrisk.site."
+        },
         hppygtm: {
             name: "HPPY GTM", icon: 'HG', tag: "Worked Project",
             image: './assets/proj-hppygtm.png',
@@ -1002,6 +1009,9 @@
         $('#modal-desc').textContent = d.desc;
         $('#modal-role').textContent = d.role;
         $('#modal-role-label').textContent = d.roleLabel || 'My Role';
+        const link = $('#modal-link');
+        link.hidden = !d.link;
+        if (d.link) link.href = d.link;
         const media = $('#modal-right');
         media.innerHTML = '';
         if (d.image) {
