@@ -10,8 +10,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="lab.css?v=3">
+    <link rel="preload" href="assets/3d/avatar.glb" as="fetch" type="model/gltf-binary" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="site.css?v=11">
+    <link rel="stylesheet" href="lab.css?v=11">
     <noscript>
         <style>
             .loader { display: none !important }
@@ -39,13 +41,10 @@
         <div class="loader-bar"><i id="loader-bar"></i></div>
     </div>
 
-    <!-- ── Cursor ─────────────────────────────────────── -->
-    <div class="cursor" aria-hidden="true"><i class="cursor-dot"></i><i class="cursor-ring"><span class="cursor-label"></span></i></div>
-
     <!-- ── Nav ───────────────────────────────────────── -->
     <nav class="nav" id="nav">
-        <a href="#home" class="nav-logo" data-cursor="hover" aria-label="Back to top">FT</a>
-        <a href="mailto:tripolefranklin67@gmail.com" class="nav-mail" data-cursor="hover">tripolefranklin67@gmail.com</a>
+        <a href="#home" class="nav-logo" aria-label="Back to top">FT</a>
+        <a href="mailto:tripolefranklin67@gmail.com" class="nav-mail">tripolefranklin67@gmail.com</a>
         <ul class="nav-links">
             <li><a href="#about" data-roll>About</a></li>
             <li><a href="#work" data-roll>Work</a></li>
@@ -53,29 +52,42 @@
             <li><a href="contact.html" data-roll>Contact</a></li>
         </ul>
         <span class="visit-counter" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
-        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="burger-word"><span>Menu</span><span>Close</span></span><span class="burger-icon"><i></i><i></i></span></button>
     </nav>
 
     <div class="menu" id="menu" aria-hidden="true">
-        <a href="#about" class="menu-link"><small>01</small>About</a>
-        <a href="#work" class="menu-link"><small>02</small>Work</a>
-        <a href="#network" class="menu-link"><small>03</small>Lab</a>
-        <a href="contact.html" class="menu-link"><small>04</small>Contact</a>
+        <nav class="menu-links" aria-label="Mobile">
+            <a href="#about" class="menu-link"><small>01</small>About</a>
+            <a href="#work" class="menu-link"><small>02</small>Work</a>
+            <a href="#network" class="menu-link"><small>03</small>Lab</a>
+            <a href="contact.html" class="menu-link"><small>04</small>Contact</a>
+        </nav>
         <div class="menu-foot">
-            <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
-            <span>Danao City, PH</span>
+            <div>
+                <h4>Say hello</h4>
+                <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
+            </div>
+            <div>
+                <h4>Based in</h4>
+                <p>Danao City, Philippines</p>
+            </div>
+            <div class="menu-social">
+                <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+                <a href="mailto:tripolefranklin67@gmail.com" class="mail" aria-label="Email"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a>
+            </div>
         </div>
     </div>
 
     <!-- ── Socials rail ──────────────────────────────── -->
     <aside class="rail" aria-label="Social links">
-        <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub" data-cursor="hover">
+        <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
         </a>
-        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" data-cursor="hover">
+        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
         </a>
-        <a href="mailto:tripolefranklin67@gmail.com" aria-label="Email" data-cursor="hover">
+        <a href="mailto:tripolefranklin67@gmail.com" aria-label="Email">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
         </a>
         <span class="rail-line"></span>
@@ -86,6 +98,8 @@
         <header class="hero" id="home">
             <canvas id="globe" aria-hidden="true"></canvas>
             <div class="hero-glow" aria-hidden="true"></div>
+            <canvas id="avatar" role="img" aria-label="3D avatar of Franklin — click it to make it do a move"></canvas>
+            <span class="avatar-hint" aria-hidden="true"></span>
 
             <div class="hero-inner">
                 <div class="hero-left">
@@ -96,7 +110,7 @@
                     </h1>
                 </div>
 
-                <div class="hero-portrait" data-cursor="hover">
+                <div class="hero-portrait" id="hero-portrait">
                     <div class="portrait-ring" aria-hidden="true"></div>
                     <img src="./assets/franklin-5.jpg" alt="Franklin Tripole">
                     <span class="portrait-status"><i></i>Available for work</span>
@@ -121,10 +135,11 @@
                 <p class="hero-sub">Production websites and web apps — plus the <em>server, network and automation layer</em> they run on.</p>
                 <div class="hero-loc">
                     <span class="pulse"></span>
-                    <span>Danao City, Philippines</span>
+                    <span class="hero-avail">Available for work ·</span>
+                    <span>Danao City, PH</span>
                     <span class="hero-clock" id="hero-clock">--:--</span>
                 </div>
-                <a href="#about" class="scroll-cue" data-cursor="hover" aria-label="Scroll to About">
+                <a href="#about" class="scroll-cue" aria-label="Scroll to About">
                     <span>Scroll</span><i></i>
                 </a>
             </div>
@@ -241,7 +256,7 @@
                     <div class="work-count"><b id="work-idx">01</b> / 04</div>
                 </div>
                 <div class="work-track" id="work-track">
-                    <article class="work-card" onclick="openModal('hppygtm')" data-cursor="view">
+                    <article class="work-card" onclick="openModal('hppygtm')">
                         <div class="work-info">
                             <span class="work-num">01</span>
                             <h3>HPPY GTM</h3>
@@ -251,7 +266,7 @@
                         </div>
                         <div class="work-shot"><img src="./assets/proj-hppygtm.png" alt="HPPY GTM website" loading="lazy"></div>
                     </article>
-                    <article class="work-card" onclick="openModal('ethos')" data-cursor="view">
+                    <article class="work-card" onclick="openModal('ethos')">
                         <div class="work-info">
                             <span class="work-num">02</span>
                             <h3>ethos</h3>
@@ -261,7 +276,7 @@
                         </div>
                         <div class="work-shot"><img src="./assets/proj-heyethos.png" alt="ethos website" loading="lazy"></div>
                     </article>
-                    <article class="work-card" onclick="openModal('hydrogen')" data-cursor="view">
+                    <article class="work-card" onclick="openModal('hydrogen')">
                         <div class="work-info">
                             <span class="work-num">03</span>
                             <h3>Edmonton Region Hydrogen Hub</h3>
@@ -271,7 +286,7 @@
                         </div>
                         <div class="work-shot"><img src="./assets/proj-hyd.png" alt="Edmonton Region Hydrogen Hub website" loading="lazy"></div>
                     </article>
-                    <article class="work-card" onclick="openModal('hppy')" data-cursor="view">
+                    <article class="work-card" onclick="openModal('hppy')">
                         <div class="work-info">
                             <span class="work-num">04</span>
                             <h3>HPPY Hour Agency</h3>
@@ -292,31 +307,31 @@
                 <div class="eyebrow" data-reveal><span>02</span>Behind the builds</div>
                 <h2 class="display sm" data-reveal>Design &amp; <span class="grad">infrastructure</span></h2>
                 <div class="infra-grid">
-                    <button class="infra-card" onclick="openModal('design')" data-reveal data-tilt data-cursor="view">
+                    <button class="infra-card" onclick="openModal('design')" data-reveal data-tilt>
                         <div class="infra-img"><img src="./assets/figma.png" alt="" loading="lazy"></div>
                         <span class="infra-tag">Design</span>
                         <h3>Interface Design</h3>
                         <p>Design files turned into responsive components — spacing, type and states that survive the build.</p>
                     </button>
-                    <button class="infra-card" onclick="openModal('server')" data-reveal data-tilt data-cursor="view">
+                    <button class="infra-card" onclick="openModal('server')" data-reveal data-tilt>
                         <div class="infra-img"><img src="./assets/server.png" alt="" loading="lazy"></div>
                         <span class="infra-tag">Infrastructure</span>
                         <h3>Self-Hosted Server</h3>
                         <p>Bare-metal Linux host running containerised services behind a reverse proxy.</p>
                     </button>
-                    <button class="infra-card" onclick="openModal('networking')" data-reveal data-tilt data-cursor="view">
+                    <button class="infra-card" onclick="openModal('networking')" data-reveal data-tilt>
                         <div class="infra-img"><img src="./assets/networking.png" alt="" loading="lazy"></div>
                         <span class="infra-tag">Networking</span>
                         <h3>Network Architecture</h3>
                         <p>Segmented VLANs, local DNS resolution, and packet-level visibility.</p>
                     </button>
-                    <button class="infra-card" onclick="openModal('vscode')" data-reveal data-tilt data-cursor="view">
+                    <button class="infra-card" onclick="openModal('vscode')" data-reveal data-tilt>
                         <div class="infra-img"><img src="./assets/vscode.png" alt="" loading="lazy"></div>
                         <span class="infra-tag">Workflow</span>
                         <h3>Development Environment</h3>
                         <p>Linting, formatting, and version control enforced at the editor level.</p>
                     </button>
-                    <button class="infra-card" onclick="openModal('n8n')" data-reveal data-tilt data-cursor="view">
+                    <button class="infra-card" onclick="openModal('n8n')" data-reveal data-tilt>
                         <div class="infra-img"><img src="./assets/n8n.png" alt="" loading="lazy"></div>
                         <span class="infra-tag">Automation</span>
                         <h3>Workflow Automation</h3>
@@ -398,18 +413,10 @@
                             <span class="hud-corner tr"></span>
                             <span class="hud-corner bl"></span>
                             <span class="hud-corner br"></span>
-                            <span class="hud-reticle">
-                                <i class="r-ring r1"></i>
-                                <i class="r-ring r2"></i>
-                                <i class="r-ring r3"></i>
-                                <i class="r-ping"></i>
-                                <i class="r-cross"></i>
-                                <i class="r-dot"></i>
-                            </span>
                             <span class="hud-tag t1">SUBJECT&nbsp;/&nbsp;F. TRIPOLE</span>
                             <span class="hud-tag t2">LAT 10.5199&deg;N &nbsp; LNG 124.0272&deg;E</span>
                             <span class="hud-tag t3">SIG&nbsp;<b>LOCKED</b></span>
-                            <span class="hud-tag t4">MODE&nbsp;<b>HYBRID-SAT</b> &middot; ZM&nbsp;<b id="mc-zoom">6</b></span>
+                            <span class="hud-tag t4">MODE&nbsp;<b>SAT</b> &middot; ZM&nbsp;<b id="mc-zoom">6</b></span>
                         </div>
                     </div>
                     <div class="map-console-bar foot">
@@ -425,7 +432,7 @@
     <footer class="footer" id="contact">
         <div class="shell">
             <p class="footer-kicker" data-reveal>Got a project, a build, or a broken pipeline?</p>
-            <a href="contact.html" class="footer-cta" data-cursor="view" data-magnetic>
+            <a href="contact.html" class="footer-cta" data-magnetic>
                 <span class="footer-cta-line">Let's build</span>
                 <span class="footer-cta-line"><span class="grad">something</span> <i class="footer-cta-arrow">→</i></span>
             </a>
@@ -433,7 +440,7 @@
             <div class="footer-grid">
                 <div>
                     <h4>Email</h4>
-                    <button class="copy-mail" id="copy-mail" data-cursor="hover">
+                    <button class="copy-mail" id="copy-mail">
                         <span>tripolefranklin67@gmail.com</span>
                         <small id="copy-state">Click to copy</small>
                     </button>
@@ -455,7 +462,7 @@
             <div class="footer-base">
                 <span>Designed &amp; developed by <b>Franklin Tripole</b></span>
                 <span>&copy; 2026</span>
-                <button class="to-top" id="to-top" data-cursor="hover">Back to top ↑</button>
+                <button class="to-top" id="to-top">Back to top ↑</button>
             </div>
         </div>
         <div class="footer-giant" aria-hidden="true">TRIPOLE</div>
@@ -464,7 +471,7 @@
     <!-- ── Project modal ─────────────────────────────── -->
     <div class="modal" id="proj-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal()" aria-label="Close" data-cursor="hover">✕</button>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
             <div class="modal-media-wrap" id="modal-right"></div>
             <div class="modal-copy">
                 <div class="modal-tag" id="modal-tag"></div>
@@ -482,8 +489,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-    <script src="site.js?v=3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="site.js?v=11"></script>
     <script src="network-lab.js" defer></script>
 </body>
 

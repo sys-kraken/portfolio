@@ -20,7 +20,7 @@
     const narrowQuery = matchMedia('(max-width: 700px)');
 
     const C = {
-        violet: '#a78bfa', amber: '#f59e0b', green: '#22c55e', slate: '#cbd5e1',
+        teal: '#2dd4bf', amber: '#f59e0b', green: '#22c55e', slate: '#cbd5e1',
         sky: '#38bdf8', yellow: '#eab308', rose: '#fb7185', blue: '#3b82f6'
     };
 
@@ -65,7 +65,7 @@
                 { id: 'edge', label: 'Edge / CDN', sub: 'Cloudflare · TLS · caching' }
             ],
             links: ['Design handoff', 'Deploy to edge'],
-            linkColors: [C.violet, C.amber],
+            linkColors: [C.teal, C.amber],
             leaves: [
                 { id: 'desktop', label: 'Desktop', sub: '1440px layout', color: C.green, wire: 'Desktop breakpoint' },
                 { id: 'tablet', label: 'Tablet', sub: '768px layout', color: C.slate, wire: 'Tablet breakpoint' },
@@ -83,7 +83,7 @@
                 { id: 'n8n', label: 'n8n Workflow', sub: 'Branch · transform · retry' }
             ],
             links: ['Form submit', 'Trigger workflow'],
-            linkColors: [C.sky, C.violet],
+            linkColors: [C.sky, C.teal],
             leaves: [
                 { id: 'sheet', label: 'Google Sheets', sub: 'Row appended', color: C.green, wire: 'Store the lead' },
                 { id: 'telegram', label: 'Telegram', sub: 'Instant notification', color: C.sky, wire: 'Notify me' },
@@ -279,7 +279,7 @@
             const fromForm = isNarrow ? 'n8n.iBot' : 'n8n.iTop';
 
             cables.push(
-                { id: 'f1', a: 'design.out', b: 'platform.in', color: C.violet, label: 'Design handoff' },
+                { id: 'f1', a: 'design.out', b: 'platform.in', color: C.teal, label: 'Design handoff' },
                 { id: 'f2', a: 'platform.out', b: 'edge.in', color: C.amber, label: 'Deploy to edge' },
                 { id: 'f3', a: 'edge.o0', b: 'clients.in', color: C.green, label: 'Served to visitors' },
                 { id: 'f4', a: 'edge.o1', b: 'form.in', color: C.rose, label: 'Form endpoint' },

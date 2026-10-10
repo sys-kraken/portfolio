@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    Franklin Tripole — portfolio interactions
-   Preloader, smooth scroll, cursor, 3D globe, scroll-driven
+   Preloader, smooth scroll, 3D globe, scroll-driven
    sections, physics tech stack, modals, map, counters.
    ═══════════════════════════════════════════════════════════ */
 (function () {
@@ -78,6 +78,7 @@
         if (lenis) open ? lenis.stop() : lenis.start();
     });
     $$('.menu-link').forEach(l => l.addEventListener('click', closeMenu));
+    matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
 
     /* ── Nav: stuck, hide on scroll down, scroll-spy ─────── */
     const nav = $('#nav');
@@ -100,33 +101,6 @@
         if (l) l.classList.add('is-active');
     }), { rootMargin: '-45% 0px -50% 0px' });
     spyLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
-
-    /* ── Cursor ──────────────────────────────────────────── */
-    if (finePointer) {
-        const cur = $('.cursor');
-        const dot = $('.cursor-dot');
-        const ring = $('.cursor-ring');
-        const label = $('.cursor-label');
-        let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-        addEventListener('pointermove', e => {
-            mx = e.clientX; my = e.clientY;
-            dot.style.transform = `translate(${mx}px, ${my}px)`;
-            cur.classList.remove('is-hidden');
-        }, { passive: true });
-        document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
-        (function loop() {
-            rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-            ring.style.transform = `translate(${rx}px, ${ry}px)`;
-            requestAnimationFrame(loop);
-        })();
-        document.addEventListener('pointerover', e => {
-            const t = e.target.closest('[data-cursor], a, button, .lab-tab, .nl-cable');
-            cur.classList.remove('is-hover', 'is-view');
-            if (!t) return;
-            if (t.dataset.cursor === 'view') { cur.classList.add('is-view'); label.textContent = 'View'; }
-            else cur.classList.add('is-hover');
-        });
-    }
 
     /* ── Magnetic elements ───────────────────────────────── */
     if (finePointer && !reduced) {
@@ -215,7 +189,7 @@
 
         const pos = new Float32Array(N * 3);
         const col = new Float32Array(N * 3);
-        const c1 = new THREE.Color('#c2a4ff'), c2 = new THREE.Color('#ff8fd8'), c3 = new THREE.Color('#6b4bd8');
+        const c1 = new THREE.Color('#7cc4ff'), c2 = new THREE.Color('#22d3ee'), c3 = new THREE.Color('#2563eb');
         pts.forEach((p, i) => {
             pos.set([p.x, p.y, p.z], i * 3);
             const c = Math.random() < 0.08 ? c2 : (Math.random() < 0.5 ? c1 : c3);
@@ -244,7 +218,7 @@
         const lg = new THREE.BufferGeometry();
         lg.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
         group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
-            color: 0x8a5cff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false
+            color: 0x3b82f6, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false
         })));
 
         // Arcs with travelling packets
@@ -258,7 +232,7 @@
             const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
             const ag = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
             group.add(new THREE.Line(ag, new THREE.LineBasicMaterial({
-                color: 0xc481ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false
+                color: 0x4da3ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false
             })));
             const pk = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: sprite, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
@@ -272,7 +246,7 @@
         [[1.25, 0.5, 0.2], [1.38, -0.6, 0.9]].forEach(([s, rx, rz]) => {
             const cg = new THREE.BufferGeometry().setFromPoints(
                 new THREE.EllipseCurve(0, 0, R * s, R * s, 0, Math.PI * 2).getPoints(160).map(p => new THREE.Vector3(p.x, p.y, 0)));
-            const ring = new THREE.LineLoop(cg, new THREE.LineBasicMaterial({ color: 0xc2a4ff, transparent: true, opacity: 0.12 }));
+            const ring = new THREE.LineLoop(cg, new THREE.LineBasicMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0.12 }));
             ring.rotation.set(Math.PI / 2 + rx, 0, rz);
             group.add(ring);
         });
@@ -318,6 +292,250 @@
         })();
 
         return { group, canvas };
+    }
+
+    /* ── 3D avatar ───────────────────────────────────────── */
+    initAvatar();
+
+    function initAvatar() {
+        const canvas = $('#avatar');
+        const box = $('#hero-portrait');
+        const hero = $('#home');
+        if (!canvas || typeof window.THREE === 'undefined' || !THREE.GLTFLoader) return;
+
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        } catch (e) { return; }
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+
+        // Soft studio light with blue rims, to sit in the hero glow
+        scene.add(new THREE.HemisphereLight(0xeef6ff, 0x0c1626, 0.9));
+        const key = new THREE.DirectionalLight(0xffffff, 1.5);
+        key.position.set(1.5, 2.5, 3);
+        scene.add(key);
+        const rimL = new THREE.DirectionalLight(0x4da3ff, 2.6);
+        rimL.position.set(-3, 2, -2.5);
+        scene.add(rimL);
+        const rimR = new THREE.DirectionalLight(0x22d3ee, 1.4);
+        rimR.position.set(3, 1.5, -2.5);
+        scene.add(rimR);
+
+        const loader = new THREE.GLTFLoader();
+        const dracoLoader = new THREE.DRACOLoader();
+        dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+        loader.setDRACOLoader(dracoLoader);
+
+        const hint = $('.avatar-hint');
+        const MOVES = ['stiff-taunt', 'kickball', 'backflip', 'crouch'];
+        const clips = {};
+        let model, mixer, stance, current = null, height = 1.8;
+        const bones = {};
+        const base = {};
+        let busy = false, look = 0, hips = null, camX = null, shadowMesh = null;
+        const hipsWorld = new THREE.Vector3();
+        const frame = { y: 0, h: 0 };      // animated camera framing
+        const target = { y: 0, h: 0 };
+
+        loader.load('assets/3d/avatar.glb', gltf => {
+            model = gltf.scene;
+            model.traverse(o => {
+                if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 1; }
+                if (o.isBone && ['Head', 'Neck', 'Spine1', 'Spine2'].includes(o.name)) bones[o.name] = o;
+                if (o.isBone && o.name === 'Hips') hips = o;
+            });
+            scene.add(model);
+
+            const bb = new THREE.Box3().setFromObject(model);
+            height = Math.max(1.2, bb.max.y - bb.min.y);
+            model.position.y = -bb.min.y;
+
+            // Contact shadow for the moves that show the feet
+            const sc = document.createElement('canvas');
+            sc.width = sc.height = 128;
+            const sx = sc.getContext('2d');
+            const g = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+            sx.fillStyle = g; sx.fillRect(0, 0, 128, 128);
+            const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1),
+                new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+            shadow.rotation.x = -Math.PI / 2;
+            shadow.position.y = 0.002;
+            scene.add(shadow);
+            shadowMesh = shadow;
+
+            mixer = new THREE.AnimationMixer(model);
+            const stanceClip = gltf.animations[0];
+            const hipsTrack = stanceClip && stanceClip.tracks.find(t => /Hips\.position$/.test(t.name));
+            const hipsXZ = hipsTrack ? [hipsTrack.values[0], hipsTrack.values[2]] : [0, 0];
+            if (stanceClip) {
+                stance = mixer.clipAction(stanceClip);
+                stance.play();
+            }
+
+            size();
+            setFrame('bust', true);
+            hero.classList.add('is-3d');
+            mixer.addEventListener('finished', backToStance);
+
+            // Moves stream in after the avatar is on screen
+            MOVES.forEach(name => loader.load(`assets/3d/anim-${name}.glb`, a => {
+                const clip = a.animations[0];
+                if (!clip) return;
+                // Keep moves on the spot: pin hips X/Z to the stance, keep the vertical motion.
+                clip.tracks.forEach(t => {
+                    if (!/Hips\.position$/.test(t.name)) return;
+                    const x0 = t.values[0], z0 = t.values[2];
+                    for (let i = 0; i < t.values.length; i += 3) {
+                        t.values[i] = hipsXZ[0] + (t.values[i] - x0) * 0.15;
+                        t.values[i + 2] = hipsXZ[1] + (t.values[i + 2] - z0) * 0.15;
+                    }
+                });
+                clips[name] = clip;
+                if (name === 'stiff-taunt' && !reduced) setTimeout(() => play('stiff-taunt'), 2600);
+            }));
+
+            showHint();
+        }, undefined, () => { /* keep the photo if the model can't load */ });
+
+        function setFrame(kind, snap) {
+            // 'bust' frames head and chest; 'full' fits the whole body for the big moves
+            if (kind === 'full') { target.y = height * 0.6; target.h = height * (narrow ? 1.35 : 1.55); }
+            else if (narrow) { target.y = height * 0.5; target.h = height * 1.04; }
+            else { target.y = height * 0.76; target.h = height * 0.66; }
+            if (snap) { frame.y = target.y; frame.h = target.h; }
+        }
+
+        function play(name) {
+            const clip = clips[name];
+            if (!clip || !mixer || reduced) return;
+            const action = mixer.clipAction(clip);
+            action.reset();
+            action.setLoop(THREE.LoopOnce, 1);
+            action.clampWhenFinished = true;
+            action.fadeIn(0.3).play();
+            if (stance) stance.fadeOut(0.3);
+            if (current && current !== action) current.fadeOut(0.3);
+            current = action;
+            busy = true;
+            setFrame(name === 'stiff-taunt' ? 'bust' : 'full');
+        }
+
+        function backToStance(e) {
+            if (e.action !== current) return;
+            if (stance) stance.reset().fadeIn(0.45).play();
+            current.fadeOut(0.45);
+            current = null;
+            busy = false;
+            setFrame('bust');
+            if (queued) { queued = false; setTimeout(nextMove, 350); }
+        }
+
+        let lastMove = '', queued = false;
+        function nextMove() {
+            hideHint();
+            if (busy) { queued = true; return; }
+            const ready = MOVES.filter(m => clips[m] && m !== lastMove);
+            if (!ready.length) return;
+            lastMove = ready[(Math.random() * ready.length) | 0];
+            play(lastMove);
+        }
+        canvas.addEventListener('click', nextMove);
+
+        let hintTimer;
+        function showHint() {
+            if (reduced) return;
+            hint.textContent = finePointer ? 'Click me ✦' : 'Tap me ✦';
+            hintTimer = setTimeout(() => hint.classList.add('is-on'), 5200);
+        }
+        function hideHint() { clearTimeout(hintTimer); hint.classList.remove('is-on'); }
+
+        // Head follows the pointer; on touch it glances around on its own
+        let px = 0, py = 0, hx = 0, hy = 0;
+        if (finePointer) addEventListener('pointermove', e => {
+            const r = canvas.getBoundingClientRect();
+            px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+            py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * 0.3)) / (innerHeight / 2)));
+        }, { passive: true });
+
+        // Desktop: full hero height, centred on the portrait slot.
+        // Mobile: fills the slot, a little taller so the head has room.
+        let narrow = false;
+        function size() {
+            const hr = hero.getBoundingClientRect(), br = box.getBoundingClientRect();
+            if (!br.width) return;
+            narrow = innerWidth <= 860;
+            const cx = br.left - hr.left + br.width / 2;
+            let w, h, top;
+            if (narrow) {
+                h = br.height * 1.3; top = br.bottom - hr.top - h * 0.96; w = hr.width;
+            } else {
+                top = 0; h = hr.height; w = Math.min(hr.width, br.width * 2.1);
+            }
+            Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+            hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
+            hint.style.top = (top + h * (narrow ? 0.18 : 0.3)) + 'px';
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            setFrame(busy ? 'full' : 'bust');
+        }
+        addEventListener('resize', size);
+
+        let visible = true;
+        new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe($('#home'));
+
+        const clock = new THREE.Clock();
+        const q = new THREE.Quaternion(), eul = new THREE.Euler();
+
+        (function tick() {
+            requestAnimationFrame(tick);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            if (!visible || !mixer) return;
+            const t = clock.elapsedTime;
+
+            // Undo last frame's procedural offsets before the mixer writes the pose
+            for (const n in base) bones[n].quaternion.copy(base[n]);
+            mixer.update(dt);
+            for (const n in bones) base[n] = (base[n] || new THREE.Quaternion()).copy(bones[n].quaternion);
+
+            if (!finePointer) { px = Math.sin(t * 0.45) * 0.55; py = Math.sin(t * 0.3) * 0.15; }
+            hx += (px - hx) * 0.08; hy += (py - hy) * 0.08;
+            look += ((busy ? 0 : 1) - look) * 0.08;
+
+            const add = (name, x, y, z) => {
+                const b = bones[name];
+                if (!b) return;
+                b.quaternion.multiply(q.setFromEuler(eul.set(x, y, z)));
+            };
+            const breathe = reduced ? 0 : Math.sin(t * 1.6) * 0.018 * look;
+            add('Spine1', breathe, hx * 0.12 * look, 0);
+            add('Spine2', breathe * 0.6, hx * 0.12 * look, 0);
+            add('Neck', hy * 0.18 * look, hx * 0.3 * look, 0);
+            add('Head', hy * 0.28 * look, hx * 0.45 * look, -hx * 0.06 * look);
+
+            // Ease the camera between bust and full-body framing
+            frame.y += (target.y - frame.y) * 0.06;
+            frame.h += (target.h - frame.h) * 0.06;
+            const dist = (frame.h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            // Centre on the hips (the rig carries a sideways offset)
+            if (hips) {
+                hips.getWorldPosition(hipsWorld);
+                camX = camX === null ? hipsWorld.x : camX + (hipsWorld.x - camX) * 0.05;
+            }
+            const cx = camX || 0;
+            if (shadowMesh) shadowMesh.position.x = cx;
+            camera.position.set(cx, frame.y, dist);
+            camera.lookAt(cx, frame.y, 0);
+
+            renderer.render(scene, camera);
+        })();
     }
 
     /* ── Preloader → hero intro ──────────────────────────── */
@@ -372,7 +590,7 @@
             .to('.hero-portrait', { autoAlpha: 1, scale: 1, y: 0, duration: 1.6 }, '<0.1')
             .to(['.hero-hello', '.hero-right', '.nav', '.rail'], { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.08 }, '<0.2')
             .to('.hero-meta > *', { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, '<0.3')
-            .add(() => gsap.set('.nav, .rail', { clearProps: 'transform' }));
+            .add(() => { gsap.set('.nav, .rail', { clearProps: 'transform' }); dispatchEvent(new Event('resize')); });
     }
 
     if (!hasGsap) { initFallbacks(); }
@@ -554,7 +772,7 @@
             img.crossOrigin = 'anonymous';
             img.ok = false;
             img.onload = () => { img.ok = true; };
-            img.src = `https://cdn.simpleicons.org/${slug}/${filled ? '120a1c' : 'eae5ec'}`;
+            img.src = `https://cdn.simpleicons.org/${slug}/${filled ? '04101c' : 'e8ecf1'}`;
             return img;
         });
 
@@ -640,19 +858,19 @@
             ctx.translate(x, y);
             ctx.rotate(b.angle);
             const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
-            if (m.filled) { g.addColorStop(0, '#e6d4ff'); g.addColorStop(0.55, '#b07cff'); g.addColorStop(1, '#5a2aa8'); }
-            else { g.addColorStop(0, '#2a2433'); g.addColorStop(0.7, '#121016'); g.addColorStop(1, '#070609'); }
+            if (m.filled) { g.addColorStop(0, '#d9eeff'); g.addColorStop(0.55, '#4da3ff'); g.addColorStop(1, '#1d4ed8'); }
+            else { g.addColorStop(0, '#1f2833'); g.addColorStop(0.7, '#0f141a'); g.addColorStop(1, '#05070a'); }
             ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fillStyle = g; ctx.fill();
             ctx.lineWidth = 1;
-            ctx.strokeStyle = m.filled ? 'rgba(255,255,255,.35)' : 'rgba(196,129,255,.28)';
+            ctx.strokeStyle = m.filled ? 'rgba(255,255,255,.35)' : 'rgba(77,163,255,.28)';
             ctx.stroke();
             const img = icons[m.i];
             if (img.ok) {
                 const s = r * 0.9;
                 ctx.drawImage(img, -s / 2, -s / 2, s, s);
             } else {
-                ctx.fillStyle = m.filled ? '#120a1c' : '#eae5ec';
+                ctx.fillStyle = m.filled ? '#04101c' : '#e8ecf1';
                 ctx.font = `600 ${Math.round(r * 0.36)}px Geist, sans-serif`;
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(m.label, 0, 0);
@@ -819,69 +1037,63 @@
         c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
     });
 
-    /* ── Location map (Google Maps, hybrid) ──────────────── */
+    /* ── Location map (Leaflet + Esri satellite, no API key) ── */
     (function () {
-        const FEED = { lat: 10.5199, lng: 124.0272 };
-        const VIEW = { lat: 12.4000, lng: 122.5000 };
-        const KEY = 'AIzaSyCtrD5bCZHCrm9AV2QzqTdJWbWh3UUpbWA';
         const mapEl = document.getElementById('map');
-        if (!mapEl) return;
-        const fail = reason => console.warn('[map] ' + reason);
-        window.gm_authFailure = () => fail('authentication failed');
+        const section = document.getElementById('location');
+        if (!mapEl || !section) return;
 
-        window.initMap = function () {
-            if (!window.google || !google.maps) return fail('api object missing');
-            let map;
-            try {
-                map = new google.maps.Map(mapEl, {
-                    center: VIEW, zoom: 6, mapTypeId: google.maps.MapTypeId.HYBRID, tilt: 0,
-                    backgroundColor: '#04070a', mapTypeControl: false, streetViewControl: false,
-                    fullscreenControl: false, gestureHandling: 'cooperative'
-                });
-            } catch (err) { return fail('map constructor threw: ' + err.message); }
+        const ORIGIN = [10.5199, 124.0272];
+        const VIEW = [11.2, 123.6];
+        let map = null;
 
-            const reticle = document.querySelector('.hud-reticle');
-            if (reticle) {
-                const pin = new google.maps.OverlayView();
-                pin.onAdd = pin.onRemove = function () { };
-                pin.draw = function () {
-                    const proj = this.getProjection();
-                    if (!proj) return;
-                    const pt = proj.fromLatLngToContainerPixel(new google.maps.LatLng(FEED.lat, FEED.lng));
-                    if (!pt) return;
-                    reticle.style.left = pt.x + 'px';
-                    reticle.style.top = pt.y + 'px';
-                };
-                pin.setMap(map);
-            }
+        function build() {
+            if (map || typeof window.L === 'undefined') return;
+            const narrow = innerWidth < 640;
+            map = L.map(mapEl, {
+                center: VIEW, zoom: narrow ? 6 : 7,
+                zoomControl: false, scrollWheelZoom: false,
+                dragging: !L.Browser.mobile, tap: false,
+                attributionControl: true
+            });
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+            }).addTo(map);
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18, className: 'map-labels'
+            }).addTo(map);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            const reticle = L.divIcon({
+                className: 'reticle-icon',
+                html: '<span class="hud-reticle">' +
+                    '<i class="r-ring r1"></i><i class="r-ring r2"></i><i class="r-ring r3"></i>' +
+                    '<i class="r-ping"></i><i class="r-cross"></i><i class="r-dot"></i></span>',
+                iconSize: [0, 0], iconAnchor: [0, 0]
+            });
+            L.marker(ORIGIN, { icon: reticle, interactive: false, keyboard: false }).addTo(map);
+
+            // Wheel zoom only after a deliberate click, so the page keeps scrolling past it.
+            map.once('click', () => map.scrollWheelZoom.enable());
 
             const zoomOut = document.getElementById('mc-zoom');
-            if (zoomOut) {
-                const sync = () => { zoomOut.textContent = map.getZoom(); };
-                map.addListener('zoom_changed', sync);
-                sync();
-            }
+            const sync = () => { if (zoomOut) zoomOut.textContent = map.getZoom(); };
+            map.on('zoomend', sync);
+            sync();
 
-            function refresh() { google.maps.event.trigger(map, 'resize'); map.setCenter(VIEW); }
-            const io = new IntersectionObserver(es => {
-                if (es.some(e => e.isIntersecting)) { refresh(); io.disconnect(); }
-            }, { threshold: 0.01 });
-            io.observe(document.getElementById('location'));
+            // Slow push-in onto Danao once the feed is on screen.
+            if (!reduced) setTimeout(() => map.flyTo(ORIGIN, narrow ? 9 : 10, { duration: 3.2 }), 600);
+
             let rt;
-            addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refresh, 200); }, { passive: true });
-        };
+            addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => map.invalidateSize(), 200); }, { passive: true });
+        }
 
-        // Load the API only when the section gets close, so it never slows the intro.
-        const near = new IntersectionObserver(es => {
+        const io = new IntersectionObserver(es => {
             if (!es.some(e => e.isIntersecting)) return;
-            near.disconnect();
-            const tag = document.createElement('script');
-            tag.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY + '&callback=initMap&loading=async&v=weekly';
-            tag.async = true;
-            tag.onerror = () => fail('script failed to load');
-            document.head.appendChild(tag);
-        }, { rootMargin: '800px 0px' });
-        near.observe(document.getElementById('location'));
+            io.disconnect();
+            build();
+        }, { rootMargin: '200px 0px' });
+        io.observe(section);
     })();
 
     /* ── Visitor counter ─────────────────────────────────── */

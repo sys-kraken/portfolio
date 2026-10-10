@@ -1,554 +1,211 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact | Franklin Tripole</title>
-    <meta name="description"
-        content="Get in touch with Franklin Tripole — web developer in Danao City, Philippines.">
+    <meta name="description" content="Get in touch with Franklin Tripole — web developer in Danao City, Philippines.">
+    <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
-        rel="stylesheet">
-    <script>
-        // Runs before paint: dark is the default, a stored choice wins.
-        try {
-            if (localStorage.getItem('ft_theme') === 'light') {
-                document.documentElement.dataset.theme = '';
-            }
-        } catch (e) { }
-    </script>
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css?v=10">
+    <link rel="stylesheet" href="contact.css?v=10">
+    <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important }</style></noscript>
 </head>
 
-<body>
+<body class="contact-page">
 
-    <canvas id="matrix-canvas"></canvas>
-
-    <nav>
-        <div class="nav-inner">
-            <a href="index.html" class="logo">Franklin Tripole</a>
-            <ul class="nav-links">
-                <li><a href="index.html#home">Home</a></li>
-                <li><a href="index.html#about">About</a></li>
-                <li><a href="index.html#experience">Experience</a></li>
-                <li><a href="index.html#projects">Work</a></li>
-                <li><a href="contact.html" class="nav-cta">Contact</a></li>
-                <li><button id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle colour theme"><svg
-                            class="ico-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path
-                                d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" />
-                        </svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20.6 13.4A8.7 8.7 0 0 1 10.6 3.4a8.7 8.7 0 1 0 10 10Z" />
-                        </svg></button></li>
-            </ul>
-            <div style="display:flex;align-items:center;gap:8px;">
-                <span class="visit-counter mob" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
-                <button id="theme-toggle-mob" type="button" title="Toggle theme" aria-label="Toggle colour theme"><svg
-                        class="ico-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4" />
-                        <path
-                            d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" />
-                    </svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20.6 13.4A8.7 8.7 0 0 1 10.6 3.4a8.7 8.7 0 1 0 10 10Z" />
-                    </svg></button>
-                <button class="hamburger" id="hamburger" aria-label="Open menu">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
-        </div>
-        <span class="visit-counter edge" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
+    <!-- ── Nav ───────────────────────────────────────── -->
+    <nav class="nav" id="nav">
+        <a href="index.html" class="nav-logo" aria-label="Home">FT</a>
+        <a href="mailto:tripolefranklin67@gmail.com" class="nav-mail">tripolefranklin67@gmail.com</a>
+        <ul class="nav-links">
+            <li><a href="index.html#about" data-roll>About</a></li>
+            <li><a href="index.html#work" data-roll>Work</a></li>
+            <li><a href="index.html#network" data-roll>Lab</a></li>
+            <li><a href="contact.html" class="is-active" data-roll>Contact</a></li>
+        </ul>
+        <span class="visit-counter" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
+        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="burger-word"><span>Menu</span><span>Close</span></span><span class="burger-icon"><i></i><i></i></span></button>
     </nav>
 
-    <div class="mobile-menu" id="mobile-menu">
-        <a href="index.html#home" class="mob-link">Home</a>
-        <a href="index.html#about" class="mob-link">About</a>
-        <a href="index.html#experience" class="mob-link">Experience</a>
-        <a href="index.html#projects" class="mob-link">Work</a>
-        <a href="contact.html" class="nav-cta">Contact →</a>
+    <div class="menu" id="menu" aria-hidden="true">
+        <nav class="menu-links" aria-label="Mobile">
+            <a href="index.html#about" class="menu-link"><small>01</small>About</a>
+            <a href="index.html#work" class="menu-link"><small>02</small>Work</a>
+            <a href="index.html#network" class="menu-link"><small>03</small>Lab</a>
+            <a href="contact.html" class="menu-link"><small>04</small>Contact</a>
+        </nav>
+        <div class="menu-foot">
+            <div>
+                <h4>Say hello</h4>
+                <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
+            </div>
+            <div>
+                <h4>Based in</h4>
+                <p>Danao City, Philippines</p>
+            </div>
+            <div class="menu-social">
+                <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+                <a href="mailto:tripolefranklin67@gmail.com" class="mail" aria-label="Email"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a>
+            </div>
+        </div>
     </div>
 
-    <main class="contact-main">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
+    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
 
-        <div class="container">
-            <div class="section-eyebrow">06 / Contact</div>
-            <h2 class="section-title">Get In Touch</h2>
-            <p class="contact-lead">
-                Open to freelance work and full-time roles. Use the terminal below — type <code>help</code> for the
-                available commands — or take the direct route underneath it.
-            </p>
-
-            <div class="term-window" id="terminal-window">
-                <div class="term-bar">
-                    <div class="term-dots"><span></span><span></span><span></span></div>
-                    <span class="term-title">PowerShell &nbsp;—&nbsp; kraken@portfolio</span>
-                </div>
-                <div class="term-body" id="term-body">
-                    <div class="boot-header" id="boot-header">
-                        Windows PowerShell<br>
-                        Copyright (C) Microsoft Corporation. All rights reserved.<br><br>
-                        Install the latest PowerShell for new features and improvements!
-                        <a href="https://aka.ms/PSWindows" target="_blank" rel="noopener">https://aka.ms/PSWindows</a><br><br>
-                        <span class="boot-accent">Type 'help' to see available commands.</span>
-                    </div>
-
-                    <div id="terminal-history"></div>
-
-                    <div class="input-row" id="input-row" style="display:none;">
-                        <span class="prompt"><span class="path">PS</span> C:\Users\kraken&gt;</span>
-                        <input type="text" id="cmd-input" autocomplete="off" spellcheck="false"
-                            aria-label="Terminal input">
+    <main>
+        <!-- ── Intro ─────────────────────────────────── -->
+        <header class="c-hero">
+            <div class="c-hero-glow" aria-hidden="true"></div>
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>05</span>Contact</div>
+                <h1 class="c-title" data-reveal>
+                    <span>Let's build</span>
+                    <span><span class="grad">something</span> good.</span>
+                </h1>
+                <div class="c-intro" data-reveal>
+                    <p>Open to freelance projects and full-time roles — websites, Webflow builds, automation, or the
+                        infrastructure underneath. Tell me what you need, or just say hi.</p>
+                    <div class="c-status">
+                        <span class="pulse"></span>
+                        <span><b>Available for work</b> · It's <b id="c-clock">--:--</b> in Danao City</span>
                     </div>
                 </div>
             </div>
+        </header>
 
-            <div class="reach-grid">
-                <a class="reach-card" href="mailto:tripolefranklin67@gmail.com">
-                    <span class="reach-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="2" y="4" width="20" height="16" rx="2" />
-                            <path d="m22 7-10 6L2 7" />
-                        </svg>
-                    </span>
-                    <span>
-                        <span class="reach-label">Email</span>
+        <!-- ── Brief builder + terminal ──────────────── -->
+        <section class="c-main">
+            <div class="shell c-grid">
+                <form class="brief" id="brief" data-reveal novalidate>
+                    <div class="brief-head">
+                        <h2>Start a project</h2>
+                        <p>Pick what fits — I'll get a ready-to-send email from it.</p>
+                    </div>
+
+                    <fieldset>
+                        <legend>What do you need?</legend>
+                        <div class="pick" data-name="need" data-multi>
+                            <button type="button">Website build</button>
+                            <button type="button">Webflow / CMS</button>
+                            <button type="button">Redesign</button>
+                            <button type="button">Automation (n8n)</button>
+                            <button type="button">Server / network</button>
+                            <button type="button">Something else</button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Timeline</legend>
+                        <div class="pick" data-name="timeline">
+                            <button type="button">ASAP</button>
+                            <button type="button">1–3 months</button>
+                            <button type="button">Flexible</button>
+                        </div>
+                    </fieldset>
+
+                    <div class="brief-row">
+                        <label class="field">
+                            <span>Your name</span>
+                            <input type="text" id="b-name" autocomplete="name" placeholder="Jane Doe">
+                        </label>
+                        <label class="field">
+                            <span>Company <i>(optional)</i></span>
+                            <input type="text" id="b-company" autocomplete="organization" placeholder="Acme Inc.">
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>About the project</span>
+                        <textarea id="b-msg" rows="4" placeholder="A few lines on what you're building, links, anything useful…"></textarea>
+                    </label>
+
+                    <div class="brief-foot">
+                        <button type="submit" class="send-btn">
+                            <span>Send via email</span>
+                            <i aria-hidden="true">→</i>
+                        </button>
+                        <p class="brief-note" id="brief-note">Opens your mail app with everything filled in.</p>
+                    </div>
+                </form>
+
+                <div class="term-col" data-reveal>
+                    <div class="term-window" id="terminal-window">
+                        <div class="term-bar">
+                            <div class="term-dots"><span></span><span></span><span></span></div>
+                            <span class="term-title">PowerShell — kraken@portfolio</span>
+                            <span class="term-live"><i></i>live</span>
+                        </div>
+                        <div class="term-body" id="term-body" data-lenis-prevent>
+                            <div class="boot-header">
+                                Windows PowerShell<br>
+                                Copyright (C) Microsoft Corporation. All rights reserved.<br><br>
+                                <span class="boot-accent">Type 'help' to see available commands.</span>
+                            </div>
+                            <div id="terminal-history"></div>
+                            <div class="input-row" id="input-row" hidden>
+                                <span class="prompt"><span class="path">PS</span> C:\Users\kraken&gt;</span>
+                                <input type="text" id="cmd-input" autocomplete="off" spellcheck="false" aria-label="Terminal input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="term-chips" aria-label="Quick commands">
+                        <button type="button" data-cmd="help">help</button>
+                        <button type="button" data-cmd="whoami">whoami</button>
+                        <button type="button" data-cmd="stack">stack</button>
+                        <button type="button" data-cmd="status">status</button>
+                        <button type="button" data-cmd="matrix">matrix</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Direct routes ─────────────────────────── -->
+        <section class="c-reach">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>↗</span>Or reach me directly</div>
+                <div class="reach-grid">
+                    <button class="reach-card" id="copy-mail" data-reveal>
+                        <span class="reach-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+                        <span class="reach-label">Email · <em id="copy-state">click to copy</em></span>
                         <span class="reach-value">tripolefranklin67@gmail.com</span>
-                    </span>
-                </a>
-                <a class="reach-card" href="https://github.com/syskraken" target="_blank" rel="noopener">
-                    <span class="reach-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 4a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.6 12.6 0 0 0-6.6 0C6.9.1 5.8.4 5.8.4A4.9 4.9 0 0 0 5.7 4a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V21" />
-                        </svg>
-                    </span>
-                    <span>
+                    </button>
+                    <a class="reach-card" href="https://github.com/syskraken" target="_blank" rel="noopener" data-reveal>
+                        <span class="reach-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 4a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.6 12.6 0 0 0-6.6 0C6.9.1 5.8.4 5.8.4A4.9 4.9 0 0 0 5.7 4a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V21"/></svg></span>
                         <span class="reach-label">GitHub</span>
                         <span class="reach-value">github.com/syskraken</span>
-                    </span>
-                </a>
-                <div class="reach-card">
-                    <span class="reach-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                            <circle cx="12" cy="10" r="3" />
-                        </svg>
-                    </span>
-                    <span>
+                    </a>
+                    <a class="reach-card" href="https://linkedin.com" target="_blank" rel="noopener" data-reveal>
+                        <span class="reach-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></span>
+                        <span class="reach-label">LinkedIn</span>
+                        <span class="reach-value">Connect with me</span>
+                    </a>
+                    <div class="reach-card" data-reveal>
+                        <span class="reach-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
                         <span class="reach-label">Location</span>
-                        <span class="reach-value">Danao City, Cebu, Philippines</span>
-                    </span>
-                </div>
-                <div class="reach-card">
-                    <span class="reach-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 7v5l3 2" />
-                        </svg>
-                    </span>
-                    <span>
-                        <span class="reach-label">Status</span>
-                        <span class="reach-value">Open to opportunities</span>
-                    </span>
+                        <span class="reach-value">Danao City, Cebu, PH</span>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
-    <div class="patch-strip" aria-hidden="true">
-        <i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i
-            class="live"></i><i class="live"></i><i></i><i class="live"></i>
-        <span class="patch-label">UPLINK / ACTIVE</span>
-    </div>
-
-    <footer>
-        <canvas id="footer-canvas"></canvas>
-        <div class="footer-brand">
-            <a href="index.html" class="footer-logo">Franklin Tripole</a>
-            <p class="footer-text">Building high-performance digital experiences from Danao City, Philippines.</p>
-        </div>
-        <div class="footer-meta">
-            <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
-            <div class="footer-links">
-                <a href="https://github.com/syskraken" target="_blank" rel="noopener" class="soc" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.7 5.39-5.26 5.67.42.36.8 1.08.8 2.18v3.23c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z" />
-                    </svg>
-                </a>
-                <a href="mailto:tripolefranklin67@gmail.com" class="soc" aria-label="Email">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                        <path d="m22 7-10 6L2 7" />
-                    </svg>
-                </a>
+    <!-- ── Footer ────────────────────────────────────── -->
+    <footer class="footer c-footer">
+        <div class="shell">
+            <div class="footer-base">
+                <span>Designed &amp; developed by <b>Franklin Tripole</b></span>
+                <span>&copy; 2026</span>
+                <a class="to-top" href="index.html">← Back to home</a>
             </div>
         </div>
-        <div class="footer-copy">© <span id="year">2026</span> Franklin Tripole. All rights reserved.</div>
+        <div class="footer-giant" aria-hidden="true">TRIPOLE</div>
     </footer>
 
-    <script>
-        /* ── Theme (same model as the home page) ─────────────── */
-        const root = document.documentElement;
-        const td = document.getElementById('theme-toggle');
-        const tm = document.getElementById('theme-toggle-mob');
-
-        function setTheme(dark) {
-            root.dataset.theme = dark ? 'dark' : '';
-            [td, tm].forEach(b => b.setAttribute('aria-pressed', String(dark)));
-            localStorage.setItem('ft_theme', dark ? 'dark' : 'light');
-        }
-        setTheme(localStorage.getItem('ft_theme') !== 'light');
-        [td, tm].forEach(b => b.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark')));
-
-        /* ── Mobile menu ─────────────────────────────────────── */
-        const hamburger = document.getElementById('hamburger');
-        const mobileMenu = document.getElementById('mobile-menu');
-        hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('open');
-            mobileMenu.classList.toggle('open');
-        });
-        document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', () => {
-            hamburger.classList.remove('open');
-            mobileMenu.classList.remove('open');
-        }));
-
-        document.getElementById('year').textContent = new Date().getFullYear();
-
-        /* ── Terminal ────────────────────────────────────────── */
-        const history = document.getElementById('terminal-history');
-        const inputRow = document.getElementById('input-row');
-        const cmdInput = document.getElementById('cmd-input');
-        const termBody = document.getElementById('term-body');
-        const PROMPT = '<span class="prompt"><span class="path">PS</span> C:\\Users\\kraken&gt;</span>';
-
-        const contactBlock = `
-            <div class="dim" style="margin-bottom:10px;">&gt; initiating communication protocol... <span class="term-acc">[OK]</span></div>
-            <div class="term-grid">
-                <span class="c-key">[Email]</span>
-                <span class="c-val"><a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a></span>
-                <span class="c-key">[GitHub]</span>
-                <span class="c-val"><a href="https://github.com/syskraken" target="_blank" rel="noopener">github.com/syskraken</a></span>
-                <span class="c-key">[Location]</span>
-                <span class="c-val hl">Danao City, Philippines</span>
-                <span class="c-key">[Status]</span>
-                <span class="c-val term-acc">Open to opportunities</span>
-            </div>`;
-
-        const commands = {
-            help: `
-<span class="hl">Available commands:</span><br><br>
-<span class="term-acc">whoami</span>                   — Display current user<br>
-<span class="term-acc">email</span>                    — Get email address<br>
-<span class="term-acc">github</span>                   — Get GitHub profile link<br>
-<span class="term-acc">location</span>                 — Display base of operations<br>
-<span class="term-acc">status</span>                   — Availability status<br>
-<span class="term-acc">stack</span>                    — Primary tooling<br>
-<span class="term-acc">ipconfig</span>                 — Display network configuration<br>
-<span class="term-acc">ls</span>                       — List directory contents<br>
-<span class="term-acc">clear</span>                    — Clear terminal window<br>
-<span class="term-acc">matrix</span>                   — ???<br>
-<span class="term-acc">./get_contact_info.ps1</span>   — Run the full contact script<br>`,
-            whoami: `<span class="hl">kraken</span><br>Franklin Tripole<br>Web Developer — Danao City, Philippines`,
-            email: `<a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>`,
-            github: `<a href="https://github.com/syskraken" target="_blank" rel="noopener">github.com/syskraken</a>`,
-            location: `<span class="hl">Danao City</span>, Central Visayas, Philippines`,
-            status: `<span class="term-acc">●</span> <span class="hl">Open to work</span> — available for freelance and full-time roles.`,
-            stack: `
-<span class="hl">Front end</span>&nbsp;&nbsp;&nbsp;&nbsp;JavaScript, HTML, CSS, Webflow, Framer<br>
-<span class="hl">Back end</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node, Python, MySQL, Supabase, Firebase<br>
-<span class="hl">Infra</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Linux, Docker, Nginx, n8n`,
-            './get_contact_info.ps1': contactBlock,
-            ipconfig: `
-Windows IP Configuration<br><br>
-Ethernet adapter vEthernet (WSL):<br><br>
-&nbsp;&nbsp;Connection-specific DNS Suffix&nbsp;. : bbrouter<br>
-&nbsp;&nbsp;IPv4 Address. . . . . . . . . . . : <span class="hl">192.168.1.77</span><br>
-&nbsp;&nbsp;Subnet Mask . . . . . . . . . . . : 255.255.255.0<br>
-&nbsp;&nbsp;Default Gateway . . . . . . . . . : 192.168.1.1<br>`,
-            ls: `
-Mode&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LastWriteTime&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Name<br>
-<span class="dim">----&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-------------&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;----</span><br>
-d----- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3/29/2026 03:44 AM&nbsp;&nbsp;&nbsp;All Safe Database<br>
-d----- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3/26/2026 11:20 PM&nbsp;&nbsp;&nbsp;captive-portal-redesign<br>
--a---- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3/28/2026 08:00 AM&nbsp;&nbsp;&nbsp;<span class="term-acc">get_contact_info.ps1</span><br>`
-        };
-
-        function scrollBottom() { termBody.scrollTop = termBody.scrollHeight; }
-
-        function printCmd(cmd) {
-            const el = document.createElement('div');
-            el.className = 'hist-cmd';
-            el.innerHTML = PROMPT + '<span class="cmd-text"></span>';
-            el.querySelector('.cmd-text').textContent = cmd;
-            history.appendChild(el);
-        }
-
-        function printOutput(html) {
-            const el = document.createElement('div');
-            el.className = 'hist-output';
-            el.innerHTML = html;
-            history.appendChild(el);
-            scrollBottom();
-        }
-
-        function printError(raw) {
-            const el = document.createElement('div');
-            el.className = 'hist-output term-err';
-            const name = document.createElement('span');
-            name.textContent = "'" + raw + "'";
-            el.appendChild(name);
-            el.append(' is not recognized as a cmdlet, function, script file, or operable program.');
-            el.appendChild(document.createElement('br'));
-            el.append("Check the spelling of the name, or type 'help' for available commands.");
-            history.appendChild(el);
-            scrollBottom();
-        }
-
-        termBody.addEventListener('click', () => {
-            if (inputRow.style.display !== 'none') cmdInput.focus();
-        });
-
-        cmdInput.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter') return;
-            const raw = this.value.trim();
-            const cmd = raw.toLowerCase();
-            this.value = '';
-            printCmd(raw);
-
-            if (cmd === '') { scrollBottom(); return; }
-
-            if (cmd === 'clear') {
-                history.innerHTML = '';
-                stopMatrix();
-            } else if (cmd === 'matrix') {
-                startMatrix();
-                printOutput(`<span class="matrix-msg">Wake up, kraken...<br>The Matrix has you.<br><span class="dim">(Type 'clear' to escape)</span></span>`);
-            } else if (commands[cmd]) {
-                printOutput(commands[cmd]);
-            } else {
-                printError(raw);
-            }
-
-            scrollBottom();
-            setTimeout(() => this.focus(), 10);
-        });
-
-        /* ── Matrix easter egg, recoloured to the site accent ── */
-        const canvas = document.getElementById('matrix-canvas');
-        const ctx = canvas.getContext('2d');
-        let matrixRaf = null;
-
-        function startMatrix() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%<>[]{}';
-            const fontSize = 14;
-            const cols = Math.floor(canvas.width / fontSize);
-            const drops = Array(cols).fill(1);
-            canvas.classList.add('active');
-
-            const fade = getComputedStyle(root).getPropertyValue('--bg').trim() || '#000';
-
-            function draw() {
-                ctx.fillStyle = 'rgba(4, 7, 10, 0.06)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#4da3ff';
-                ctx.font = fontSize + 'px ui-monospace, monospace';
-                drops.forEach((y, i) => {
-                    ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, y * fontSize);
-                    if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                    drops[i]++;
-                });
-                matrixRaf = requestAnimationFrame(draw);
-            }
-            if (matrixRaf) cancelAnimationFrame(matrixRaf);
-            draw();
-        }
-
-        function stopMatrix() {
-            if (matrixRaf) { cancelAnimationFrame(matrixRaf); matrixRaf = null; }
-            canvas.classList.remove('active');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        /* ── Boot sequence ───────────────────────────────────── */
-        const bootCmd = './get_contact_info.ps1';
-
-        function boot() {
-            const line = document.createElement('div');
-            line.className = 'hist-cmd';
-            line.innerHTML = PROMPT + '<span class="cmd-text" id="boot-typer"></span><span class="cursor-blink"></span>';
-            history.appendChild(line);
-            const typer = document.getElementById('boot-typer');
-            let i = 0;
-
-            function typeChar() {
-                if (i < bootCmd.length) {
-                    typer.textContent += bootCmd[i++];
-                    setTimeout(typeChar, 45);
-                } else {
-                    line.innerHTML = PROMPT + '<span class="cmd-text"></span>';
-                    line.querySelector('.cmd-text').textContent = bootCmd;
-                    setTimeout(() => {
-                        printOutput(commands[bootCmd]);
-                        inputRow.style.display = 'flex';
-                        cmdInput.focus();
-                        scrollBottom();
-                    }, 350);
-                }
-            }
-            setTimeout(typeChar, 700);
-        }
-
-        window.addEventListener('load', boot);
-        /* ── Visitor counter ─────────────────────────────────────
-           Counts once per browser: the first visit hits the counter,
-           every later load (including reloads) only reads it. */
-        (function () {
-            const readouts = document.querySelectorAll('.visit-count');
-            if (!readouts.length) return;
-
-            const BASE = 'https://abacus.jasoncameron.dev';
-            const NS = 'syskraken-portfolio';
-            const KEY = 'visits';
-            const FLAG = 'ft_counted';
-
-            let first = false;
-            try { first = !localStorage.getItem(FLAG); } catch (e) { first = false; }
-
-            fetch(BASE + (first ? '/hit/' : '/get/') + NS + '/' + KEY)
-                .then(r => r.ok ? r.json() : Promise.reject(r.status))
-                .then(data => {
-                    if (!data || typeof data.value !== 'number') throw new Error('bad payload');
-                    readouts.forEach(el => { el.textContent = data.value.toLocaleString(); });
-                    document.querySelectorAll('.visit-counter')
-                        .forEach(el => el.removeAttribute('hidden'));
-                    if (first) { try { localStorage.setItem(FLAG, '1'); } catch (e) { } }
-                })
-                .catch(() => { /* service unreachable: leave the counter hidden */ });
-        })();
-
-        /* ── Footer constellation ────────────────────────────── */
-        (function () {
-            const canvas = document.getElementById('footer-canvas');
-            const footer = canvas && canvas.closest('footer');
-            if (!canvas || !footer) return;
-
-            const ctx = canvas.getContext('2d');
-            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const isMobile = () => matchMedia('(max-width: 640px)').matches;
-
-            let W = 0, H = 0, stars = [], raf = null, onScreen = true;
-            let link = 110;
-
-            function mkStar() {
-                const m = isMobile();
-                return {
-                    x: Math.random() * W,
-                    y: Math.random() * H,
-                    r: Math.random() * (m ? 1.1 : 1.6) + (m ? 0.2 : 0.3),
-                    vx: (Math.random() - 0.5) * (m ? 0.16 : 0.24),
-                    vy: (Math.random() - 0.5) * (m ? 0.1 : 0.14),
-                    a: Math.random() * 0.85 + 0.15
-                };
-            }
-
-            function resize() {
-                const rect = footer.getBoundingClientRect();
-                if (!rect.width || !rect.height) return;
-                const dpr = Math.min(devicePixelRatio || 1, 2);
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                // setTransform, not scale — scale would compound on every resize.
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                W = rect.width;
-                H = rect.height;
-                link = isMobile() ? 70 : 110;
-                const count = isMobile() ? 70 : 160;
-                stars = Array.from({ length: count }, mkStar);
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, W, H);
-                for (const s of stars) {
-                    s.x += s.vx; s.y += s.vy;
-                    if (s.x < 0) s.x = W; else if (s.x > W) s.x = 0;
-                    if (s.y < 0) s.y = H; else if (s.y > H) s.y = 0;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(160,196,255,' + (s.a * 0.6) + ')';
-                    ctx.fill();
-                }
-                for (let i = 0; i < stars.length; i++) {
-                    for (let j = i + 1; j < stars.length; j++) {
-                        const dx = stars[i].x - stars[j].x;
-                        const dy = stars[i].y - stars[j].y;
-                        const d = Math.hypot(dx, dy);
-                        if (d < link) {
-                            ctx.beginPath();
-                            ctx.moveTo(stars[i].x, stars[i].y);
-                            ctx.lineTo(stars[j].x, stars[j].y);
-                            ctx.strokeStyle = 'rgba(100,150,230,' + ((1 - d / link) * 0.16) + ')';
-                            ctx.lineWidth = 0.6;
-                            ctx.stroke();
-                        }
-                    }
-                }
-                raf = requestAnimationFrame(draw);
-            }
-
-            // One loop only, and only while the footer is actually on screen.
-            function start() { if (!raf) raf = requestAnimationFrame(draw); }
-            function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-
-            new ResizeObserver(resize).observe(footer);
-            resize();
-
-            if (reduced) { draw(); stop(); return; }
-
-            new IntersectionObserver(([e]) => {
-                onScreen = e.isIntersecting;
-                onScreen ? start() : stop();
-            }, { threshold: 0 }).observe(footer);
-
-            document.addEventListener('visibilitychange', () => {
-                (document.hidden || !onScreen) ? stop() : start();
-            });
-
-            start();
-        })();
-
-    </script>
+    <script src="contact.js?v=10"></script>
 </body>
 
 </html>
