@@ -1,1250 +1,489 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Franklin Tripole | Developer</title>
+    <title>Franklin Tripole | Web Developer</title>
+    <meta name="description" content="Franklin Tripole — web developer in Danao City, Philippines. Production websites, and the server, network and automation layer they run on.">
+    <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
-        rel="stylesheet">
-    <script>
-        // Runs before paint: dark is the default, a stored choice wins.
-        try {
-            if (localStorage.getItem('ft_theme') === 'light') {
-                document.documentElement.dataset.theme = '';
-            }
-        } catch (e) { }
-    </script>
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="lab.css">
     <noscript>
         <style>
-            /* Without JS the reveal observer never runs, so show everything. */
-            .reveal, .stagger > *, h2.section-title .word,
-            .hero-content > *, .hero-img-wrap, .hero-badge {
-                opacity: 1 !important;
-                transform: none !important;
-            }
+            .loader { display: none !important }
+            [data-reveal], .hero-line .ch, .hero-meta > * { opacity: 1 !important; transform: none !important }
         </style>
     </noscript>
-    <style>
-        .tech-category {
-            margin-bottom: 24px;
-        }
-        .tech-category h3 {
-            font-family: 'Bricolage Grotesque', sans-serif;
-            font-size: 1rem;
-            margin-bottom: 12px;
-            color: var(--text);
-        }
-        .badge-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .badge-grid img {
-            height: 28px;
-            border-radius: 4px;
-        }
-    </style>
 </head>
 
-<body>
+<body class="is-loading">
 
-    <nav>
-        <div class="nav-inner">
-            <a href="#home" class="logo">Franklin Tripole</a>
-            <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#projects">Work</a></li>
-                <li><a href="contact.html" class="nav-cta">Contact</a></li>
-                <li><button id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle colour theme"><svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/></svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4A8.7 8.7 0 0 1 10.6 3.4a8.7 8.7 0 1 0 10 10Z"/></svg></button></li>
-            </ul>
-            <div style="display:flex;align-items:center;gap:8px;">
-                <span class="visit-counter mob" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
-                <button id="theme-toggle-mob" type="button" title="Toggle theme" aria-label="Toggle colour theme"><svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/></svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4A8.7 8.7 0 0 1 10.6 3.4a8.7 8.7 0 1 0 10 10Z"/></svg></button>
-                <button class="hamburger" id="hamburger" aria-label="Open menu">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+    <!-- ── Preloader ─────────────────────────────────── -->
+    <div class="loader" id="loader" aria-hidden="true">
+        <div class="loader-top">
+            <span>Franklin Tripole</span>
+            <span>Portfolio &copy; 2026</span>
         </div>
-        <span class="visit-counter edge" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
+        <div class="loader-name">
+            <span class="loader-word">FRANKLIN</span>
+            <span class="loader-word">TRIPOLE</span>
+        </div>
+        <div class="loader-bottom">
+            <span class="loader-status">Booting the stack</span>
+            <span class="loader-pct"><b id="loader-pct">0</b>%</span>
+        </div>
+        <div class="loader-bar"><i id="loader-bar"></i></div>
+    </div>
+
+    <!-- ── Cursor ─────────────────────────────────────── -->
+    <div class="cursor" aria-hidden="true"><i class="cursor-dot"></i><i class="cursor-ring"><span class="cursor-label"></span></i></div>
+
+    <!-- ── Nav ───────────────────────────────────────── -->
+    <nav class="nav" id="nav">
+        <a href="#home" class="nav-logo" data-cursor="hover" aria-label="Back to top">FT</a>
+        <a href="mailto:tripolefranklin67@gmail.com" class="nav-mail" data-cursor="hover">tripolefranklin67@gmail.com</a>
+        <ul class="nav-links">
+            <li><a href="#about" data-roll>About</a></li>
+            <li><a href="#work" data-roll>Work</a></li>
+            <li><a href="#network" data-roll>Lab</a></li>
+            <li><a href="contact.html" data-roll>Contact</a></li>
+        </ul>
+        <span class="visit-counter" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
+        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </nav>
 
-    <div class="mobile-menu" id="mobile-menu">
-        <a href="#home" class="mob-link">Home</a>
-        <a href="#about" class="mob-link">About</a>
-        <a href="#experience" class="mob-link">Experience</a>
-        <a href="#projects" class="mob-link">Work</a>
-        <a href="contact.html" class="nav-cta">Contact →</a>
-    </div>
-
-    <header id="home">
-        <div class="container">
-            <div class="hero-grid">
-                <div class="hero-content">
-                    <div class="hero-eyebrow">Developer &amp; Builder <img src="./assets/philippines.png" alt="Philippines Flag"
-                            width="15px" height="auto"></div>
-                    <h1 class="hero-name" data-split-chars>Franklin<br>Tripole</h1>
-                    <p class="hero-subtitle">
-                        Web developer based in <strong>Danao City, Philippines</strong>. I build and maintain
-                        production websites and web applications — and the server, network, and automation layer
-                        they run on.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="#projects" class="btn btn-primary">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="7" height="7" />
-                                <rect x="14" y="3" width="7" height="7" />
-                                <rect x="14" y="14" width="7" height="7" />
-                                <rect x="3" y="14" width="7" height="7" />
-                            </svg>
-                            View Work
-                        </a>
-                        <a href="#about" class="btn btn-ghost">About Me</a>
-                    </div>
-                </div>
-                <div class="hero-img-wrap">
-                    <div class="hero-img-frame">
-                        <picture>
-                            <source media="(max-width: 800px)" srcset="./assets/franklin-5.jpg">
-                            <img src="./assets/franklin-5.jpg" alt="Franklin Tripole">
-                        </picture>
-                    </div>
-                    <div class="hero-badge">
-                        <div class="hero-badge-dot"></div>
-                        <div>
-                            <div class="hero-badge-text">Available for work</div>
-                            <div class="hero-badge-sub">Open to opportunities</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <canvas id="hero-canvas"></canvas>
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="240" cy="470" r="3" />
-            <circle class="node-ring" cx="240" cy="470" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="640" cy="700" r="3" />
-            <circle class="node-ring" cx="640" cy="700" r="7" />
-            <circle class="node" cx="1140" cy="120" r="3" />
-            <circle class="node-ring" cx="1140" cy="120" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="360" r="3" />
-            <circle class="node-ring" cx="820" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
-    </header>
-
-    <div class="patch-strip" aria-hidden="true">
-        <i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i>
-        <span class="patch-label">PATCH PANEL / 01</span>
-    </div>
-
-    <section id="about" class="reveal">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="240" cy="470" r="3" />
-            <circle class="node-ring" cx="240" cy="470" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="640" cy="700" r="3" />
-            <circle class="node-ring" cx="640" cy="700" r="7" />
-            <circle class="node" cx="1140" cy="120" r="3" />
-            <circle class="node-ring" cx="1140" cy="120" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="360" r="3" />
-            <circle class="node-ring" cx="820" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
-        <div class="container">
-            <div class="section-eyebrow">01 / About</div>
-            <div class="about-grid">
-                <div>
-                    <h2 class="section-title" data-split-words>Background</h2>
-                    <p class="about-text">
-                        I build web platforms end to end, from <strong>interface implementation</strong> through to
-                        the <strong>infrastructure they are deployed on</strong>. Most of my work is client-facing
-                        agency and product sites, where the brief arrives as a design file and the requirement is a
-                        fast, accessible, maintainable build.
-                    </p>
-                    <p class="about-text" style="margin-top:16px;">
-                        Alongside that I run my own server and network environment — containerised services, segmented
-                        VLANs, local DNS, and automated workflows. It is where I test deployments and failure scenarios
-                        before they reach anything a client depends on.
-                    </p>
-                    
-                    <div class="stack-group" style="margin-top: 48px;">
-                        <div class="stack-title">Tech stack</div>
-                        
-                        <div class="tech-category">
-                            <h3>Programming Languages</h3>
-                            <div class="badge-grid">
-                                <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
-                                <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-                                <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
-                                <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
-                            </div>
-                        </div>
-
-                        <div class="tech-category">
-                            <h3>Databases</h3>
-                            <div class="badge-grid">
-                                <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-                                <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase">
-                                <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase">
-                            </div>
-                        </div>
-
-                        <div class="tech-category">
-                            <h3>Operating Systems</h3>
-                            <div class="badge-grid">
-                                <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
-                                <img src="https://img.shields.io/badge/Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
-                                <img src="https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
-                            </div>
-                        </div>
-
-                        <div class="tech-category">
-                            <h3>Platforms</h3>
-                            <div class="badge-grid">
-                                <img src="https://img.shields.io/badge/Webflow-146EF5?style=for-the-badge&logo=webflow&logoColor=white" alt="Webflow">
-                                <img src="https://img.shields.io/badge/n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n">
-                                <img src="https://img.shields.io/badge/WordPress-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
-                                <img src="https://img.shields.io/badge/Wix-0C6EFC?style=for-the-badge&logo=wix&logoColor=white" alt="Wix">
-                                <img src="https://img.shields.io/badge/Framer-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer">
-                                <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
-                            </div>
-                        </div>
-
-                        <div class="tech-category">
-                            <h3>Concepts & Tools</h3>
-                            <div class="badge-grid">
-                                <img src="https://img.shields.io/badge/Virtual%20Machines-0078D4?style=for-the-badge&logo=virtualbox&logoColor=white" alt="Virtual Machines">
-                                <img src="https://img.shields.io/badge/AI%20%26%20Automation-FF4500?style=for-the-badge&logo=tensorflow&logoColor=white" alt="AI & Automation">
-                                <img src="https://img.shields.io/badge/Server--side%20Development-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Server-side Development">
-                                <img src="https://img.shields.io/badge/Networking-0078D4?style=for-the-badge&logo=wireshark&logoColor=white" alt="Networking">
-                                <img src="https://img.shields.io/badge/Security-000000?style=for-the-badge&logo=kalilinux&logoColor=white" alt="Security">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="stat-grid stagger" style="margin-top: 48px;">
-                        <div class="stat-card">
-                            <div class="num" data-count="50" data-suffix="+">0</div>
-                            <div class="lbl">Projects shipped</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="num" data-count="2" data-suffix="+">0</div>
-                            <div class="lbl">Years building</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="num" data-count="10">0</div>
-                            <div class="lbl">Company sites</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="num">24/7</div>
-                            <div class="lbl">Lab uptime</div>
-                        </div>
-                    </div>
-
-                    <div class="infra-group">
-                        <div class="stack-title">Design &amp; infrastructure</div>
-                        <div class="project-grid cover-grid compact stagger">
-                            <div class="project-card has-cover" onclick="openModal('design')">
-                                <div class="proj-cover"><img src="./assets/figma.png" alt="Interface design in Figma" loading="lazy"></div>
-                                <div class="proj-title">Interface Design</div>
-                                <p class="proj-desc">Design files turned into responsive components — spacing, type and states that survive the build.</p>
-                                <span class="proj-tag">Design</span>
-                            </div>
-                            <div class="project-card has-cover" onclick="openModal('server')">
-                                <div class="proj-cover"><img src="./assets/server.png" alt="Self-hosted Linux server" loading="lazy"></div>
-                                <div class="proj-title">Self-Hosted Server</div>
-                                <p class="proj-desc">Bare-metal Linux host running containerised services behind a reverse proxy.</p>
-                                <span class="proj-tag">Infrastructure</span>
-                            </div>
-                            <div class="project-card has-cover" onclick="openModal('networking')">
-                                <div class="proj-cover"><img src="./assets/networking.png" alt="Segmented home network" loading="lazy"></div>
-                                <div class="proj-title">Network Architecture</div>
-                                <p class="proj-desc">Segmented VLANs, local DNS resolution, and packet-level visibility.</p>
-                                <span class="proj-tag">Networking</span>
-                            </div>
-                            <div class="project-card has-cover" onclick="openModal('vscode')">
-                                <div class="proj-cover"><img src="./assets/vscode.png" alt="VS Code environment" loading="lazy"></div>
-                                <div class="proj-title">Development Environment</div>
-                                <p class="proj-desc">Linting, formatting, and version control enforced at the editor level.</p>
-                                <span class="proj-tag">Workflow</span>
-                            </div>
-                            <div class="project-card has-cover" onclick="openModal('n8n')">
-                                <div class="proj-cover"><img src="./assets/n8n.png" alt="n8n automation workflows" loading="lazy"></div>
-                                <div class="proj-title">Workflow Automation</div>
-                                <p class="proj-desc">Self-hosted pipelines handling routing, monitoring, and data sync.</p>
-                                <span class="proj-tag">Automation</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="experience" class="reveal">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="240" cy="470" r="3" />
-            <circle class="node-ring" cx="240" cy="470" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="640" cy="700" r="3" />
-            <circle class="node-ring" cx="640" cy="700" r="7" />
-            <circle class="node" cx="1140" cy="120" r="3" />
-            <circle class="node-ring" cx="1140" cy="120" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="360" r="3" />
-            <circle class="node-ring" cx="820" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
-        <div class="container">
-            <div class="section-eyebrow">02 / Experience</div>
-            <h2 class="section-title" data-split-words>Where I've Worked</h2>
-            <div class="stagger" style="margin-top:28px;">
-            <div class="exp-card">
-                <div class="exp-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2" y="7" width="20" height="14" rx="2" />
-                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                    </svg>
-                </div>
-                <div class="exp-body">
-                    <h4>Web Developer</h4>
-                    <div class="exp-meta">HPPY Hour Agency <span class="exp-meta-sep">·</span> <span
-                            class="exp-meta-time">2024 - Present</span></div>
-                    <p>Build and maintain client websites and the agency's own platforms, working from design
-                        files through to production. Responsible for responsive implementation, CMS architecture,
-                        interaction work, and page performance, with an ongoing focus on conversion and accessibility
-                        across the portfolio.</p>
-                </div>
-            </div>
-            <div class="exp-card">
-                <div class="exp-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2" y="7" width="20" height="14" rx="2" />
-                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                    </svg>
-                </div>
-                <div class="exp-body">
-                    <h4>Media Editor</h4>
-                    <div class="exp-meta">DB Consulting <span class="exp-meta-sep">·</span> <span
-                            class="exp-meta-time">2023 </span></div>
-                    <p>Delivered video, audio, and photographic content for client campaigns across social and
-                        web. Owned the full post-production pipeline — colour grading, sound design, and retouching —
-                        alongside original audio production. Managed client communication and delivery schedules
-                        directly.</p>
-                </div>
-            </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="projects" class="reveal">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="240" cy="470" r="3" />
-            <circle class="node-ring" cx="240" cy="470" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="640" cy="700" r="3" />
-            <circle class="node-ring" cx="640" cy="700" r="7" />
-            <circle class="node" cx="1140" cy="120" r="3" />
-            <circle class="node-ring" cx="1140" cy="120" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="360" r="3" />
-            <circle class="node-ring" cx="820" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
-        <div class="container">
-            <div class="section-eyebrow">03 / Work</div>
-            <h2 class="section-title" data-split-words>Projects</h2>
-
-            <div class="category-head"><span class="cat-label">Company Projects</span><span class="cat-line"></span>
-            </div>
-            <div class="project-grid stagger">
-                <div class="project-card locked" onclick="openModal('hppygtm')">
-                    <div class="proj-icon"><span class="proj-icon-text">HG</span></div>
-                    <div class="proj-title">HPPY GTM</div>
-                    <p class="proj-desc">High-performance agency site focused on Go-To-Market strategies and conversion
-                        optimisation.</p>
-                    <span class="proj-tag">Worked Project</span>
-                </div>
-                <div class="project-card locked" onclick="openModal('ethos')">
-                    <div class="proj-icon"><span class="proj-icon-text">ET</span></div>
-                    <div class="proj-title">ethos</div>
-                    <p class="proj-desc">Brand identity platform focused on professional growth and service delivery.
-                    </p>
-                    <span class="proj-tag">Worked Project</span>
-                </div>
-                <div class="project-card locked" onclick="openModal('hydrogen')">
-                    <div class="proj-icon"><span class="proj-icon-text">H2</span></div>
-                    <div class="proj-title">Edmonton Region Hydrogen Hub</div>
-                    <p class="proj-desc">Knowledge and convening platform for Canada's hydrogen sector — initiatives, research, events and partners.</p>
-                    <span class="proj-tag">Worked Project</span>
-                </div>
-                <div class="project-card locked" onclick="openModal('hppy')">
-                    <div class="proj-icon"><span class="proj-icon-text">HA</span></div>
-                    <div class="proj-title">HPPY Hour Agency</div>
-                    <p class="proj-desc">The main agency hub for creative and scalable digital solutions.</p>
-                    <span class="proj-tag">Company Hub</span>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <section id="network" class="reveal">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-        </svg>
-        <div class="container">
-            <div class="section-eyebrow">04 / Stack Lab</div>
-            <h2 class="section-title" data-split-words>Trace The Stack</h2>
-            <p class="lab-lead">
-                The whole system wired together — design, delivery, automation and the rack it runs
-                on — plus each layer on its own. Every box needs all of its inputs, so pulling one
-                lead takes down exactly what depends on it. Tap or click a cable to unplug it, drag
-                a connector out and drop it back on its port, or tab to a cable and press Enter.
-            </p>
-
-            <div class="lab-tabs" id="lab-tabs" role="group" aria-label="Choose a layer"></div>
-
-            <div class="lab">
-                <div class="lab-stage">
-                    <svg id="net-svg" viewBox="0 0 820 420" role="img"
-                        aria-label="Interactive diagram of the selected layer. Each cable can be disconnected to see what stops working.">
-                    </svg>
-                </div>
-                <aside class="lab-panel">
-                    <div class="lab-panel-head">
-                        <span class="lab-dot"></span> Link status
-                    </div>
-                    <p class="lab-scene-title" id="lab-scene-title"></p>
-                    <ul id="lab-status" class="lab-status"></ul>
-                    <p id="lab-note" class="lab-note"></p>
-                    <button type="button" id="lab-reset" class="lab-reset">Re-seat all cables</button>
-                </aside>
-            </div>
-        </div>
-    </section>
-
-    <section id="location" class="reveal">
-        <svg class="cables" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path class="wire" d="M-60 140 C 260 250 620 60 1500 200" />
-            <path class="wire" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="wire" d="M-60 560 C 320 690 820 480 1500 610" />
-            <path class="wire" d="M-60 780 C 300 880 760 700 1500 830" />
-            <path class="rail" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="rail" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow d1" d="M-60 220 H 240 V 470 H 640 V 700 H 1500" />
-            <path class="flow d2" d="M-60 330 C 380 460 880 250 1500 380" />
-            <path class="flow d3" d="M1500 120 H 1140 V 360 H 820 V 590 H -60" />
-            <path class="flow" d="M-60 560 C 320 690 820 480 1500 610" />
-            <circle class="node" cx="240" cy="220" r="3" />
-            <circle class="node-ring" cx="240" cy="220" r="7" />
-            <circle class="node" cx="240" cy="470" r="3" />
-            <circle class="node-ring" cx="240" cy="470" r="7" />
-            <circle class="node" cx="640" cy="470" r="3" />
-            <circle class="node-ring" cx="640" cy="470" r="7" />
-            <circle class="node" cx="640" cy="700" r="3" />
-            <circle class="node-ring" cx="640" cy="700" r="7" />
-            <circle class="node" cx="1140" cy="120" r="3" />
-            <circle class="node-ring" cx="1140" cy="120" r="7" />
-            <circle class="node" cx="1140" cy="360" r="3" />
-            <circle class="node-ring" cx="1140" cy="360" r="7" />
-            <circle class="node" cx="820" cy="360" r="3" />
-            <circle class="node-ring" cx="820" cy="360" r="7" />
-            <circle class="node" cx="820" cy="590" r="3" />
-            <circle class="node-ring" cx="820" cy="590" r="7" />
-        </svg>
-        <div class="container">
-            <div class="section-eyebrow">05 / Philippines</div>
-            <h2 class="section-title" data-split-words>Where I'm Based</h2>
-            <div class="map-console">
-                <div class="map-console-bar">
-                    <span class="mc-dot"></span>
-                    <span class="mc-id">FEED&nbsp;01 &middot; PHILIPPINES</span>
-                    <span class="mc-status" id="mc-clock">--:--:--</span>
-                </div>
-                <div class="map-frame">
-                    <div id="map"></div>
-                    <div class="map-hud" aria-hidden="true">
-                        <span class="hud-corner tl"></span>
-                        <span class="hud-corner tr"></span>
-                        <span class="hud-corner bl"></span>
-                        <span class="hud-corner br"></span>
-                        <span class="hud-reticle">
-                            <i class="r-ring r1"></i>
-                            <i class="r-ring r2"></i>
-                            <i class="r-ring r3"></i>
-                            <i class="r-ping"></i>
-                            <i class="r-cross"></i>
-                            <i class="r-dot"></i>
-                        </span>
-                        <span class="hud-tag t1">SUBJECT&nbsp;/&nbsp;F. TRIPOLE</span>
-                        <span class="hud-tag t2">LAT 10.5199&deg;N &nbsp; LNG 124.0272&deg;E</span>
-                        <span class="hud-tag t3">SIG&nbsp;<b>LOCKED</b></span>
-                        <span class="hud-tag t4">MODE&nbsp;<b>HYBRID-SAT</b> &middot; ZM&nbsp;<b id="mc-zoom">6</b></span>
-                    </div>
-                </div>
-                </div>
-                <div class="map-console-bar foot">
-                    <span class="mc-id">GRID REF &middot; 10.5199 / 124.0272</span>
-                    <span class="mc-status">TRACKING &middot; ACTIVE</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="patch-strip" aria-hidden="true">
-        <i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i><i class="live"></i><i></i><i class="live"></i>
-        <span class="patch-label">UPLINK / ACTIVE</span>
-    </div>
-
-    <footer id="contact">
-        <canvas id="footer-canvas"></canvas>
-        <div class="footer-brand">
-            <a href="#" class="footer-logo">Franklin Tripole</a>
-            <p class="footer-text">Building high-performance digital experiences from Danao City, Philippines.</p>
-        </div>
-        <div class="footer-meta">
+    <div class="menu" id="menu" aria-hidden="true">
+        <a href="#about" class="menu-link"><small>01</small>About</a>
+        <a href="#work" class="menu-link"><small>02</small>Work</a>
+        <a href="#network" class="menu-link"><small>03</small>Lab</a>
+        <a href="contact.html" class="menu-link"><small>04</small>Contact</a>
+        <div class="menu-foot">
             <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
-            <div class="footer-links">
-                <a href="https://github.com/syskraken" target="_blank">
-                    <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
-                </a>
-                <a href="https://linkedin.com" target="_blank">
-                    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
+            <span>Danao City, PH</span>
+        </div>
+    </div>
+
+    <!-- ── Socials rail ──────────────────────────────── -->
+    <aside class="rail" aria-label="Social links">
+        <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub" data-cursor="hover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" data-cursor="hover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        </a>
+        <a href="mailto:tripolefranklin67@gmail.com" aria-label="Email" data-cursor="hover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+        </a>
+        <span class="rail-line"></span>
+    </aside>
+
+    <main>
+        <!-- ── Hero ──────────────────────────────────── -->
+        <header class="hero" id="home">
+            <canvas id="globe" aria-hidden="true"></canvas>
+            <div class="hero-glow" aria-hidden="true"></div>
+
+            <div class="hero-inner">
+                <div class="hero-left">
+                    <p class="hero-hello">Hello! I'm</p>
+                    <h1 class="hero-name">
+                        <span class="hero-line" data-chars>FRANKLIN</span>
+                        <span class="hero-line" data-chars>TRIPOLE</span>
+                    </h1>
+                </div>
+
+                <div class="hero-portrait" data-cursor="hover">
+                    <div class="portrait-ring" aria-hidden="true"></div>
+                    <img src="./assets/franklin-5.jpg" alt="Franklin Tripole">
+                    <span class="portrait-status"><i></i>Available for work</span>
+                </div>
+
+                <div class="hero-right">
+                    <p class="hero-a">A</p>
+                    <div class="role-swap" aria-live="off">
+                        <span class="role is-on">Web Developer</span>
+                        <span class="role">Infra Builder</span>
+                        <span class="role">Automation Engineer</span>
+                    </div>
+                    <div class="role-swap ghost" aria-hidden="true">
+                        <span class="role is-on">&amp; Network Tinkerer</span>
+                        <span class="role">&amp; Webflow Specialist</span>
+                        <span class="role">&amp; Home-lab Operator</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-meta">
+                <p class="hero-sub">Production websites and web apps — plus the <em>server, network and automation layer</em> they run on.</p>
+                <div class="hero-loc">
+                    <span class="pulse"></span>
+                    <span>Danao City, Philippines</span>
+                    <span class="hero-clock" id="hero-clock">--:--</span>
+                </div>
+                <a href="#about" class="scroll-cue" data-cursor="hover" aria-label="Scroll to About">
+                    <span>Scroll</span><i></i>
                 </a>
             </div>
+        </header>
+
+        <!-- ── Marquee ───────────────────────────────── -->
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span>Webflow</span><b>✦</b><span>Figma</span><b>✦</b><span>JavaScript</span><b>✦</b><span>Docker</span><b>✦</b><span>n8n</span><b>✦</b><span>Linux</span><b>✦</b><span>Nginx</span><b>✦</b><span>Cloudflare</span><b>✦</b><span>WordPress</span><b>✦</b><span>Framer</span><b>✦</b><span>Supabase</span><b>✦</b><span>WireGuard</span><b>✦</b>
+            </div>
         </div>
-        <div class="footer-copy">© 2026 Franklin Tripole. All rights reserved.</div>
+
+        <!-- ── About ─────────────────────────────────── -->
+        <section class="section about" id="about">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>01</span>About me</div>
+                <p class="about-lead" data-scrub-words>
+                    I build web platforms end to end — from interface implementation through to the infrastructure
+                    they're deployed on. Most of my work is client-facing agency and product sites, where the brief
+                    arrives as a design file and the requirement is a fast, accessible, maintainable build. Alongside
+                    that I run my own server and network: containerised services, segmented VLANs, local DNS and
+                    automated workflows — where I break things on purpose before they reach anything a client depends on.
+                </p>
+
+                <div class="stats" data-reveal>
+                    <div class="stat"><b data-count="50" data-suffix="+">0</b><span>Projects shipped</span></div>
+                    <div class="stat"><b data-count="2" data-suffix="+">0</b><span>Years building</span></div>
+                    <div class="stat"><b data-count="10">0</b><span>Company sites</span></div>
+                    <div class="stat"><b>24/7</b><span>Lab uptime</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── What I do ─────────────────────────────── -->
+        <section class="section whatido" id="services">
+            <div class="shell whatido-grid">
+                <h2 class="whatido-title" data-reveal>
+                    <span>W<em>hat</em></span>
+                    <span>I<em>&nbsp;do</em></span>
+                </h2>
+                <div class="do-cards">
+                    <article class="do-card" tabindex="0" data-reveal>
+                        <svg class="do-border" aria-hidden="true"><rect x="1" y="1" rx="18" ry="18" /></svg>
+                        <div class="do-head">
+                            <h3>Web Development</h3>
+                            <p class="do-kicker">Design file to production, pixel-honest</p>
+                        </div>
+                        <div class="do-body">
+                            <p>Responsive builds in Webflow, Framer and WordPress — CMS architecture, interaction work and page
+                                performance, with a steady focus on conversion and accessibility.</p>
+                            <h4>Skillset &amp; tools</h4>
+                            <div class="chips">
+                                <span>Webflow</span><span>Figma</span><span>JavaScript</span><span>HTML / CSS</span><span>WordPress</span><span>Framer</span><span>Wix</span><span>SEO</span><span>Core Web Vitals</span><span>CMS</span>
+                            </div>
+                        </div>
+                        <span class="do-arrow" aria-hidden="true">↗</span>
+                    </article>
+                    <article class="do-card" tabindex="0" data-reveal>
+                        <svg class="do-border" aria-hidden="true"><rect x="1" y="1" rx="18" ry="18" /></svg>
+                        <div class="do-head">
+                            <h3>Infra &amp; Automation</h3>
+                            <p class="do-kicker">The layer the sites run on</p>
+                        </div>
+                        <div class="do-body">
+                            <p>A self-hosted Linux server, segmented network and n8n pipelines handling lead routing,
+                                uptime monitoring and data sync — so the boring work runs without me.</p>
+                            <h4>Skillset &amp; tools</h4>
+                            <div class="chips">
+                                <span>Linux</span><span>Docker</span><span>Nginx</span><span>n8n</span><span>Cloudflare</span><span>WireGuard</span><span>Pi-hole</span><span>VLANs</span><span>Python</span><span>Supabase</span>
+                            </div>
+                        </div>
+                        <span class="do-arrow" aria-hidden="true">↗</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Career ────────────────────────────────── -->
+        <section class="section career" id="experience">
+            <div class="shell">
+                <h2 class="display" data-reveal>My career <span class="grad">&amp;</span><br>experience</h2>
+                <div class="timeline" id="timeline">
+                    <div class="tl-line"><i class="tl-fill" id="tl-fill"></i><i class="tl-spark" id="tl-spark"></i></div>
+
+                    <div class="tl-item" data-reveal>
+                        <div class="tl-role"><h3>Home Lab Operator</h3><p>Self-directed</p></div>
+                        <div class="tl-year">NOW</div>
+                        <p class="tl-desc">Running a 24/7 Linux host, segmented network and automation stack — the place
+                            deployments, outages and recoveries get rehearsed before they touch a client site.</p>
+                    </div>
+                    <div class="tl-item" data-reveal>
+                        <div class="tl-role"><h3>Web Developer</h3><p>HPPY Hour Agency</p></div>
+                        <div class="tl-year">2024</div>
+                        <p class="tl-desc">Build and maintain client websites and the agency's own platforms, from design
+                            files to production. Responsive implementation, CMS architecture, interaction work and page
+                            performance — with an ongoing focus on conversion and accessibility.</p>
+                    </div>
+                    <div class="tl-item" data-reveal>
+                        <div class="tl-role"><h3>Media Editor</h3><p>DB Consulting</p></div>
+                        <div class="tl-year">2023</div>
+                        <p class="tl-desc">Video, audio and photographic content for client campaigns across social and
+                            web. Owned post-production end to end — colour grading, sound design and retouching — and
+                            managed client delivery directly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Work (pinned horizontal) ──────────────── -->
+        <section class="work" id="work">
+            <div class="work-pin">
+                <div class="work-head shell">
+                    <h2 class="display">My <span class="grad">Work</span></h2>
+                    <div class="work-count"><b id="work-idx">01</b> / 04</div>
+                </div>
+                <div class="work-track" id="work-track">
+                    <article class="work-card" onclick="openModal('hppygtm')" data-cursor="view">
+                        <div class="work-info">
+                            <span class="work-num">01</span>
+                            <h3>HPPY GTM</h3>
+                            <p class="work-cat">Agency site · Go-To-Market</p>
+                            <h4>Tools and features</h4>
+                            <p class="work-tools">Webflow, CMS, Interactions, Performance</p>
+                        </div>
+                        <div class="work-shot"><img src="./assets/proj-hppygtm.png" alt="HPPY GTM website" loading="lazy"></div>
+                    </article>
+                    <article class="work-card" onclick="openModal('ethos')" data-cursor="view">
+                        <div class="work-info">
+                            <span class="work-num">02</span>
+                            <h3>ethos</h3>
+                            <p class="work-cat">Brand identity platform</p>
+                            <h4>Tools and features</h4>
+                            <p class="work-tools">Webflow, Identity system, Responsive layouts</p>
+                        </div>
+                        <div class="work-shot"><img src="./assets/proj-heyethos.png" alt="ethos website" loading="lazy"></div>
+                    </article>
+                    <article class="work-card" onclick="openModal('hydrogen')" data-cursor="view">
+                        <div class="work-info">
+                            <span class="work-num">03</span>
+                            <h3>Edmonton Region Hydrogen Hub</h3>
+                            <p class="work-cat">Knowledge &amp; convening platform</p>
+                            <h4>Tools and features</h4>
+                            <p class="work-tools">Webflow, CMS collections, Knowledge hub</p>
+                        </div>
+                        <div class="work-shot"><img src="./assets/proj-hyd.png" alt="Edmonton Region Hydrogen Hub website" loading="lazy"></div>
+                    </article>
+                    <article class="work-card" onclick="openModal('hppy')" data-cursor="view">
+                        <div class="work-info">
+                            <span class="work-num">04</span>
+                            <h3>HPPY Hour Agency</h3>
+                            <p class="work-cat">Company hub</p>
+                            <h4>Tools and features</h4>
+                            <p class="work-tools">Webflow, Components, Page transitions</p>
+                        </div>
+                        <div class="work-shot"><img src="./assets/proj-hppy.png" alt="HPPY Hour Agency website" loading="lazy"></div>
+                    </article>
+                </div>
+                <div class="work-progress"><i id="work-progress"></i></div>
+            </div>
+        </section>
+
+        <!-- ── Behind the builds ─────────────────────── -->
+        <section class="section behind" id="lab-cards">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>02</span>Behind the builds</div>
+                <h2 class="display sm" data-reveal>Design &amp; <span class="grad">infrastructure</span></h2>
+                <div class="infra-grid">
+                    <button class="infra-card" onclick="openModal('design')" data-reveal data-tilt data-cursor="view">
+                        <div class="infra-img"><img src="./assets/figma.png" alt="" loading="lazy"></div>
+                        <span class="infra-tag">Design</span>
+                        <h3>Interface Design</h3>
+                        <p>Design files turned into responsive components — spacing, type and states that survive the build.</p>
+                    </button>
+                    <button class="infra-card" onclick="openModal('server')" data-reveal data-tilt data-cursor="view">
+                        <div class="infra-img"><img src="./assets/server.png" alt="" loading="lazy"></div>
+                        <span class="infra-tag">Infrastructure</span>
+                        <h3>Self-Hosted Server</h3>
+                        <p>Bare-metal Linux host running containerised services behind a reverse proxy.</p>
+                    </button>
+                    <button class="infra-card" onclick="openModal('networking')" data-reveal data-tilt data-cursor="view">
+                        <div class="infra-img"><img src="./assets/networking.png" alt="" loading="lazy"></div>
+                        <span class="infra-tag">Networking</span>
+                        <h3>Network Architecture</h3>
+                        <p>Segmented VLANs, local DNS resolution, and packet-level visibility.</p>
+                    </button>
+                    <button class="infra-card" onclick="openModal('vscode')" data-reveal data-tilt data-cursor="view">
+                        <div class="infra-img"><img src="./assets/vscode.png" alt="" loading="lazy"></div>
+                        <span class="infra-tag">Workflow</span>
+                        <h3>Development Environment</h3>
+                        <p>Linting, formatting, and version control enforced at the editor level.</p>
+                    </button>
+                    <button class="infra-card" onclick="openModal('n8n')" data-reveal data-tilt data-cursor="view">
+                        <div class="infra-img"><img src="./assets/n8n.png" alt="" loading="lazy"></div>
+                        <span class="infra-tag">Automation</span>
+                        <h3>Workflow Automation</h3>
+                        <p>Self-hosted pipelines handling routing, monitoring, and data sync.</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Stack Lab ─────────────────────────────── -->
+        <section class="section" id="network">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>03</span>Stack Lab</div>
+                <h2 class="display sm" data-reveal>Trace the <span class="grad">stack</span></h2>
+                <p class="lab-lead" data-reveal>
+                    The whole system wired together — design, delivery, automation and the rack it runs
+                    on — plus each layer on its own. Every box needs all of its inputs, so pulling one
+                    lead takes down exactly what depends on it. Tap or click a cable to unplug it, drag
+                    a connector out and drop it back on its port, or tab to a cable and press Enter.
+                </p>
+
+                <div class="lab-tabs" id="lab-tabs" role="group" aria-label="Choose a layer"></div>
+
+                <div class="lab">
+                    <div class="lab-stage">
+                        <svg id="net-svg" viewBox="0 0 820 420" role="img"
+                            aria-label="Interactive diagram of the selected layer. Each cable can be disconnected to see what stops working.">
+                        </svg>
+                    </div>
+                    <aside class="lab-panel">
+                        <div class="lab-panel-head">
+                            <span class="lab-dot"></span> Link status
+                        </div>
+                        <p class="lab-scene-title" id="lab-scene-title"></p>
+                        <ul id="lab-status" class="lab-status"></ul>
+                        <p id="lab-note" class="lab-note"></p>
+                        <button type="button" id="lab-reset" class="lab-reset">Re-seat all cables</button>
+                    </aside>
+                </div>
+
+                <div class="lab-console">
+                    <div class="lab-console-bar">
+                        <span class="lab-console-dot" id="lab-alert-dot"></span>
+                        <span class="lab-console-state" id="lab-alert">Topology healthy</span>
+                        <span class="lab-console-meta">diagnostics</span>
+                    </div>
+                    <ol class="lab-log" id="lab-log" aria-live="polite" aria-label="Diagnostic log"></ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Tech stack (physics) ──────────────────── -->
+        <section class="techstack" id="stack">
+            <h2 class="techstack-title" aria-label="Tech stack">TECH STACK</h2>
+            <p class="techstack-hint">Grab, throw, shake — it's all live physics.</p>
+            <canvas id="balls" aria-hidden="true"></canvas>
+            <ul class="sr-only">
+                <li>JavaScript</li><li>Python</li><li>HTML5</li><li>CSS</li><li>MySQL</li><li>Firebase</li><li>Supabase</li>
+                <li>Linux</li><li>Ubuntu</li><li>Android</li><li>Webflow</li><li>n8n</li><li>WordPress</li><li>Wix</li>
+                <li>Framer</li><li>Docker</li><li>Figma</li><li>Nginx</li><li>Cloudflare</li><li>WireGuard</li><li>Git</li><li>GitHub</li>
+            </ul>
+        </section>
+
+        <!-- ── Location ──────────────────────────────── -->
+        <section class="section" id="location">
+            <div class="shell">
+                <div class="eyebrow" data-reveal><span>04</span>Philippines</div>
+                <h2 class="display sm" data-reveal>Where I'm <span class="grad">based</span></h2>
+                <div class="map-console" data-reveal>
+                    <div class="map-console-bar">
+                        <span class="mc-dot"></span>
+                        <span class="mc-id">FEED&nbsp;01 &middot; PHILIPPINES</span>
+                        <span class="mc-status" id="mc-clock">--:--:--</span>
+                    </div>
+                    <div class="map-frame">
+                        <div id="map"></div>
+                        <div class="map-hud" aria-hidden="true">
+                            <span class="hud-corner tl"></span>
+                            <span class="hud-corner tr"></span>
+                            <span class="hud-corner bl"></span>
+                            <span class="hud-corner br"></span>
+                            <span class="hud-reticle">
+                                <i class="r-ring r1"></i>
+                                <i class="r-ring r2"></i>
+                                <i class="r-ring r3"></i>
+                                <i class="r-ping"></i>
+                                <i class="r-cross"></i>
+                                <i class="r-dot"></i>
+                            </span>
+                            <span class="hud-tag t1">SUBJECT&nbsp;/&nbsp;F. TRIPOLE</span>
+                            <span class="hud-tag t2">LAT 10.5199&deg;N &nbsp; LNG 124.0272&deg;E</span>
+                            <span class="hud-tag t3">SIG&nbsp;<b>LOCKED</b></span>
+                            <span class="hud-tag t4">MODE&nbsp;<b>HYBRID-SAT</b> &middot; ZM&nbsp;<b id="mc-zoom">6</b></span>
+                        </div>
+                    </div>
+                    <div class="map-console-bar foot">
+                        <span class="mc-id">GRID REF &middot; 10.5199 / 124.0272</span>
+                        <span class="mc-status">TRACKING &middot; ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Footer / contact ──────────────────────────── -->
+    <footer class="footer" id="contact">
+        <div class="shell">
+            <p class="footer-kicker" data-reveal>Got a project, a build, or a broken pipeline?</p>
+            <a href="contact.html" class="footer-cta" data-cursor="view" data-magnetic>
+                <span class="footer-cta-line">Let's build</span>
+                <span class="footer-cta-line"><span class="grad">something</span> <i class="footer-cta-arrow">→</i></span>
+            </a>
+
+            <div class="footer-grid">
+                <div>
+                    <h4>Email</h4>
+                    <button class="copy-mail" id="copy-mail" data-cursor="hover">
+                        <span>tripolefranklin67@gmail.com</span>
+                        <small id="copy-state">Click to copy</small>
+                    </button>
+                </div>
+                <div>
+                    <h4>Location</h4>
+                    <p>Danao City, Cebu<br>Philippines · <span id="foot-clock">--:--</span> PHT</p>
+                </div>
+                <div>
+                    <h4>Social</h4>
+                    <ul class="footer-social">
+                        <li><a href="https://github.com/syskraken" target="_blank" rel="noopener" data-roll>GitHub</a></li>
+                        <li><a href="https://linkedin.com" target="_blank" rel="noopener" data-roll>LinkedIn</a></li>
+                        <li><a href="contact.html" data-roll>Contact page</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-base">
+                <span>Designed &amp; developed by <b>Franklin Tripole</b></span>
+                <span>&copy; 2026</span>
+                <button class="to-top" id="to-top" data-cursor="hover">Back to top ↑</button>
+            </div>
+        </div>
+        <div class="footer-giant" aria-hidden="true">TRIPOLE</div>
     </footer>
 
-    <button id="to-top" aria-label="Back to top">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M12 19V5M5 12l7-7 7 7" />
-        </svg>
-    </button>
-
-    <div class="modal-backdrop" id="proj-modal">
+    <!-- ── Project modal ─────────────────────────────── -->
+    <div class="modal" id="proj-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
         <div class="modal-box">
-            <div class="modal-bar">
-                <div class="modal-dots"><span></span><span></span><span></span></div>
-                <div class="modal-title" id="modal-title-bar">Project Details</div>
-                <button class="modal-close" onclick="closeModal()">✕</button>
-            </div>
-            <div class="modal-columns">
-                <div class="modal-left">
-                    <div class="modal-header-row">
-                        <div class="modal-proj-icon" id="modal-icon"></div>
-                        <div>
-                            <div class="modal-proj-name" id="modal-name"></div>
-                            <div class="modal-tag" id="modal-tag"></div>
-                        </div>
-                    </div>
-                    <p class="modal-desc" id="modal-desc"></p>
-                    <div class="modal-role">
-                        <div class="modal-role-label" id="modal-role-label">My Role</div>
-                        <p id="modal-role"></p>
-                    </div>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close" data-cursor="hover">✕</button>
+            <div class="modal-media-wrap" id="modal-right"></div>
+            <div class="modal-copy">
+                <div class="modal-tag" id="modal-tag"></div>
+                <h3 class="modal-name" id="modal-name"></h3>
+                <p class="modal-desc" id="modal-desc"></p>
+                <div class="modal-role">
+                    <div class="modal-role-label" id="modal-role-label">My Role</div>
+                    <p id="modal-role"></p>
                 </div>
-                <div class="modal-right" id="modal-right"></div>
             </div>
         </div>
     </div>
 
-
-    <script>
-        /* ── Location feed ───────────────────────────────────── */
-        (function () {
-            const FEED = { lat: 10.5199, lng: 124.0272 };   // the tracked position
-            const VIEW = { lat: 12.4000, lng: 122.5000 };   // framing: the archipelago
-            const VIEW_ZOOM = 6;
-            const KEY = 'AIzaSyCtrD5bCZHCrm9AV2QzqTdJWbWh3UUpbWA';
-            const mapEl = document.getElementById('map');
-            if (!mapEl) return;
-
-            function fail(reason) {
-                console.warn('[map] ' + reason);
-            }
-
-            // Google calls this globally when the key is rejected.
-            window.gm_authFailure = () => fail('authentication failed');
-
-            window.initMap = function initMap() {
-                if (!window.google || !google.maps) return fail('api object missing');
-
-                let map;
-                try {
-                    map = new google.maps.Map(mapEl, {
-                        center: VIEW,
-                        zoom: VIEW_ZOOM,
-                        mapTypeId: google.maps.MapTypeId.HYBRID,
-                        tilt: 0,
-                        backgroundColor: '#04070a',
-                        mapTypeControl: false,
-                        streetViewControl: false,
-                        fullscreenControl: false
-                    });
-                } catch (err) {
-                    return fail('map constructor threw: ' + err.message);
-                }
-
-
-                // Keep the HUD reticle pinned to the coordinates through pan and
-                // zoom. It lives outside #map so the colour filter leaves it alone.
-                const reticle = document.querySelector('.hud-reticle');
-                if (reticle) {
-                    const pin = new google.maps.OverlayView();
-                    pin.onAdd = pin.onRemove = function () { };
-                    pin.draw = function () {
-                        const proj = this.getProjection();
-                        if (!proj) return;
-                        const pt = proj.fromLatLngToContainerPixel(new google.maps.LatLng(FEED.lat, FEED.lng));
-                        if (!pt) return;
-                        reticle.style.left = pt.x + 'px';
-                        reticle.style.top = pt.y + 'px';
-                    };
-                    pin.setMap(map);
-                }
-
-                const zoomOut = document.getElementById('mc-zoom');
-                if (zoomOut) {
-                    const sync = () => { zoomOut.textContent = map.getZoom(); };
-                    map.addListener('zoom_changed', sync);
-                    sync();
-                }
-
-                // A map built before its container has settled can come up blank
-                // or mis-sized. Nudge it the first time the section scrolls in,
-                // and again on resize, then re-centre so the reticle stays put.
-                function refresh() {
-                    google.maps.event.trigger(map, 'resize');
-                    map.setCenter(VIEW);
-                }
-
-                const section = document.getElementById('location');
-                if (section && 'IntersectionObserver' in window) {
-                    const io = new IntersectionObserver(entries => {
-                        if (entries.some(e => e.isIntersecting)) {
-                            refresh();
-                            io.disconnect();
-                        }
-                    }, { threshold: 0.01 });
-                    io.observe(section);
-                }
-
-                let rt;
-                addEventListener('resize', () => {
-                    clearTimeout(rt);
-                    rt = setTimeout(refresh, 200);
-                }, { passive: true });
-            };
-
-            // loading=async is Google's recommended pattern and silences the
-            // performance warning; the callback fires once the API is parsed.
-            const tag = document.createElement('script');
-            tag.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY +
-                '&callback=initMap&loading=async&v=weekly';
-            tag.async = true;
-            tag.onerror = () => fail('script failed to load');
-            document.head.appendChild(tag);
-
-            // Clock runs regardless of whether the map came up.
-            const clock = document.getElementById('mc-clock');
-            if (clock) {
-                const pad = n => String(n).padStart(2, '0');
-                const tick = () => {
-                    const d = new Date();
-                    clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-                };
-                tick();
-                setInterval(tick, 1000);
-            }
-        })();
-
-        (function () {
-            const mapEl = document.getElementById('map');
-            if (!mapEl || typeof L === 'undefined') return;
-
-            const ORIGIN = [10.5199, 124.0272];
-
-            const map = L.map(mapEl, {
-                center: ORIGIN,
-                zoom: 16,
-                zoomControl: false,
-                scrollWheelZoom: false,   // don't hijack page scrolling
-                attributionControl: true
-            });
-
-            // Satellite base with dark place labels on top.
-            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 19,
-                attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
-            }).addTo(map);
-
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://carto.com/attributions">CARTO</a>'
-            }).addTo(map);
-
-            // Reticle rides on the marker, so it stays locked to the coordinates
-            // and sits outside the tile filter that tints the imagery.
-            const reticle = L.divIcon({
-                className: 'reticle-icon',
-                html: '<span class="hud-reticle">' +
-                    '<i class="r-ring r1"></i><i class="r-ring r2"></i><i class="r-ring r3"></i>' +
-                    '<i class="r-ping"></i><i class="r-cross"></i><i class="r-dot"></i></span>',
-                iconSize: [220, 220],
-                iconAnchor: [110, 110]
-            });
-            L.marker(ORIGIN, { icon: reticle, interactive: false, keyboard: false }).addTo(map);
-
-            // Wheel zoom only after a deliberate click, so the page still scrolls past.
-            map.once('click', () => map.scrollWheelZoom.enable());
-
-            const zoomOut = document.getElementById('mc-zoom');
-            if (zoomOut) {
-                const sync = () => { zoomOut.textContent = map.getZoom(); };
-                map.on('zoomend', sync);
-                sync();
-            }
-
-            const clock = document.getElementById('mc-clock');
-            if (clock) {
-                const pad = n => String(n).padStart(2, '0');
-                const tick = () => {
-                    const d = new Date();
-                    clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-                };
-                tick();
-                setInterval(tick, 1000);
-            }
-        })();
-
-        (function () {
-            const canvas = document.getElementById('footer-canvas');
-            const ctx = canvas.getContext('2d');
-            const footer = canvas.closest('footer');
-            if (!footer) return;
-            let W, H, stars = [], raf;
-            let linkDistance = 110;
-            let starCount = 160;
-
-            function resize() {
-                const rect = footer.getBoundingClientRect();
-                const dpr = window.devicePixelRatio || 1;
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                ctx.scale(dpr, dpr);
-                W = rect.width;
-                H = rect.height;
-                const mobile = window.matchMedia('(max-width: 640px)').matches;
-                starCount = mobile ? 70 : 160;
-                linkDistance = mobile ? 70 : 110;
-                stars = [];
-                for (let i = 0; i < starCount; i++) stars.push(mkStar());
-            }
-
-            function mkStar() {
-                const mobile = window.matchMedia('(max-width: 640px)').matches;
-                return {
-                    x: Math.random() * W,
-                    y: Math.random() * H,
-                    r: Math.random() * (mobile ? 1.1 : 1.6) + (mobile ? 0.2 : 0.3),
-                    vx: (Math.random() - 0.5) * (mobile ? 0.16 : 0.24),
-                    vy: (Math.random() - 0.5) * (mobile ? 0.1 : 0.14),
-                    a: Math.random() * 0.85 + 0.15
-                };
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, W, H);
-                stars.forEach(s => {
-                    s.x += s.vx; s.y += s.vy;
-                    if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
-                    if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(160,196,255,${s.a * 0.6})`;
-                    ctx.fill();
-                });
-                for (let i = 0; i < stars.length; i++) {
-                    for (let j = i + 1; j < stars.length; j++) {
-                        const dx = stars[i].x - stars[j].x;
-                        const dy = stars[i].y - stars[j].y;
-                        const d = Math.sqrt(dx * dx + dy * dy);
-                        if (d < 110) {
-                            ctx.beginPath();
-                            ctx.moveTo(stars[i].x, stars[i].y);
-                            ctx.lineTo(stars[j].x, stars[j].y);
-                            ctx.strokeStyle = `rgba(100,150,230,${(1 - d / 110) * 0.16})`;
-                            ctx.lineWidth = 0.6;
-                            ctx.stroke();
-                        }
-                    }
-                }
-                raf = requestAnimationFrame(draw);
-            }
-
-            const ro = new ResizeObserver(() => { resize(); });
-            ro.observe(footer);
-            window.addEventListener('load', () => { resize(); cancelAnimationFrame(raf); draw(); });
-            resize();
-            draw();
-        })();
-
-        (function () {
-            const canvas = document.getElementById('hero-canvas');
-            const ctx = canvas.getContext('2d');
-            let W = canvas.width, H = canvas.height, stars = [], raf;
-            let linkDistance = 100;
-            let starCount = 120;
-
-            function resize() {
-                const rect = canvas.getBoundingClientRect();
-                const dpr = window.devicePixelRatio || 1;
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                ctx.scale(dpr, dpr);
-                W = rect.width;
-                H = rect.height;
-                const mobile = window.matchMedia('(max-width: 640px)').matches;
-                starCount = mobile ? 60 : 120;
-                linkDistance = mobile ? 60 : 100;
-                stars = [];
-                for (let i = 0; i < starCount; i++) stars.push(mkStar());
-            }
-
-            function mkStar() {
-                const mobile = window.matchMedia('(max-width: 640px)').matches;
-                return {
-                    x: Math.random() * W,
-                    y: Math.random() * H,
-                    r: Math.random() * (mobile ? 0.8 : 1.2) + (mobile ? 0.15 : 0.2),
-                    vx: (Math.random() - 0.5) * (mobile ? 0.12 : 0.18),
-                    vy: (Math.random() - 0.5) * (mobile ? 0.08 : 0.12),
-                    a: Math.random() * 0.8 + 0.2
-                };
-            }
-
-            const mouse = { x: -9999, y: -9999 };
-            const heroEl = canvas.closest('header');
-            if (heroEl && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                heroEl.addEventListener('pointermove', e => {
-                    const r = canvas.getBoundingClientRect();
-                    mouse.x = e.clientX - r.left;
-                    mouse.y = e.clientY - r.top;
-                }, { passive: true });
-                heroEl.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, W, H);
-                const REACH = 140;
-                stars.forEach(s => {
-                    s.x += s.vx; s.y += s.vy;
-                    if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
-                    if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
-
-                    // push away from the cursor and brighten as it nears
-                    const mx = s.x - mouse.x, my = s.y - mouse.y;
-                    const md = Math.sqrt(mx * mx + my * my);
-                    let glow = 1, alpha = s.a * 0.7;
-                    s.px = s.x; s.py = s.y;
-                    if (md < REACH && md > 0.01) {
-                        const force = (1 - md / REACH);
-                        s.px += (mx / md) * force * 28;
-                        s.py += (my / md) * force * 28;
-                        glow = 1 + force * 1.8;
-                        alpha = Math.min(1, s.a * 0.7 + force * 0.5);
-                    }
-
-                    ctx.beginPath();
-                    ctx.arc(s.px, s.py, s.r * glow, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(41,151,255,${alpha})`;
-                    ctx.fill();
-                });
-                for (let i = 0; i < stars.length; i++) {
-                    for (let j = i + 1; j < stars.length; j++) {
-                        const dx = stars[i].px - stars[j].px;
-                        const dy = stars[i].py - stars[j].py;
-                        const d = Math.sqrt(dx * dx + dy * dy);
-                        if (d < linkDistance) {
-                            ctx.beginPath();
-                            ctx.moveTo(stars[i].px, stars[i].py);
-                            ctx.lineTo(stars[j].px, stars[j].py);
-                            ctx.strokeStyle = `rgba(0,113,227,${(1 - d / linkDistance) * 0.2})`;
-                            ctx.lineWidth = 0.5;
-                            ctx.stroke();
-                        }
-                    }
-                }
-                raf = requestAnimationFrame(draw);
-            }
-
-            const ro = new ResizeObserver(() => { resize(); });
-            ro.observe(canvas);
-            window.addEventListener('load', () => { resize(); draw(); });
-            resize();
-            draw();
-        })();
-
-        const revealObserver = new IntersectionObserver(entries => {
-            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-        }, { threshold: 0.07 });
-        document.querySelectorAll('.reveal').forEach(r => revealObserver.observe(r));
-
-        const root = document.documentElement;
-        const td = document.getElementById('theme-toggle');
-        const tm = document.getElementById('theme-toggle-mob');
-        function setTheme(dark) {
-            root.dataset.theme = dark ? 'dark' : '';
-            // Which icon shows is handled in CSS off [data-theme].
-            [td, tm].forEach(b => b.setAttribute('aria-pressed', String(dark)));
-            localStorage.setItem('ft_theme', dark ? 'dark' : 'light');
-        }
-        setTheme(localStorage.getItem('ft_theme') !== 'light');
-        [td, tm].forEach(b => b.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark')));
-
-        const ham = document.getElementById('hamburger');
-        const mob = document.getElementById('mobile-menu');
-        ham.addEventListener('click', () => { ham.classList.toggle('open'); mob.classList.toggle('open'); });
-        document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', () => { ham.classList.remove('open'); mob.classList.remove('open'); }));
-
-        const modalData = {
-            hppygtm: {
-                name: "HPPY GTM", icon: '<span class="proj-icon-text">HG</span>', tag: "Worked Project",
-                image: './assets/proj-hppygtm.png',
-                desc: "A high-performance agency site built around Go-To-Market strategy and conversion. Designed to communicate the agency's GTM methodology clearly and drive qualified leads.",
-                role: "Responsible for the full Webflow build — translating design mockups into a responsive, production-ready site. Handled layout, animations, CMS structure, and performance optimisation.",
-                video: 'gtm.mp4'
-            },
-            ethos: {
-                name: "ethos", icon: '<span class="proj-icon-text">ET</span>', tag: "Worked Project",
-                image: './assets/proj-heyethos.png',
-                desc: "A brand identity platform focused on positioning professionals and businesses for growth. Clean, editorial design with a strong emphasis on storytelling and service clarity.",
-                role: "Developed the site in Webflow, implementing the visual identity system, responsive layouts, and interactive elements that bring the Ethos brand to life.",
-                video: 'ethos.mp4'
-            },
-            hydrogen: {
-                name: "Edmonton Region Hydrogen Hub", icon: '<span class="proj-icon-text">H2</span>', tag: "Worked Project",
-                image: './assets/proj-hyd.png',
-                desc: "A knowledge and convening platform for Canada's hydrogen sector, positioning the Edmonton region as the country's first hydrogen hub. It carries initiative pages, a knowledge hub of research, webinars and a TCO calculator, plus news, events and a partner directory.",
-                role: "Built the front end in Webflow, translating the design into responsive page templates and CMS-driven collections for the knowledge hub, news, events and partner listings."
-            },
-            hppy: {
-                name: "HPPY Hour Agency", icon: '<span class="proj-icon-text">HA</span>', tag: "Company Hub",
-                image: './assets/proj-hppy.png',
-                desc: "The main agency hub for HPPY Hour — showcasing their creative services, team, and digital capabilities. Built to convert visitors into clients.",
-                role: "Core developer on the agency's own site. Handled the Webflow build, component architecture, page transitions, and ongoing maintenance as the site evolves.",
-                video: 'hppy.mp4'
-            },
-            design: {
-                name: "Interface Design", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 9v12"/><circle cx="15.5" cy="15" r="2.2"/></svg>', tag: "Design",
-                image: './assets/figma.png',
-                desc: "Most briefs arrive as a design file, so the work starts by reading it properly: what the spacing system is doing, which type sizes are load-bearing, and which states the designer has and has not drawn. Anything ambiguous gets resolved before the build rather than guessed at in markup.",
-                roleLabel: "How I work in it",
-                role: "Figma for layout, spacing scales and component states, checked at every breakpoint before a line of markup exists. The build then mirrors those tokens, so what ships matches what was designed instead of drifting from it a screen at a time."
-            },
-            server: {
-                name: "Self-Hosted Server", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01M10 6.5h.01M10 17.5h.01"/></svg>', tag: "Infrastructure",
-                image: './assets/server.png',
-                desc: "A dedicated Linux host running my staging environments, internal tooling, and backup storage. It gives me a controlled environment to validate deployments, test failure scenarios, and rehearse recovery before any of it touches a production site.",
-                roleLabel: "Stack and configuration",
-                role: "Ubuntu Server as the base, Docker for service isolation, and Nginx handling reverse proxying and TLS termination. Remote access runs over a Cloudflare Tunnel, so no ports are exposed to the public internet. Scheduled snapshots cover backups, and the configuration is documented well enough to rebuild the host from scratch."
-            },
-            networking: {
-                name: "Network Architecture", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="6" rx="1.5"/><rect x="2" y="15" width="6" height="6" rx="1.5"/><rect x="16" y="15" width="6" height="6" rx="1.5"/><path d="M12 9v3M5 15v-3h14v3"/></svg>', tag: "Networking",
-                image: './assets/networking.png',
-                desc: "A segmented network built so that untrusted devices cannot reach the systems that matter, with local name resolution and genuine visibility into what is on the wire.",
-                roleLabel: "How it's configured",
-                role: "VLANs isolating IoT devices from workstations and servers, Pi-hole handling DNS and filtering network-wide, and static DHCP reservations for predictable addressing. Remote access runs over WireGuard. When something behaves unexpectedly, Wireshark is the first tool out."
-            },
-            vscode: {
-                name: "Development Environment", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17-5-5 5-5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>', tag: "Workflow",
-                image: './assets/vscode.png',
-                desc: "A deliberately standardised editor setup. The objective is consistent output regardless of which project I am in, and catching problems at authoring time rather than in review.",
-                roleLabel: "Configuration",
-                role: "ESLint and Prettier enforced on save so formatting never reaches a diff, GitLens for inline blame and file history, and Live Server for rapid iteration against static builds. Custom snippets and keybindings cover the patterns I write repeatedly."
-            },
-            n8n: {
-                name: "Workflow Automation", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="12" r="2.5"/><circle cx="19.5" cy="6" r="2.5"/><circle cx="19.5" cy="18" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 12h2.5M14.5 11l2.8-3.5M14.5 13l2.8 3.5"/></svg>', tag: "Automation",
-                image: './assets/n8n.png',
-                desc: "Self-hosted automation covering the recurring operational work around client sites: lead routing, uptime monitoring, and moving structured data between services on a schedule.",
-                roleLabel: "Workflows in production",
-                role: "Runs on the same infrastructure as everything else. Active flows route contact form submissions into a spreadsheet and raise a Telegram notification, run scheduled uptime checks against client sites with alerting on failure, and synchronise structured data between services at fixed intervals."
-            }
-        };
-
-        function openModal(id) {
-            const data = modalData[id];
-            if (!data) return;
-            document.getElementById('modal-name').textContent = data.name;
-            document.getElementById('modal-icon').innerHTML = data.icon;
-            document.getElementById('modal-tag').textContent = data.tag;
-            document.getElementById('modal-desc').textContent = data.desc;
-            document.getElementById('modal-role').textContent = data.role;
-            document.getElementById('modal-role-label').textContent = data.roleLabel || 'My Role';
-            document.getElementById('modal-title-bar').textContent = data.name + ' — Project Details';
-            document.getElementById('modal-right').innerHTML = data.image
-                ? '<img class="modal-media" src="' + data.image + '" alt="' + data.name + '">'
-                : '<div class="modal-mark">' + data.icon + '</div>';
-            document.getElementById('proj-modal').classList.add('open');
-            document.body.classList.add('modal-open');
-        }
-
-        function closeModal() {
-            document.getElementById('proj-modal').classList.remove('open');
-            document.body.classList.remove('modal-open');
-        }
-
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-        document.getElementById('proj-modal').addEventListener('click', e => {
-            if (e.target.id === 'proj-modal') closeModal();
-        });
-
-        /* ═══════════════════════════════════════════════════
-           MOTION LAYER
-           ═══════════════════════════════════════════════════ */
-        (function () {
-            'use strict';
-
-            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-            /* ── Split hero name into characters ───────────── */
-            document.querySelectorAll('[data-split-chars]').forEach(el => {
-                let i = 0;
-                el.innerHTML = el.innerHTML.split(/(<br\s*\/?>)/i).map(part =>
-                    /^<br/i.test(part)
-                        ? part
-                        : part.replace(/\S/g, c =>
-                            `<span class="ch" style="animation-delay:${(0.35 + i++ * 0.035).toFixed(3)}s">${c}</span>`)
-                ).join('');
-            });
-
-            /* ── Split section titles into words ───────────── */
-            document.querySelectorAll('[data-split-words]').forEach(el => {
-                el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) =>
-                    `<span class="word" style="transition-delay:${(0.06 + i * 0.07).toFixed(2)}s">${w}</span>`
-                ).join(' ');
-            });
-
-            /* ── Scroll progress, sticky nav, back-to-top ──── */
-            const navEl = document.querySelector('nav');
-            const toTop = document.getElementById('to-top');
-            let queued = false;
-
-            function onScroll() {
-                const y = scrollY;
-                navEl.classList.toggle('stuck', y > 12);
-                toTop.classList.toggle('show', y > 700);
-                queued = false;
-            }
-
-            addEventListener('scroll', () => {
-                if (!queued) { queued = true; requestAnimationFrame(onScroll); }
-            }, { passive: true });
-            onScroll();
-
-            toTop.addEventListener('click', () =>
-                scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
-
-            /* ── Nav scroll-spy ────────────────────────────── */
-            const links = new Map();
-            document.querySelectorAll('.nav-links a[href^="#"]').forEach(a =>
-                links.set(a.getAttribute('href').slice(1), a));
-
-            const spy = new IntersectionObserver(entries => {
-                entries.forEach(e => {
-                    if (!e.isIntersecting) return;
-                    const link = links.get(e.target.id);
-                    if (!link) return;
-                    links.forEach(l => l.classList.remove('active'));
-                    link.classList.add('active');
-                });
-            }, { rootMargin: '-45% 0px -50% 0px' });
-
-            links.forEach((_, id) => {
-                const sec = document.getElementById(id);
-                if (sec) spy.observe(sec);
-            });
-
-            /* ── Animated stat counters ────────────────────── */
-            const counters = new IntersectionObserver(entries => {
-                entries.forEach(e => {
-                    if (!e.isIntersecting) return;
-                    counters.unobserve(e.target);
-                    const el = e.target;
-                    const target = parseFloat(el.dataset.count);
-                    const suffix = el.dataset.suffix || '';
-                    if (reduced) { el.textContent = target + suffix; return; }
-                    const t0 = performance.now(), dur = 1500;
-                    requestAnimationFrame(function step(now) {
-                        const p = Math.min((now - t0) / dur, 1);
-                        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
-                        if (p < 1) requestAnimationFrame(step);
-                    });
-                });
-            }, { threshold: 0.6 });
-            document.querySelectorAll('[data-count]').forEach(el => counters.observe(el));
-
-            /* ── Cursor-follow spotlight on project cards ──── */
-            document.querySelectorAll('.project-card').forEach(card => {
-                card.addEventListener('pointermove', e => {
-                    const r = card.getBoundingClientRect();
-                    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-                    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-                });
-            });
-
-            /* ── Sheen that follows the cursor across buttons ─ */
-            document.querySelectorAll('.btn').forEach(btn => {
-                btn.addEventListener('pointermove', e => {
-                    const r = btn.getBoundingClientRect();
-                    btn.style.setProperty('--bx', (e.clientX - r.left) + 'px');
-                    btn.style.setProperty('--by', (e.clientY - r.top) + 'px');
-                });
-            });
-
-            if (finePointer && !reduced) {
-                /* ── 3D tilt on the hero portrait ──────────── */
-                const wrap = document.querySelector('.hero-img-wrap');
-                const frame = document.querySelector('.hero-img-frame');
-                if (wrap && frame) {
-                    wrap.addEventListener('pointermove', e => {
-                        const r = frame.getBoundingClientRect();
-                        const px = (e.clientX - r.left) / r.width - .5;
-                        const py = (e.clientY - r.top) / r.height - .5;
-                        frame.style.transform =
-                            `perspective(1100px) rotateY(${px * 10}deg) rotateX(${-py * 10}deg) scale(1.02)`;
-                    });
-                    wrap.addEventListener('pointerleave', () => { frame.style.transform = ''; });
-                }
-
-                /* ── Magnetic hero buttons ─────────────────── */
-                document.querySelectorAll('.hero-actions .btn').forEach(btn => {
-                    btn.addEventListener('pointermove', e => {
-                        const r = btn.getBoundingClientRect();
-                        const x = e.clientX - r.left - r.width / 2;
-                        const y = e.clientY - r.top - r.height / 2;
-                        btn.style.transform = `translate(${x * .2}px, ${y * .28}px)`;
-                    });
-                    btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
-                });
-
-            }
-        })();
-
-        /* ── Visitor counter ─────────────────────────────────────
-           Counts once per browser: the first visit hits the counter,
-           every later load (including reloads) only reads it. */
-        (function () {
-            const readouts = document.querySelectorAll('.visit-count');
-            if (!readouts.length) return;
-
-            const BASE = 'https://abacus.jasoncameron.dev';
-            const NS = 'syskraken-portfolio';
-            const KEY = 'visits';
-            const FLAG = 'ft_counted';
-
-            let first = false;
-            try { first = !localStorage.getItem(FLAG); } catch (e) { first = false; }
-
-            fetch(BASE + (first ? '/hit/' : '/get/') + NS + '/' + KEY)
-                .then(r => r.ok ? r.json() : Promise.reject(r.status))
-                .then(data => {
-                    if (!data || typeof data.value !== 'number') throw new Error('bad payload');
-                    readouts.forEach(el => { el.textContent = data.value.toLocaleString(); });
-                    document.querySelectorAll('.visit-counter')
-                        .forEach(el => el.removeAttribute('hidden'));
-                    if (first) { try { localStorage.setItem(FLAG, '1'); } catch (e) { } }
-                })
-                .catch(() => { /* service unreachable: leave the counter hidden */ });
-        })();
-
-    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="site.js"></script>
     <script src="network-lab.js" defer></script>
 </body>
 
