@@ -342,6 +342,11 @@
         const bones = {};
         const base = {};
         let busy = false, look = 0, hips = null, camX = null, shadowMesh = null;
+        // Phones: he sits on the name heading, turned to face the camera
+        let chill = null, restNow = null, lift = 0, baseY = 0;
+        const seat = { y: 0.4, yaw: 0, measured: false };
+        const SEAT_FACING = Math.atan2(0.75, 0.66);   // raised knee points right and toward us
+        const PHONE_H = 3.1, PHONE_UP = 0.55;           // phone framing: visible height, centre above the seat
         const hipsWorld = new THREE.Vector3();
         const frame = { y: 0, h: 0 };      // animated camera framing
         const target = { y: 0, h: 0 };
@@ -357,7 +362,7 @@
 
             const bb = new THREE.Box3().setFromObject(model);
             height = Math.max(1.2, bb.max.y - bb.min.y);
-            model.position.y = -bb.min.y;
+            model.position.y = baseY = -bb.min.y;
 
             // Contact shadow for the moves that show the feet
             const sc = document.createElement('canvas');
@@ -380,12 +385,23 @@
             if (stanceClip) {
                 stance = mixer.clipAction(stanceClip);
                 stance.play();
+                restNow = stance;
             }
 
             size();
             setFrame('bust', true);
-            hero.classList.add('is-3d');
+            if (!narrow) hero.classList.add('is-3d');
             mixer.addEventListener('finished', backToStance);
+
+            // Sitting pose for phones; reveal once he's seated so he never pops
+            loader.load('assets/3d/anim-chill.glb', a => {
+                if (a.animations[0]) {
+                    chill = mixer.clipAction(a.animations[0]);
+                    syncRest(0.01);
+                }
+                hero.classList.add('is-3d');
+                size();   // the phone layout reorders once he's seated
+            }, undefined, () => { hero.classList.add('is-3d'); size(); });
 
             // Moves stream in after the avatar is on screen
             MOVES.forEach(name => loader.load(`assets/3d/anim-${name}.glb`, a => {
@@ -401,7 +417,7 @@
                     }
                 });
                 clips[name] = clip;
-                if (name === 'stiff-taunt' && !reduced) setTimeout(() => play('stiff-taunt'), 2600);
+                if (name === 'stiff-taunt' && !reduced && !narrow) setTimeout(() => play('stiff-taunt'), 2600);
             }));
 
             showHint();
@@ -409,7 +425,13 @@
 
         function setFrame(kind, snap) {
             // 'bust' frames head and chest; 'full' fits the whole body for the big moves
-            if (kind === 'full') { target.y = height * 0.6; target.h = height * (narrow ? 1.35 : 1.55); }
+            // Phones keep one fixed framing so the seat stays locked to the name
+            // Phones: the seat stays pinned to the name; moves zoom out around that point
+            if (narrow && chill) {
+                const k = kind === 'full' ? 1.85 : 1;
+                target.y = seat.y + PHONE_UP * k; target.h = PHONE_H * k;
+            }
+            else if (kind === 'full') { target.y = height * 0.6; target.h = height * (narrow ? 1.35 : 1.55); }
             else if (narrow) { target.y = height * 0.5; target.h = height * 1.04; }
             else { target.y = height * 0.76; target.h = height * 0.66; }
             if (snap) { frame.y = target.y; frame.h = target.h; }
@@ -423,21 +445,51 @@
             action.setLoop(THREE.LoopOnce, 1);
             action.clampWhenFinished = true;
             action.fadeIn(0.3).play();
-            if (stance) stance.fadeOut(0.3);
+            if (restNow) restNow.fadeOut(0.3);
             if (current && current !== action) current.fadeOut(0.3);
             current = action;
             busy = true;
-            setFrame(name === 'stiff-taunt' ? 'bust' : 'full');
+            setFrame(name === 'stiff-taunt' && !narrow ? 'bust' : 'full');
         }
 
         function backToStance(e) {
             if (e.action !== current) return;
-            if (stance) stance.reset().fadeIn(0.45).play();
+            restNow = restAction();
+            if (restNow) restNow.reset().fadeIn(0.45).play();
             current.fadeOut(0.45);
             current = null;
             busy = false;
             setFrame('bust');
             if (queued) { queued = false; setTimeout(nextMove, 350); }
+        }
+
+        function restAction() { return narrow && chill ? chill : stance; }
+
+        // Cross-fade between standing (desktop) and sitting (phone) when the layout changes
+        function syncRest(fade) {
+            const r = restAction();
+            if (!r || r === restNow || busy) return;
+            r.reset().fadeIn(fade).play();
+            if (restNow) restNow.fadeOut(fade);
+            restNow = r;
+            setFrame('bust');
+        }
+
+        // Measure the seated pose once (unrotated): seat height under the hips,
+        // and the turn needed so the raised knee points the way it does in Avaturn.
+        function measureSeat() {
+            const hipW = new THREE.Vector3(), knee = new THREE.Vector3(), tmp = new THREE.Vector3();
+            hips.getWorldPosition(hipW);
+            let top = -Infinity;
+            model.traverse(o => {
+                if (!o.isBone || !/(Left|Right)Leg$/.test(o.name)) return;
+                o.getWorldPosition(tmp);
+                if (tmp.y > top) { top = tmp.y; knee.copy(tmp); }
+            });
+            seat.y = hipW.y - 0.16;
+            if (top > -Infinity) seat.yaw = Math.atan2(knee.z - hipW.z, knee.x - hipW.x) - SEAT_FACING;
+            seat.measured = true;
+            setFrame('bust');
         }
 
         let lastMove = '', queued = false;
@@ -476,17 +528,26 @@
             narrow = innerWidth <= 860;
             const cx = br.left - hr.left + br.width / 2;
             let w, h, top;
+            const SEAT_F = 0.5 + PHONE_UP / PHONE_H, HEAD_F = 0.5 - (0.92 - PHONE_UP) / PHONE_H;   // from the fixed phone framing
             if (narrow) {
-                h = br.height * 1.3; top = br.bottom - hr.top - h * 0.96; w = hr.width;
+                // Seat lands on the top of the letters; head reaches the top of the slot
+                const nameEl = $('.hero-name');
+                const nr = nameEl.getBoundingClientRect();
+                const fs = parseFloat(getComputedStyle(nameEl).fontSize) || 48;
+                const seatPx = nr.top - hr.top + fs * 0.1;
+                h = Math.max(260, (seatPx - (br.top - hr.top)) / (SEAT_F - HEAD_F));
+                top = seatPx - SEAT_F * h;
+                w = hr.width;
             } else {
                 top = 0; h = hr.height; w = Math.min(hr.width, br.width * 2.1);
             }
             Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
             hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
-            hint.style.top = (top + h * (narrow ? 0.18 : 0.3)) + 'px';
+            hint.style.top = (top + h * (narrow ? HEAD_F + 0.02 : 0.3)) + 'px';
             renderer.setSize(w, h, false);
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            if (mixer) syncRest(0.5);
             setFrame(busy ? 'full' : 'bust');
         }
         addEventListener('resize', size);
@@ -507,6 +568,16 @@
             for (const n in base) bones[n].quaternion.copy(base[n]);
             mixer.update(dt);
             for (const n in bones) base[n] = (base[n] || new THREE.Quaternion()).copy(bones[n].quaternion);
+
+            if (chill) {
+                if (narrow && restNow === chill && !busy && !seat.measured && chill.getEffectiveWeight() > 0.99) measureSeat();
+                // On phones the moves happen standing on top of the name
+                lift += ((narrow && busy ? seat.y : 0) - lift) * 0.12;
+                model.position.y = baseY + lift;
+                const yaw = narrow && seat.measured ? seat.yaw : 0;
+                model.rotation.y += (yaw - model.rotation.y) * 0.1;
+            }
+            if (shadowMesh) shadowMesh.visible = !narrow;
 
             if (!finePointer) { px = Math.sin(t * 0.45) * 0.55; py = Math.sin(t * 0.3) * 0.15; }
             hx += (px - hx) * 0.08; hy += (py - hy) * 0.08;
@@ -530,7 +601,9 @@
             // Centre on the hips (the rig carries a sideways offset)
             if (hips) {
                 hips.getWorldPosition(hipsWorld);
-                camX = camX === null ? hipsWorld.x : camX + (hipsWorld.x - camX) * 0.05;
+                // Seated, the crossed legs reach right: centre the whole figure, not the hips
+                const aim = hipsWorld.x + (narrow && chill && restNow === chill && !busy ? 0.2 : 0);
+                camX = camX === null ? aim : camX + (aim - camX) * 0.05;
             }
             const cx = camX || 0;
             if (shadowMesh) shadowMesh.position.x = cx;
@@ -604,7 +677,9 @@
         if (reduced) { initCounters(); litAllWords(); return; }
 
         // Hero parallax out
-        gsap.to('.hero-inner', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.matchMedia().add('(min-width: 861px)', () => {
+            gsap.to('.hero-inner', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+        });
         if (globe) gsap.to(globe.group.scale, { x: 1.5, y: 1.5, z: 1.5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
         gsap.to('.hero-glow', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 

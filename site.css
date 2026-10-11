@@ -1064,6 +1064,16 @@ body::after {
 .avatar-hint.is-on { opacity: 1; animation: bob 2.4s ease-in-out infinite }
 @keyframes bob { 50% { translate: 0 -5px } }
 
+/* Phones: he sits on the name, legs over the letters */
+@media (max-width: 860px) {
+    .hero.is-3d .hero-left { display: contents }
+    .hero.is-3d .hero-hello { order: 0; margin-bottom: 0 }
+    .hero.is-3d .hero-portrait { order: 1; width: 100%; aspect-ratio: auto; height: clamp(170px, 46vw, 220px) }
+    .hero.is-3d .hero-name { order: 2 }
+    .hero.is-3d .hero-right { order: 3 }
+    .hero.is-3d #avatar { z-index: 3 }
+}
+
 /* ─── Leaflet map feed ──────────────────────── */
 #map { position: relative; z-index: 1; isolation: isolate; filter: none; background: #04070a }
 #map .leaflet-tile-pane { filter: saturate(.6) contrast(1.12) brightness(.9) hue-rotate(170deg) }
