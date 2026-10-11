@@ -629,8 +629,11 @@
         if (globe) gsap.set(globe.canvas, { autoAlpha: 0, scale: 0.7 });
     }
 
+    // The boot screen plays once per browser session
+    const booted = root.classList.contains('booted');
+    if (booted) pageLoaded = true;
     const t0 = performance.now();
-    const MIN = reduced ? 0 : 1700;
+    const MIN = reduced || booted ? 0 : 1700;
     let finished = false;
     const progressTimer = setInterval(progress, 30);
     progress();
@@ -651,22 +654,32 @@
         if (finished) return;
         finished = true;
         body.classList.remove('is-loading');
+        try { sessionStorage.setItem('ft_booted', '1'); } catch (e) { }
         if (!hasGsap || reduced) {
+            $('#home').classList.add('intro-done');
             loader.remove();
             if (hasGsap) ScrollTrigger.refresh();
             return;
         }
         const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-        tl.to('.loader-word', { yPercent: -120, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: 'expo.in' })
+        const ready = () => { loader.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh(); };
+        if (booted) tl.add(ready);
+        else tl.to('.loader-word', { yPercent: -120, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: 'expo.in' })
             .to('.loader-top, .loader-bottom, .loader-bar', { autoAlpha: 0, duration: 0.4 }, '<')
             .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=0.2')
-            .add(() => { loader.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh(); })
-            .to(globe ? globe.canvas : {}, { autoAlpha: 1, scale: 1, duration: 2.2 }, '-=0.6')
+            .add(ready);
+        tl.to(globe ? globe.canvas : {}, { autoAlpha: 1, scale: 1, duration: 2.2 }, booted ? 0 : '-=0.6')
             .to('.hero-line .ch', { yPercent: 0, duration: 1.3, stagger: 0.035 }, '<0.1')
             .to('.hero-portrait', { autoAlpha: 1, scale: 1, y: 0, duration: 1.6 }, '<0.1')
             .to(['.hero-hello', '.hero-right', '.nav', '.rail'], { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.08 }, '<0.2')
             .to('.hero-meta > *', { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, '<0.3')
-            .add(() => { gsap.set('.nav, .rail', { clearProps: 'transform' }); dispatchEvent(new Event('resize')); });
+            .add(() => {
+                gsap.set('.nav, .rail', { clearProps: 'transform' });
+                // Hand the name back to plain text so phones can't drop letters while scrolling
+                gsap.set('.hero-line .ch', { clearProps: 'transform' });
+                $('#home').classList.add('intro-done');
+                dispatchEvent(new Event('resize'));
+            });
     }
 
     if (!hasGsap) { initFallbacks(); }

@@ -85,6 +85,8 @@ body::after {
 }
 
 /* ─── Preloader ─────────────────────────────── */
+.booted .loader { display: none }
+
 .loader {
     position: fixed;
     inset: 0;
@@ -400,7 +402,9 @@ body::after {
 
 .hero-name { font-weight: 600; font-size: clamp(2.4rem, 4.4vw, 4.8rem); line-height: .95; letter-spacing: -.035em; white-space: nowrap }
 .hero-line { display: block; overflow: hidden; padding-bottom: .04em }
-.hero-line .ch { display: inline-block; will-change: transform }
+.hero-line .ch { display: inline-block }
+/* After the intro the letters are plain text again: no clipping, no per-letter layers */
+.hero.intro-done .hero-line { overflow: visible }
 
 .hero-portrait {
     position: relative;
@@ -944,6 +948,9 @@ body::after {
 
 /* ─── Responsive ────────────────────────────── */
 @media (max-width: 1240px) { .rail { display: none } }
+
+/* The animated grain is a full-screen layer; phones are better off without it */
+@media (max-width: 860px) { body::after { display: none } }
 
 @media (max-width: 1024px) {
     .nav-mail { display: none }
