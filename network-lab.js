@@ -445,6 +445,7 @@
         render();
         log('info', SCENES[current].tab + ' loaded — ' + L.devices.length +
             ' stages, ' + L.cables.length + ' links');
+        emit({ type: 'build' });
     }
 
     /* ── Geometry + render ─────────────────────────────────── */
@@ -497,6 +498,8 @@
         panel(live);
         report(live);
         alertState(live);
+        emit({ type: 'render', source: changeSource, live: live });
+        changeSource = 'user';
     }
 
     /* ── Panel ─────────────────────────────────────────────── */
@@ -712,6 +715,36 @@
     }, { passive: true });
 
     if (reduced) svg.classList.add('nl-still');
+
+    /* ── Hooks for the 3D server room (lab-room.js) ────────── */
+    const listeners = [];
+    let changeSource = 'user';
+    function emit(e) { listeners.forEach(fn => { try { fn(e); } catch (err) { console.warn(err); } }); }
+
+    function setPlug(id, on, source) {
+        if (!cableEls[id]) return;
+        changeSource = source || 'crew';
+        state[current][id] = on;
+        cableEls[id].loose = null;
+        render();
+    }
+
+    window.StackLab = {
+        on: fn => listeners.push(fn),
+        get scene() { return current; },
+        get narrow() { return narrow; },
+        get layout() { return L; },
+        svg: svg,
+        isOut: id => state[current][id] === false,
+        outCables: () => L.cables.filter(c => state[current][c.id] === false),
+        anchor: portId => anchor(L.ports[portId]),
+        port: portId => L.ports[portId],
+        dragging: id => !!drag && (id === undefined || drag.id === id),
+        plug: id => setPlug(id, true),
+        unplug: id => setPlug(id, false),
+        toggle: id => setPlug(id, state[current][id] === false, 'user'),   // a visitor's click
+        log: log
+    };
 
     build();
 })();

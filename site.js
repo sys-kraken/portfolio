@@ -304,13 +304,17 @@
         const canvas = $('#avatar');
         const box = $('#hero-portrait');
         const hero = $('#home');
-        if (!canvas || typeof window.THREE === 'undefined' || !THREE.GLTFLoader) return;
+        if (!canvas || typeof window.THREE === 'undefined' || !THREE.GLTFLoader) { root.classList.remove('expect-3d'); return; }
 
         let renderer;
         try {
             renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        } catch (e) { return; }
+        } catch (e) { root.classList.remove('expect-3d'); return; }
         renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+
+        // WebGL works, so keep the photo out of sight while the model loads;
+        // it only comes back if the model fails or takes far too long.
+        setTimeout(() => { if (!hero.classList.contains('is-3d')) root.classList.remove('expect-3d'); }, 12000);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
@@ -351,14 +355,19 @@
         const frame = { y: 0, h: 0 };      // animated camera framing
         const target = { y: 0, h: 0 };
 
+        // Sunglasses run the shared TARS readout (tars-lens.js)
+        let lensMesh = null, shades = null;
+
         loader.load('assets/3d/avatar.glb', gltf => {
             model = gltf.scene;
             model.traverse(o => {
                 if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 1; }
+                if (o.isMesh && o.material && /glasses_1/.test(o.material.name)) lensMesh = o;
                 if (o.isBone && ['Head', 'Neck', 'Spine1', 'Spine2'].includes(o.name)) bones[o.name] = o;
                 if (o.isBone && o.name === 'Hips') hips = o;
             });
             scene.add(model);
+            if (lensMesh && window.TarsLens) shades = window.TarsLens(lensMesh);
 
             const bb = new THREE.Box3().setFromObject(model);
             height = Math.max(1.2, bb.max.y - bb.min.y);
@@ -398,6 +407,7 @@
                 if (a.animations[0]) {
                     chill = mixer.clipAction(a.animations[0]);
                     syncRest(0.01);
+                    setFrame('bust', true);   // start already framed, no zoom while fading in
                 }
                 hero.classList.add('is-3d');
                 size();   // the phone layout reorders once he's seated
@@ -421,7 +431,7 @@
             }));
 
             showHint();
-        }, undefined, () => { /* keep the photo if the model can't load */ });
+        }, undefined, () => root.classList.remove('expect-3d'));   // model failed: show the photo
 
         function setFrame(kind, snap) {
             // 'bust' frames head and chest; 'full' fits the whole body for the big moves
@@ -489,7 +499,9 @@
             seat.y = hipW.y - 0.16;
             if (top > -Infinity) seat.yaw = Math.atan2(knee.z - hipW.z, knee.x - hipW.x) - SEAT_FACING;
             seat.measured = true;
-            setFrame('bust');
+            model.rotation.y = seat.yaw;   // appear already turned and centred
+            camX = null;
+            setFrame('bust', true);
         }
 
         let lastMove = '', queued = false;
@@ -563,6 +575,7 @@
             const dt = Math.min(clock.getDelta(), 0.05);
             if (!visible || !mixer) return;
             const t = clock.elapsedTime;
+            if (shades) shades(dt);
 
             // Undo last frame's procedural offsets before the mixer writes the pose
             for (const n in base) bones[n].quaternion.copy(base[n]);

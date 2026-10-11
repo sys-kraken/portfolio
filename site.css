@@ -844,6 +844,59 @@ body::after {
 .nl-name { font-size: 14px }
 @media (max-width: 700px) { .nl-name { font-size: 13px } }
 
+/* ─── Stack Lab: 3D server room ────────────── */
+.lab.is-3d #net-svg { display: none }
+.lab.is-3d .lab-stage { position: relative; padding: 0; overflow: hidden; background: #05070a }
+.room-canvas { display: block; width: 100%; opacity: 0; transition: opacity 1s var(--ease) }
+.room-canvas.is-on { opacity: 1 }
+.room-hint {
+    position: absolute; left: 14px; bottom: 12px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(5, 7, 10, .7); border: 1px solid var(--border-med);
+    font-family: var(--mono); font-size: .72rem; color: var(--text-secondary);
+    pointer-events: none; transition: opacity .6s;
+}
+.room-hint.is-done { opacity: 0 }
+/* Every tab gets the full-width room; the status panel sits underneath */
+.lab.is-3d { grid-template-columns: 1fr }
+.lab.is-3d .lab-panel { position: static }
+.lab.is-3d .lab-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 20px }
+
+/* Hover card for a patch cord */
+.cord-tip {
+    position: absolute; left: 0; top: 0; z-index: 4;
+    width: max-content; max-width: 280px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(8, 11, 16, .94);
+    border: 1px solid var(--border-med);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: .82rem; line-height: 1.45; color: var(--text-secondary);
+    pointer-events: none;
+    opacity: 0; transition: opacity .15s;
+}
+.cord-tip.is-on { opacity: 1 }
+.cord-tip-head { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: .9rem }
+.cord-tip-head i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0 }
+.cord-tip-route { margin-top: 4px; font-family: var(--mono); font-size: .72rem }
+.cord-tip-route span { color: var(--accent) }
+.cord-tip-state { margin-top: 8px; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em }
+.cord-tip-state.is-up { color: #34d399 }
+.cord-tip-state.is-out { color: #ff8f8f }
+.cord-tip-impact { margin-top: 4px; font-size: .76rem }
+.cord-tip-impact b { color: var(--text); font-weight: 500 }
+.cord-tip-hint { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2) }
+
+/* Keyboard route to the cords: hidden until focused */
+.rack-keys { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px) }
+.rack-keys button {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    padding: 6px 10px; border-radius: 8px; background: #0b0f15; color: var(--text);
+    border: 1px solid var(--accent); font-family: var(--mono); font-size: .72rem;
+}
+.rack-keys button:focus-visible { position: static; width: auto; height: auto; clip: auto }
+
 /* ─── Tech stack physics ────────────────────── */
 .techstack { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; border-block: 1px solid var(--border); background: radial-gradient(ellipse at 50% 120%, rgba(77, 163, 255, .18), transparent 60%) }
 .techstack-title {
@@ -1040,12 +1093,12 @@ body::after {
     z-index: 1;
 }
 .hero.is-3d #avatar { opacity: 1 }
-.hero.is-3d .hero-portrait img, .hero.is-3d .portrait-ring { opacity: 0; transition: opacity .8s var(--ease) }
+.expect-3d .hero .hero-portrait img, .expect-3d .hero .portrait-ring { opacity: 0; transition: opacity .8s var(--ease) }
 .hero.is-3d .hero-portrait { pointer-events: none }
 .hero.is-3d .hero-inner { pointer-events: none }
 .hero.is-3d .hero-left, .hero.is-3d .hero-right, .hero.is-3d .portrait-status { pointer-events: auto }
 .hero-portrait .portrait-status { z-index: 3 }
-.hero.is-3d .portrait-status { display: none }
+.expect-3d .hero .portrait-status { display: none }
 .hero-avail { color: var(--text) }
 .hero-loc > span { white-space: nowrap }
 @media (max-width: 860px) { .hero-loc { flex-wrap: wrap; justify-content: center; row-gap: 4px; font-size: .68rem } }
@@ -1073,11 +1126,11 @@ body::after {
 
 /* Phones: he sits on the name, legs over the letters */
 @media (max-width: 860px) {
-    .hero.is-3d .hero-left { display: contents }
-    .hero.is-3d .hero-hello { order: 0; margin-bottom: 0 }
-    .hero.is-3d .hero-portrait { order: 1; width: 100%; aspect-ratio: auto; height: clamp(170px, 46vw, 220px) }
-    .hero.is-3d .hero-name { order: 2 }
-    .hero.is-3d .hero-right { order: 3 }
+    .expect-3d .hero .hero-left { display: contents }
+    .expect-3d .hero .hero-hello { order: 0; margin-bottom: 0 }
+    .expect-3d .hero .hero-portrait { order: 1; width: 100%; aspect-ratio: auto; height: clamp(170px, 46vw, 220px) }
+    .expect-3d .hero .hero-name { order: 2 }
+    .expect-3d .hero .hero-right { order: 3 }
     .hero.is-3d #avatar { z-index: 3 }
 }
 
