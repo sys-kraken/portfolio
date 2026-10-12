@@ -69,6 +69,10 @@ export default {
     });
     const row = (label, value) => (value ? `<b>${label}:</b> ${value}` : '');
 
+    const utm = body.utm && typeof body.utm === 'object' ? body.utm : {};
+    const UTM_LABELS = { source: 'Source', medium: 'Medium', campaign: 'Campaign', term: 'Term', content: 'Content', ref: 'Ref' };
+    const campaign = Object.keys(UTM_LABELS).filter((k) => utm[k]).map((k) => row(UTM_LABELS[k], esc(utm[k])));
+
     const text = [
       '<b>PORTFOLIO VISIT</b>',
       `<i>${esc(when)} (PHT)</i>`,
@@ -89,6 +93,7 @@ export default {
       '<b>Visit</b>',
       row('Page', esc(body.page || '/')),
       row('Referrer', esc(body.referrer || 'Direct')),
+      ...(campaign.length ? ['', '<b>Campaign</b>', ...campaign] : []),
     ].filter((l, i, a) => l || (a[i - 1] && i < a.length - 1)).join('\n');
 
     await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, {
