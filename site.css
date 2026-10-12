@@ -456,7 +456,8 @@ body::after {
     position: absolute;
     left: 50%; bottom: 8%;
     transform: translateX(-50%);
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    white-space: nowrap;
     white-space: nowrap;
     padding: 8px 14px;
     border-radius: 999px;
@@ -791,7 +792,8 @@ body::after {
 .feature-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 26px }
 
 .btn-pill {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    white-space: nowrap;
     padding: 12px 20px;
     border-radius: 999px;
     border: 1px solid var(--border-med);
@@ -813,7 +815,7 @@ body::after {
 }
 @media (max-width: 640px) {
     .feature-url { display: none }
-    .feature-actions .btn-pill { flex: 1; justify-content: center }
+    .feature-actions .btn-pill { flex: 1 1 100% }   /* stack full-width so labels never wrap */
 }
 
 /* ─── Behind the builds ─────────────────────── */
