@@ -358,6 +358,67 @@
         // Sunglasses run the shared TARS readout (tars-lens.js)
         let lensMesh = null, shades = null;
 
+        // Phones: seated, he rests his hand on a staff that runs to the bottom of the hero.
+        // It renders in its own pass onto a canvas *behind* the hero text; he stays in front.
+        const hands = {};
+        let staff = null, staffHand = '', staffPx = 0, frameH = 0, staffShown = false;
+        const staffScene = new THREE.Scene();
+        staffScene.add(new THREE.HemisphereLight(0xeef6ff, 0x0c1626, 0.9), key.clone(), rimL.clone(), rimR.clone());
+        const staffCanvas = document.createElement('canvas');
+        staffCanvas.className = 'avatar-staff';
+        canvas.parentNode.insertBefore(staffCanvas, canvas);
+        const staffCtx = staffCanvas.getContext('2d');
+        const grip = new THREE.Vector3(), knuckle = new THREE.Vector3(), foot = new THREE.Vector3();
+        const staffDir = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+
+        function buildStaff() {
+            const wood = new THREE.MeshStandardMaterial({ color: 0x1f140c, roughness: 0.5, metalness: 0.05 });
+            const metal = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, roughness: 0.3, metalness: 0.9 });
+            const glow = new THREE.MeshBasicMaterial({ color: 0x7cc4ff });
+            // Unit rod from y=0 down to y=-1, stretched to length every frame
+            const rodGeo = new THREE.CylinderGeometry(0.016, 0.013, 1, 14);
+            rodGeo.translate(0, -0.5, 0);
+            const rod = new THREE.Mesh(rodGeo, wood);
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), metal);
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.03, 14), metal);
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.003, 6, 20), glow);
+            ring.rotation.x = Math.PI / 2;
+            const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.05, 12), metal);
+            staff = { group: new THREE.Group(), rod, cap, band, ring, tip };
+            [rod, cap, band, ring, tip].forEach(m => { m.frustumCulled = false; staff.group.add(m); });
+            staff.group.visible = false;
+            staffScene.add(staff.group);
+        }
+
+        function updateStaff() {
+            const on = narrow && chill && seat.measured && !busy && chill.getEffectiveWeight() > 0.9 && staffPx > 0;
+            staff.group.visible = !!on;
+            if (!on) return;
+            if (!staffHand) {
+                // The hand on the left of the screen holds it
+                hands.LeftHand.getWorldPosition(grip); hands.RightHand.getWorldPosition(knuckle);
+                staffHand = grip.x < knuckle.x ? 'Left' : 'Right';
+            }
+            hands[staffHand + 'Hand'].getWorldPosition(grip);
+            const mid = hands[staffHand + 'HandMiddle1'];
+            if (mid) { mid.getWorldPosition(knuckle); grip.lerp(knuckle, 0.35); }   // palm centre, so the fingers wrap over the knob
+            // Foot of the staff: the screen row below the hero text, a touch outward
+            foot.set(grip.x - 0.04, frame.y + (0.5 - staffPx / frameH) * frame.h, grip.z);
+            staffDir.subVectors(foot, grip);
+            const below = staffDir.length();
+            staffDir.normalize();
+            const q2 = staff.rod.quaternion.setFromUnitVectors(DOWN, staffDir);
+            // The knob sits in his palm; the rod starts just under it
+            staff.cap.position.copy(grip);
+            staff.rod.position.copy(grip);
+            staff.rod.scale.set(1, below, 1);
+            [staff.band, staff.ring].forEach(m => m.position.copy(grip).addScaledVector(staffDir, 0.07));
+            staff.band.quaternion.copy(q2);
+            staff.ring.quaternion.copy(q2).multiply(q.setFromEuler(eul.set(Math.PI / 2, 0, 0)));
+            staff.tip.position.copy(foot).addScaledVector(staffDir, -0.025);
+            staff.tip.quaternion.copy(q2);
+        }
+
         loader.load('assets/3d/avatar.glb', gltf => {
             model = gltf.scene;
             model.traverse(o => {
@@ -370,8 +431,10 @@
                 if (o.isMesh && o.material && /glasses_1/.test(o.material.name)) lensMesh = o;
                 if (o.isBone && ['Head', 'Neck', 'Spine1', 'Spine2'].includes(o.name)) bones[o.name] = o;
                 if (o.isBone && o.name === 'Hips') hips = o;
+                if (o.isBone && /^(Left|Right)Hand(Middle1)?$/.test(o.name)) hands[o.name] = o;
             });
             scene.add(model);
+            buildStaff();
             if (lensMesh && window.TarsLens) shades = window.TarsLens(lensMesh);
 
             const bb = new THREE.Box3().setFromObject(model);
@@ -527,12 +590,13 @@
         canvas.addEventListener('click', e => {
             const r = canvas.getBoundingClientRect(), b = box.getBoundingClientRect();
             if (Math.abs(e.clientX - (r.left + r.width / 2)) > b.width * 0.75) return;
+            if (narrow) return;   // phones: he just sits
             nextMove();
         });
 
         let hintTimer;
         function showHint() {
-            if (reduced) return;
+            if (reduced || narrow) return;
             hint.textContent = finePointer ? 'Click me ✦' : 'Tap me ✦';
             hintTimer = setTimeout(() => hint.classList.add('is-on'), 5200);
         }
@@ -553,6 +617,7 @@
             const hr = hero.getBoundingClientRect(), br = box.getBoundingClientRect();
             if (!br.width) return;
             narrow = innerWidth <= 860;
+            if (narrow) hideHint();
             const cx = br.left - hr.left + br.width / 2;
             let w, h, top;
             const SEAT_F = 0.5 + PHONE_UP / PHONE_H, HEAD_F = 0.5 - (0.92 - PHONE_UP) / PHONE_H;   // from the fixed phone framing
@@ -569,13 +634,25 @@
                 // Span the whole hero (centred on him) so outstretched arms never clip
                 top = 0; h = hr.height; w = 2 * Math.max(cx, hr.width - cx);
             }
-            Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+            // Phones: the canvas runs on below the framing so the staff reaches past the hero text
+            let extra = 0;
+            if (narrow) {
+                staffPx = hr.height - top + 4;   // to the bottom edge of the hero
+                extra = Math.max(0, hr.height - top - h);
+            } else staffPx = 0;
+            frameH = h;
+            Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: (h + extra) + 'px' });
+            Object.assign(staffCanvas.style, { left: canvas.style.left, top: canvas.style.top, width: canvas.style.width, height: canvas.style.height });
             hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
             hint.style.top = (top + h * (narrow ? HEAD_F + 0.02 : 0.3)) + 'px';
             // Phones: render at full screen density (the canvas is small); desktop stays capped
             renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow ? 3 : 1.75));
-            renderer.setSize(w, h, false);
+            renderer.setSize(w, h + extra, false);
+            staffCanvas.width = canvas.width; staffCanvas.height = canvas.height;
+            staffShown = false;
             camera.aspect = w / h;
+            if (extra) camera.setViewOffset(w, h, 0, 0, w, h + extra);
+            else camera.clearViewOffset();
             camera.updateProjectionMatrix();
             if (mixer) syncRest(0.5);
             setFrame(busy ? 'full' : 'bust');
@@ -640,6 +717,19 @@
             if (shadowMesh) shadowMesh.position.x = cx;
             camera.position.set(cx, frame.y, dist);
             camera.lookAt(cx, frame.y, 0);
+            if (staff) {
+                updateStaff();
+                // Staff pass first, copied to the canvas behind the text; then him on top
+                if (staff.group.visible) {
+                    renderer.render(staffScene, camera);
+                    staffCtx.clearRect(0, 0, staffCanvas.width, staffCanvas.height);
+                    staffCtx.drawImage(canvas, 0, 0);
+                    staffShown = true;
+                } else if (staffShown) {
+                    staffCtx.clearRect(0, 0, staffCanvas.width, staffCanvas.height);
+                    staffShown = false;
+                }
+            }
 
             renderer.render(scene, camera);
         })();
