@@ -1,0 +1,6 @@
+# Original Avaturn exports (~25 MB) — the site uses the compressed copies in assets/3d/
+3d/
+
+# Windows folder settings
+desktop.ini
+Thumbs.db
