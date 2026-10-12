@@ -513,7 +513,17 @@
             lastMove = ready[(Math.random() * ready.length) | 0];
             play(lastMove);
         }
-        canvas.addEventListener('click', nextMove);
+        // Pointer cursor only over him, not the empty sides of the hero
+        canvas.addEventListener('pointermove', e => {
+            const r = canvas.getBoundingClientRect(), b = box.getBoundingClientRect();
+            canvas.style.cursor = Math.abs(e.clientX - (r.left + r.width / 2)) > b.width * 0.75 ? 'default' : 'pointer';
+        });
+        // Only clicks on or near him count, now that the canvas spans the hero
+        canvas.addEventListener('click', e => {
+            const r = canvas.getBoundingClientRect(), b = box.getBoundingClientRect();
+            if (Math.abs(e.clientX - (r.left + r.width / 2)) > b.width * 0.75) return;
+            nextMove();
+        });
 
         let hintTimer;
         function showHint() {
@@ -551,7 +561,8 @@
                 top = seatPx - SEAT_F * h;
                 w = hr.width;
             } else {
-                top = 0; h = hr.height; w = Math.min(hr.width, br.width * 2.1);
+                // Span the whole hero (centred on him) so outstretched arms never clip
+                top = 0; h = hr.height; w = 2 * Math.max(cx, hr.width - cx);
             }
             Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
             hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
