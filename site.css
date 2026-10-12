@@ -1020,7 +1020,7 @@ body::after {
     .nav.is-stuck { padding-block: 14px }
     .nav .visit-counter { display: none }
 
-    .hero { padding-top: 96px; padding-bottom: 30px; min-height: 0; justify-content: flex-start }
+    .hero { padding-top: 126px; padding-bottom: 30px; min-height: 0; justify-content: flex-start }
     .hero-inner { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 22px }
     .hero-left { order: 1 }
     .hero-portrait { order: 2; width: min(62vw, 280px) }
@@ -1034,7 +1034,7 @@ body::after {
     .role-swap.ghost { margin-top: 6px; font-size: 1.05rem }
     .hero-name { font-size: clamp(2.6rem, 13vw, 3.6rem) }
     .hero-meta { grid-template-columns: 1fr; text-align: center; justify-items: center; margin-top: 28px }
-    .hero-sub { margin-inline: auto }
+    .hero-sub { margin-inline: auto; font-size: calc(.98rem - 2px) }
     .hero-loc { grid-column: 1; justify-self: center }
     .scroll-cue { display: none }
 
@@ -1091,9 +1091,9 @@ body::after {
     z-index: 1;
 }
 .hero.is-3d #avatar { opacity: 1 }
-/* Phones: the staff he holds, drawn behind the hero text */
-.avatar-staff { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease) }
-.hero.is-3d .avatar-staff { opacity: 1 }
+/* Phones: the server racks behind him, drawn behind the hero text */
+.avatar-back { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease) }
+.hero.is-3d .avatar-back { opacity: 1 }
 .expect-3d .hero .hero-portrait img, .expect-3d .hero .portrait-ring { opacity: 0; transition: opacity .8s var(--ease) }
 .hero.is-3d .hero-portrait { pointer-events: none }
 .hero.is-3d .hero-inner { pointer-events: none }
@@ -1125,14 +1125,20 @@ body::after {
 .avatar-hint.is-on { opacity: 1; animation: bob 2.4s ease-in-out infinite }
 @keyframes bob { 50% { translate: 0 -5px } }
 
-/* Phones: he sits on the name, legs over the letters */
+/* Phones: he sits on the server racks; the name sits top right beside him, roles below, left-aligned */
 @media (max-width: 860px) {
-    .expect-3d .hero .hero-left { display: contents }
-    .expect-3d .hero .hero-hello { order: 0; margin-bottom: 0 }
-    .expect-3d .hero .hero-portrait { order: 1; width: 100%; aspect-ratio: auto; height: clamp(170px, 46vw, 220px) }
-    .expect-3d .hero .hero-name { order: 2 }
-    .expect-3d .hero .hero-right { order: 3 }
+    .expect-3d .hero .hero-inner { justify-items: stretch }
+    .expect-3d .hero .hero-left { position: absolute; top: 0; right: 0; width: 52%; text-align: left; z-index: 1 }
+    .expect-3d .hero .hero-hello { margin-bottom: 4px }
+    .expect-3d .hero .hero-name { font-size: clamp(1.9rem, 9.6vw, 2.7rem) }
+    .expect-3d .hero .hero-portrait { order: 1; width: 100%; aspect-ratio: auto; height: clamp(185px, 52vw, 220px); margin-bottom: 92px }
+    .expect-3d .hero .hero-right { order: 2; text-align: left }
+    .expect-3d .hero .role-swap .role { left: 0; transform: translateY(110%) }
+    .expect-3d .hero .role-swap .role.is-on { transform: none }
+    .expect-3d .hero .role-swap .role.is-out { transform: translateY(-110%) }
     .hero.is-3d #avatar { z-index: 3; pointer-events: none; cursor: default }
+    /* The copy under the racks gets a soft blue bloom as the racks fade out behind it */
+    .expect-3d .hero .hero-meta { text-shadow: 0 0 18px rgba(77, 163, 255, .35), 0 0 2px rgba(0, 0, 0, .8) }
 }
 
 /* ─── Leaflet map feed ──────────────────────── */

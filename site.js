@@ -358,65 +358,120 @@
         // Sunglasses run the shared TARS readout (tars-lens.js)
         let lensMesh = null, shades = null;
 
-        // Phones: seated, he rests his hand on a staff that runs to the bottom of the hero.
-        // It renders in its own pass onto a canvas *behind* the hero text; he stays in front.
+        // Phones: a row of server racks stands behind him and the hero text — he sits on the
+        // middle one and rests a hand on the left one. They render in their own pass onto a
+        // canvas *behind* the text; he stays in front.
         const hands = {};
-        let staff = null, staffHand = '', staffPx = 0, frameH = 0, staffShown = false;
-        const staffScene = new THREE.Scene();
-        staffScene.add(new THREE.HemisphereLight(0xeef6ff, 0x0c1626, 0.9), key.clone(), rimL.clone(), rimR.clone());
-        const staffCanvas = document.createElement('canvas');
-        staffCanvas.className = 'avatar-staff';
-        canvas.parentNode.insertBefore(staffCanvas, canvas);
-        const staffCtx = staffCanvas.getContext('2d');
-        const grip = new THREE.Vector3(), knuckle = new THREE.Vector3(), foot = new THREE.Vector3();
-        const staffDir = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+        let racks = null, rackHand = '', rackBottom = -1, fadeAt = 0, backPx = 0, frameH = 0, backShown = false, ledClock = 0;
+        const backScene = new THREE.Scene();
+        backScene.add(new THREE.HemisphereLight(0xeef6ff, 0x0c1626, 0.9), key.clone(), rimL.clone(), rimR.clone());
+        const backCanvas = document.createElement('canvas');
+        backCanvas.className = 'avatar-back';
+        canvas.parentNode.insertBefore(backCanvas, canvas);
+        const backCtx = backCanvas.getContext('2d');
+        const RACK_Z = 0.05, RACK_D = 0.7, UNIT = 0.12, UNITS = 8;   // front face just ahead of his hips, so he sits on the top
+        // Screen columns (fractions of the canvas width) and how high each rack reaches
+        // Columns are fractions of the canvas width. The fourth, shorter rack stands in front,
+        // right under him, so its top edge meets the bottom of his seat.
+        const COLS = [[-0.06, 0.29], [0.305, 0.665], [0.68, 1.06], [0.1, 0.57]];
+        const ZS = [[RACK_Z, RACK_D], [RACK_Z, RACK_D], [RACK_Z, RACK_D], [0.42, 0.55]];   // front face z, depth
+        const rackTop = [null, null, null, null];
 
-        function buildStaff() {
-            const wood = new THREE.MeshStandardMaterial({ color: 0x1f140c, roughness: 0.5, metalness: 0.05 });
-            const metal = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, roughness: 0.3, metalness: 0.9 });
-            const glow = new THREE.MeshBasicMaterial({ color: 0x7cc4ff });
-            // Unit rod from y=0 down to y=-1, stretched to length every frame
-            const rodGeo = new THREE.CylinderGeometry(0.016, 0.013, 1, 14);
-            rodGeo.translate(0, -0.5, 0);
-            const rod = new THREE.Mesh(rodGeo, wood);
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), metal);
-            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.03, 14), metal);
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.003, 6, 20), glow);
-            ring.rotation.x = Math.PI / 2;
-            const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.05, 12), metal);
-            staff = { group: new THREE.Group(), rod, cap, band, ring, tip };
-            [rod, cap, band, ring, tip].forEach(m => { m.frustumCulled = false; staff.group.add(m); });
-            staff.group.visible = false;
-            staffScene.add(staff.group);
+        // One rack face: 8 server units with drive bays, vents and status LEDs
+        const face = document.createElement('canvas');
+        face.width = 256; face.height = 64 * UNITS;
+        const fx = face.getContext('2d');
+        function drawFace() {
+            fx.fillStyle = '#05080c'; fx.fillRect(0, 0, 256, face.height);
+            for (let u = 0; u < UNITS; u++) {
+                const y = u * 64;
+                fx.fillStyle = '#0c121a'; fx.fillRect(6, y + 4, 244, 56);
+                fx.strokeStyle = '#1c2836'; fx.lineWidth = 2; fx.strokeRect(6, y + 4, 244, 56);
+                // drive bays
+                for (let d = 0; d < 6; d++) {
+                    fx.fillStyle = '#121b26'; fx.fillRect(14 + d * 22, y + 12, 18, 40);
+                    fx.fillStyle = Math.random() < 0.55 ? '#4da3ff' : '#163049';
+                    fx.fillRect(17 + d * 22, y + 44, 4, 4);
+                }
+                // vents
+                fx.fillStyle = '#0a0f15';
+                for (let v = 0; v < 6; v++) fx.fillRect(152, y + 14 + v * 6, 60, 2);
+                // status LEDs
+                const s = Math.random();
+                fx.fillStyle = s < 0.82 ? '#22c55e' : s < 0.95 ? '#7cc4ff' : '#f59e0b';
+                fx.beginPath(); fx.arc(228, y + 22, 4, 0, Math.PI * 2); fx.fill();
+                fx.fillStyle = Math.random() < 0.5 ? '#4da3ff' : '#123049';
+                fx.beginPath(); fx.arc(228, y + 40, 4, 0, Math.PI * 2); fx.fill();
+            }
         }
 
-        function updateStaff() {
-            const on = narrow && chill && seat.measured && !busy && chill.getEffectiveWeight() > 0.9 && staffPx > 0;
-            staff.group.visible = !!on;
+        function buildRacks() {
+            drawFace();
+            const body = new THREE.MeshStandardMaterial({ color: 0x0a0f16, roughness: 0.55, metalness: 0.6 });
+            const edge = new THREE.MeshBasicMaterial({ color: 0x4da3ff });
+            const lid = new THREE.MeshStandardMaterial({ color: 0x1c2735, roughness: 0.4, metalness: 0.7 });   // top he sits on
+            racks = COLS.map((c, i) => {
+                const tex = new THREE.CanvasTexture(face);
+                tex.encoding = THREE.sRGBEncoding;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.offset.y = i * 0.37;   // so the three racks don't blink in step
+                tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                const front = new THREE.MeshBasicMaterial({ map: tex });
+                const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [body, body, lid, body, front, body]);
+                const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.006, 0.01), edge);
+                const base = glow.clone();   // matching line along the foot
+                const g = new THREE.Group();
+                g.add(box, glow, base);
+                g.visible = false;
+                backScene.add(g);
+                return { g, box, glow, base, tex };
+            });
+        }
+
+        const _v = new THREE.Vector3(), _d = new THREE.Vector3(), tl = new THREE.Vector3(), br = new THREE.Vector3(), palmW = new THREE.Vector3();
+        // Screen point (NDC) → world point on the plane z
+        function atDepth(nx, ny, out, z) {
+            out.set(nx, ny, 0.5).unproject(camera);
+            _d.copy(out).sub(camera.position).normalize();
+            return out.copy(camera.position).addScaledVector(_d, (z - camera.position.z) / _d.z);
+        }
+
+        function updateRacks(dt) {
+            const on = narrow && chill && seat.measured && !busy && chill.getEffectiveWeight() > 0.9 && backPx > 0;
+            racks.forEach(r => { r.g.visible = !!on; });
             if (!on) return;
-            if (!staffHand) {
-                // The hand on the left of the screen holds it
-                hands.LeftHand.getWorldPosition(grip); hands.RightHand.getWorldPosition(knuckle);
-                staffHand = grip.x < knuckle.x ? 'Left' : 'Right';
+            camera.updateMatrixWorld();
+            if (!rackHand) {
+                // The hand on the left of the screen rests on the left rack
+                hands.LeftHand.getWorldPosition(tl); hands.RightHand.getWorldPosition(br);
+                rackHand = tl.x < br.x ? 'Left' : 'Right';
             }
-            hands[staffHand + 'Hand'].getWorldPosition(grip);
-            const mid = hands[staffHand + 'HandMiddle1'];
-            if (mid) { mid.getWorldPosition(knuckle); grip.lerp(knuckle, 0.35); }   // palm centre, so the fingers wrap over the knob
-            // Foot of the staff: the screen row below the hero text, a touch outward
-            foot.set(grip.x - 0.04, frame.y + (0.5 - staffPx / frameH) * frame.h, grip.z);
-            staffDir.subVectors(foot, grip);
-            const below = staffDir.length();
-            staffDir.normalize();
-            const q2 = staff.rod.quaternion.setFromUnitVectors(DOWN, staffDir);
-            // The knob sits in his palm; the rod starts just under it
-            staff.cap.position.copy(grip);
-            staff.rod.position.copy(grip);
-            staff.rod.scale.set(1, below, 1);
-            [staff.band, staff.ring].forEach(m => m.position.copy(grip).addScaledVector(staffDir, 0.07));
-            staff.band.quaternion.copy(q2);
-            staff.ring.quaternion.copy(q2).multiply(q.setFromEuler(eul.set(Math.PI / 2, 0, 0)));
-            staff.tip.position.copy(foot).addScaledVector(staffDir, -0.025);
-            staff.tip.quaternion.copy(q2);
+            hands[rackHand + 'Hand'].getWorldPosition(palmW);
+            const mid = hands[rackHand + 'HandMiddle1'];
+            if (mid) palmW.lerp(mid.getWorldPosition(_v), 0.35);
+            const handY = palmW.project(camera).y - 0.012;
+            const seatY = _v.set(hipsWorld.x, hipsWorld.y - 0.04, hipsWorld.z).project(camera).y;   // just under his hip joints, hidden behind him
+            const buttY = _v.set(hipsWorld.x, hipsWorld.y - 0.12, hipsWorld.z).project(camera).y;
+            const want = [handY, seatY, seatY + (handY - seatY) * 0.45, buttY];
+            // Tops settle slowly so the racks stay put while he breathes
+            for (let i = 0; i < 4; i++) rackTop[i] = rackTop[i] === null ? want[i] : rackTop[i] + (want[i] - rackTop[i]) * Math.min(1, dt * 2);
+
+            ledClock += dt;
+            if (ledClock > 0.35) { ledClock = 0; drawFace(); racks.forEach(r => { r.tex.needsUpdate = true; }); }
+
+            racks.forEach((r, i) => {
+                const [z, d] = ZS[i];
+                atDepth(COLS[i][0] * 2 - 1, rackTop[i], tl, z);
+                atDepth(COLS[i][1] * 2 - 1, rackBottom, br, z);
+                const w = br.x - tl.x, h = tl.y - br.y;
+                r.box.position.set((tl.x + br.x) / 2, (tl.y + br.y) / 2, z - d / 2);
+                r.box.scale.set(w, h, d);
+                r.tex.repeat.set(1, h / (UNIT * UNITS));
+                r.glow.position.set((tl.x + br.x) / 2, tl.y, z);
+                r.glow.scale.x = w;
+                r.base.position.set((tl.x + br.x) / 2, br.y, z);
+                r.base.scale.x = w;
+            });
         }
 
         loader.load('assets/3d/avatar.glb', gltf => {
@@ -434,7 +489,7 @@
                 if (o.isBone && /^(Left|Right)Hand(Middle1)?$/.test(o.name)) hands[o.name] = o;
             });
             scene.add(model);
-            buildStaff();
+            buildRacks();
             if (lensMesh && window.TarsLens) shades = window.TarsLens(lensMesh);
 
             const bb = new THREE.Box3().setFromObject(model);
@@ -602,9 +657,10 @@
         }
         function hideHint() { clearTimeout(hintTimer); hint.classList.remove('is-on'); }
 
-        // Head follows the pointer; on touch it glances around on its own
-        let px = 0, py = 0, hx = 0, hy = 0;
+        // Head follows the pointer; on touch, or once the mouse rests, it glances around on its own
+        let px = 0, py = 0, hx = 0, hy = 0, pointerAt = -99;
         if (finePointer) addEventListener('pointermove', e => {
+            pointerAt = performance.now();
             const r = canvas.getBoundingClientRect();
             px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
             py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * 0.3)) / (innerHeight / 2)));
@@ -622,11 +678,8 @@
             let w, h, top;
             const SEAT_F = 0.5 + PHONE_UP / PHONE_H, HEAD_F = 0.5 - (0.92 - PHONE_UP) / PHONE_H;   // from the fixed phone framing
             if (narrow) {
-                // Seat lands on the top of the letters; head reaches the top of the slot
-                const nameEl = $('.hero-name');
-                const nr = nameEl.getBoundingClientRect();
-                const fs = parseFloat(getComputedStyle(nameEl).fontSize) || 48;
-                const seatPx = nr.top - hr.top + fs * 0.1;
+                // Seat lands on the bottom of the slot (the middle rack's top); head reaches the top of it
+                const seatPx = br.bottom - hr.top;
                 h = Math.max(260, (seatPx - (br.top - hr.top)) / (SEAT_F - HEAD_F));
                 top = seatPx - SEAT_F * h;
                 w = hr.width;
@@ -634,22 +687,26 @@
                 // Span the whole hero (centred on him) so outstretched arms never clip
                 top = 0; h = hr.height; w = 2 * Math.max(cx, hr.width - cx);
             }
-            // Phones: the canvas runs on below the framing so the staff reaches past the hero text
+            // Phones: the canvas runs on below the framing so the racks reach the bottom of the hero
             let extra = 0;
             if (narrow) {
-                staffPx = hr.height - top + 4;   // to the bottom edge of the hero
-                extra = Math.max(0, hr.height - top - h);
-            } else staffPx = 0;
+                // Racks run to the bottom edge of the hero
+                backPx = hr.height - top;
+                extra = Math.max(0, backPx - h);
+                rackBottom = -1.02;
+            } else backPx = 0;
             frameH = h;
             Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: (h + extra) + 'px' });
-            Object.assign(staffCanvas.style, { left: canvas.style.left, top: canvas.style.top, width: canvas.style.width, height: canvas.style.height });
+            Object.assign(backCanvas.style, { left: canvas.style.left, top: canvas.style.top, width: canvas.style.width, height: canvas.style.height });
+            // Racks fade to solid black behind the intro copy (hiding the globe there too)
+            fadeAt = narrow ? $('.hero-meta').getBoundingClientRect().top - hr.top - top : 0;
             hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
             hint.style.top = (top + h * (narrow ? HEAD_F + 0.02 : 0.3)) + 'px';
             // Phones: render at full screen density (the canvas is small); desktop stays capped
             renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow ? 3 : 1.75));
             renderer.setSize(w, h + extra, false);
-            staffCanvas.width = canvas.width; staffCanvas.height = canvas.height;
-            staffShown = false;
+            backCanvas.width = canvas.width; backCanvas.height = canvas.height;
+            backShown = false;
             camera.aspect = w / h;
             if (extra) camera.setViewOffset(w, h, 0, 0, w, h + extra);
             else camera.clearViewOffset();
@@ -687,7 +744,9 @@
             }
             if (shadowMesh) shadowMesh.visible = !narrow;
 
-            if (!finePointer) { px = Math.sin(t * 0.45) * 0.55; py = Math.sin(t * 0.3) * 0.15; }
+            if (!finePointer || performance.now() - pointerAt > 2500) {
+                px = Math.sin(t * 0.45) * 0.55; py = Math.sin(t * 0.3) * 0.15;
+            }
             hx += (px - hx) * 0.08; hy += (py - hy) * 0.08;
             look += ((busy ? 0 : 1) - look) * 0.08;
 
@@ -710,24 +769,31 @@
             if (hips) {
                 hips.getWorldPosition(hipsWorld);
                 // Seated, the crossed legs reach right: centre the whole figure, not the hips
-                const aim = hipsWorld.x + (narrow && chill && restNow === chill && !busy ? 0.2 : 0);
+                const aim = hipsWorld.x + (narrow && chill && restNow === chill && !busy ? 0.3 : 0);
                 camX = camX === null ? aim : camX + (aim - camX) * 0.05;
             }
             const cx = camX || 0;
             if (shadowMesh) shadowMesh.position.x = cx;
             camera.position.set(cx, frame.y, dist);
             camera.lookAt(cx, frame.y, 0);
-            if (staff) {
-                updateStaff();
-                // Staff pass first, copied to the canvas behind the text; then him on top
-                if (staff.group.visible) {
-                    renderer.render(staffScene, camera);
-                    staffCtx.clearRect(0, 0, staffCanvas.width, staffCanvas.height);
-                    staffCtx.drawImage(canvas, 0, 0);
-                    staffShown = true;
-                } else if (staffShown) {
-                    staffCtx.clearRect(0, 0, staffCanvas.width, staffCanvas.height);
-                    staffShown = false;
+            if (racks) {
+                updateRacks(dt);
+                // Racks pass first, copied to the canvas behind the text; then him on top
+                if (racks[0].g.visible) {
+                    renderer.render(backScene, camera);
+                    backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+                    backCtx.drawImage(canvas, 0, 0);
+                    if (fadeAt) {
+                        const k = backCanvas.width / (parseFloat(backCanvas.style.width) || backCanvas.width);
+                        const g = backCtx.createLinearGradient(0, (fadeAt - 70) * k, 0, (fadeAt + 40) * k);
+                        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+                        backCtx.fillStyle = g;
+                        backCtx.fillRect(0, (fadeAt - 70) * k, backCanvas.width, backCanvas.height);
+                    }
+                    backShown = true;
+                } else if (backShown) {
+                    backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+                    backShown = false;
                 }
             }
 
