@@ -362,6 +362,11 @@
             model = gltf.scene;
             model.traverse(o => {
                 if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 1; }
+                // Anisotropic filtering keeps face and fabric crisp at an angle
+                if (o.isMesh && o.material) ['map', 'normalMap', 'roughnessMap'].forEach(k => {
+                    const t = o.material[k];
+                    if (t) { t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.needsUpdate = true; }
+                });
                 if (o.isMesh && o.material && /glasses_1/.test(o.material.name)) lensMesh = o;
                 if (o.isBone && ['Head', 'Neck', 'Spine1', 'Spine2'].includes(o.name)) bones[o.name] = o;
                 if (o.isBone && o.name === 'Hips') hips = o;
@@ -567,6 +572,8 @@
             Object.assign(canvas.style, { left: (cx - w / 2) + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
             hint.style.left = (cx + Math.min(w * 0.2, 150)) + 'px';
             hint.style.top = (top + h * (narrow ? HEAD_F + 0.02 : 0.3)) + 'px';
+            // Phones: render at full screen density (the canvas is small); desktop stays capped
+            renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow ? 3 : 1.75));
             renderer.setSize(w, h, false);
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
