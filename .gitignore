@@ -4,3 +4,12 @@
 # Windows folder settings
 desktop.ini
 Thumbs.db
+
+# Wrangler local state / secrets
+.wrangler/
+.dev.vars
+node_modules/
+
+.wrangler/
+.dev.vars
+node_modules/

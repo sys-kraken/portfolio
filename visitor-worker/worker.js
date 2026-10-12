@@ -1,0 +1,102 @@
+// Visitor alerts: the portfolio pings this Worker once per visit and the
+// Worker forwards a summary to Telegram. The bot token and chat id live in
+// Cloudflare secrets (TG_TOKEN, TG_CHAT) — they never ship to the browser.
+
+const ALLOWED = [
+  'https://syskraken.github.io',
+  'http://localhost',
+  'http://127.0.0.1',
+];
+
+const allowed = (origin) => ALLOWED.some((a) => origin === a || origin.startsWith(a + ':'));
+
+const cors = (origin) => ({
+  'Access-Control-Allow-Origin': origin,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Vary': 'Origin',
+});
+
+function parseUA(ua) {
+  let os = 'Unknown OS';
+  if (/Windows NT 10/.test(ua)) os = 'Windows 10/11';
+  else if (/Windows/.test(ua)) os = 'Windows';
+  else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS ' + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || '').replace(/_/g, '.');
+  else if (/Android/.test(ua)) os = 'Android ' + ((ua.match(/Android ([\d.]+)/) || [])[1] || '');
+  else if (/Mac OS X/.test(ua)) os = 'macOS';
+  else if (/CrOS/.test(ua)) os = 'ChromeOS';
+  else if (/Linux/.test(ua)) os = 'Linux';
+
+  let browser = 'Unknown browser';
+  if (/Edg\//.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/.test(ua)) browser = 'Opera';
+  else if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
+  else if (/Firefox\//.test(ua)) browser = 'Firefox';
+  else if (/Chrome\//.test(ua)) browser = 'Chrome';
+  else if (/Safari\//.test(ua)) browser = 'Safari';
+
+  const device = /iPad|Tablet/.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/.test(ua) ? 'Phone' : 'Desktop';
+  const bot = /bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua);
+  return { os: os.trim(), browser, device, bot };
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).slice(0, 300);
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    if (!allowed(origin)) return new Response('Forbidden', { status: 403 });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors(origin) });
+
+    let body = {};
+    try { body = await request.json(); } catch {}
+
+    const cf = request.cf || {};
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const ua = request.headers.get('User-Agent') || '';
+    const u = parseUA(ua);
+    if (u.bot) return new Response(null, { status: 204, headers: cors(origin) });
+
+    // Client hints are more exact than the UA string where the browser offers them
+    const os = body.platform ? `${body.platform} ${body.platformVersion || ''}`.trim() : u.os;
+    const device = body.model ? `${u.device} (${body.model})` : u.device;
+    const place = [cf.city, cf.region, cf.country].filter(Boolean).join(', ') || 'Unknown';
+    const map = cf.latitude && cf.longitude ? `https://maps.google.com/?q=${cf.latitude},${cf.longitude}` : '';
+
+    const when = new Date().toLocaleString('en-US', {
+      timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short',
+    });
+    const row = (label, value) => (value ? `<b>${label}:</b> ${value}` : '');
+
+    const text = [
+      '<b>PORTFOLIO VISIT</b>',
+      `<i>${esc(when)} (PHT)</i>`,
+      '',
+      '<b>Network</b>',
+      row('IP address', `<code>${esc(ip)}</code>`),
+      row('ISP', `${esc(cf.asOrganization || 'Unknown')}${cf.asn ? ' (AS' + cf.asn + ')' : ''}`),
+      row('Location', `${esc(place)}${cf.postalCode ? ' ' + esc(cf.postalCode) : ''}`),
+      row('Timezone', esc(cf.timezone)),
+      map ? `<a href="${map}">View approximate location</a>` : '',
+      '',
+      '<b>Device</b>',
+      row('Operating system', esc(os)),
+      row('Device', `${esc(device)}, ${esc(u.browser)}`),
+      row('Screen', esc(body.screen)),
+      row('Language', esc(body.lang)),
+      '',
+      '<b>Visit</b>',
+      row('Page', esc(body.page || '/')),
+      row('Referrer', esc(body.referrer || 'Direct')),
+    ].filter((l, i, a) => l || (a[i - 1] && i < a.length - 1)).join('\n');
+
+    await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    });
+
+    return new Response(null, { status: 204, headers: cors(origin) });
+  },
+};
