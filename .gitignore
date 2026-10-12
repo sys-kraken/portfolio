@@ -9,7 +9,3 @@ Thumbs.db
 .wrangler/
 .dev.vars
 node_modules/
-
-.wrangler/
-.dev.vars
-node_modules/
