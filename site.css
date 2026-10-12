@@ -1045,7 +1045,6 @@ body::after {
     .stat:nth-child(2n+1) { padding-left: 0 !important }
 
     .tl-line { left: 7px; transform: none }
-    .tl-spark { left: 8px }
     .tl-item { grid-template-columns: 1fr; padding-left: 38px }
     .tl-item::before { left: 8px; top: 10px }
     .tl-item .tl-role { grid-column: 1; grid-row: 2; align-items: flex-start; text-align: left; margin-top: 8px }
