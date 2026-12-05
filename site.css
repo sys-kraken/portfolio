@@ -759,6 +759,15 @@ body::after {
 .work-card:hover .work-shot img { transform: scale(1); object-position: bottom }
 .work-shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 30%); pointer-events: none }
 
+.work-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px }
+.work-jump button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: .85rem; white-space: nowrap; cursor: pointer; transition: color .3s, border-color .3s, background .3s }
+.work-jump button span { font-family: var(--mono); font-size: .7rem; color: var(--text-tertiary); letter-spacing: .08em; transition: color .3s }
+.work-jump button:hover { color: var(--text); border-color: rgba(77, 163, 255, .45) }
+.work-jump button.is-active { color: var(--text); border-color: var(--accent); background: rgba(77, 163, 255, .08) }
+.work-jump button.is-active span { color: var(--accent-2) }
+.work-link { align-self: flex-start; margin-top: 18px; font-family: var(--mono); font-size: .8rem; color: var(--accent-2); text-decoration: none; border-bottom: 1px solid rgba(124, 196, 255, .35); padding-bottom: 2px; transition: color .3s, border-color .3s }
+.work-link:hover { color: #fff; border-color: #fff }
+
 .work-progress { width: min(100% - var(--gutter) * 2, var(--shell)); margin: 34px auto 0; height: 2px; background: rgba(255, 255, 255, .08); border-radius: 2px; overflow: hidden }
 .work-progress i { display: block; height: 100%; width: 0; background: var(--grad) }
 
@@ -1070,6 +1079,8 @@ body::after {
     .work-info { border-right: 0; border-top: 1px solid var(--border); order: 2 }
     .work-num { font-size: 2.6rem }
     .work-info h3 { padding-top: 10px }
+    .work-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 14px }
+    .work-jump::-webkit-scrollbar { display: none }
     .infra-grid { grid-template-columns: 1fr }
     .infra-card:nth-child(5) { grid-column: span 1 }
 }

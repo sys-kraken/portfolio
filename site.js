@@ -929,6 +929,10 @@
 
         // Work: vertical scroll drives a horizontal track
         const mm = gsap.matchMedia();
+        const jumps = $$('.work-jump button');
+        const setJump = i => jumps.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+        let jumpTo = null;
+        jumps.forEach(b => b.addEventListener('click', () => { if (jumpTo) jumpTo(+b.dataset.jump); }));
         mm.add('(min-width: 761px)', () => {
             const track = $('#work-track');
             const bar = $('#work-progress');
@@ -942,10 +946,18 @@
                     pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
                     onUpdate: self => {
                         bar.style.width = (self.progress * 100) + '%';
-                        idx.textContent = String(Math.min(cards.length, Math.floor(self.progress * cards.length * 0.999) + 1)).padStart(2, '0');
+                        const i = Math.min(cards.length, Math.floor(self.progress * cards.length * 0.999) + 1);
+                        idx.textContent = String(i).padStart(2, '0');
+                        setJump(i - 1);
                     }
                 }
             });
+            jumpTo = i => {
+                const st = tween.scrollTrigger, d = dist();
+                const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+                const p = d ? Math.min(1, Math.max(0, (cards[i].offsetLeft - pad) / d)) : 0;
+                scrollToTarget(st.start + p * (st.end - st.start) + 1);
+            };
             // Each screenshot drifts against the track for depth
             cards.forEach(c => gsap.fromTo($('.work-shot img', c), { xPercent: -4 }, {
                 xPercent: 4, ease: 'none',
@@ -961,7 +973,19 @@
                 const max = track.scrollWidth - track.clientWidth || 1;
                 const p = track.scrollLeft / max;
                 bar.style.width = (p * 100) + '%';
-                idx.textContent = String(Math.min(n, Math.round(p * (n - 1)) + 1)).padStart(2, '0');
+                const i = Math.min(n, Math.round(p * (n - 1)) + 1);
+                idx.textContent = String(i).padStart(2, '0');
+                setJump(i - 1);
+            };
+            jumpTo = i => {
+                const c = $$('.work-card', track)[i];
+                const max = track.scrollWidth - track.clientWidth;
+                const to = Math.min(max, Math.max(0, c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2));
+                if (reduced) { track.scrollLeft = to; return; }
+                // Native smooth scroll fights scroll-snap, so tween it with snap paused
+                gsap.killTweensOf(track);
+                track.style.scrollSnapType = 'none';
+                gsap.to(track, { scrollLeft: to, duration: .7, ease: 'power3.out', onUpdate: onX, onComplete: () => { track.style.scrollSnapType = ''; onX(); } });
             };
             track.addEventListener('scroll', onX, { passive: true });
             onX();
@@ -1222,24 +1246,28 @@
         hppygtm: {
             name: "HPPY GTM", icon: 'HG', tag: "Worked Project",
             image: './assets/proj-hppygtm.png',
+            link: 'https://hppygtm.com/',
             desc: "A high-performance agency site built around Go-To-Market strategy and conversion. Designed to communicate the agency's GTM methodology clearly and drive qualified leads.",
             role: "Responsible for the full Webflow build — translating design mockups into a responsive, production-ready site. Handled layout, animations, CMS structure, and performance optimisation."
         },
         ethos: {
             name: "ethos", icon: 'ET', tag: "Worked Project",
             image: './assets/proj-heyethos.png',
+            link: 'https://heyethos.com/',
             desc: "A brand identity platform focused on positioning professionals and businesses for growth. Clean, editorial design with a strong emphasis on storytelling and service clarity.",
             role: "Developed the site in Webflow, implementing the visual identity system, responsive layouts, and interactive elements that bring the Ethos brand to life."
         },
         hydrogen: {
             name: "Edmonton Region Hydrogen Hub", icon: 'H2', tag: "Worked Project",
             image: './assets/proj-hyd.png',
+            link: 'https://hydrogen.ca/',
             desc: "A knowledge and convening platform for Canada's hydrogen sector, positioning the Edmonton region as the country's first hydrogen hub. It carries initiative pages, a knowledge hub of research, webinars and a TCO calculator, plus news, events and a partner directory.",
             role: "Built the front end in Webflow, translating the design into responsive page templates and CMS-driven collections for the knowledge hub, news, events and partner listings."
         },
         hppy: {
             name: "HPPY Hour Agency", icon: 'HA', tag: "Company Hub",
             image: './assets/proj-hppy.png',
+            link: 'https://hppy.agency/',
             desc: "The main agency hub for HPPY Hour — showcasing their creative services, team, and digital capabilities. Built to convert visitors into clients.",
             role: "Core developer on the agency's own site. Handled the Webflow build, component architecture, page transitions, and ongoing maintenance as the site evolves."
         },
@@ -1319,10 +1347,11 @@
         if (e.key === 'Escape') { closeModal(); closeMenu(); }
     });
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    $$('.work-link').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     $$('.work-card').forEach(c => {
         c.tabIndex = 0;
         c.setAttribute('role', 'button');
-        c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
+        c.addEventListener('keydown', e => { if (e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
     });
 
     /* ── Location map (Leaflet + Esri satellite, no API key) ── */
