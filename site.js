@@ -1238,6 +1238,7 @@
     const modalData = {
         globalrisk: {
             name: "GlobalRisk", tag: "Personal Project", image: './assets/globalrisk.png',
+            gallery: ['./assets/gallery/globalrisk-1.jpg', './assets/gallery/globalrisk-2.jpg'],
             link: 'https://globalrisk.site/',
             desc: "A real-time global risk monitor. Reported events — natural disasters, conflict, fires and weather alerts — are plotted as markers on an interactive 3D globe or flat map, with active tropical storms drawn along their track and forecast cone. Live flight and satellite layers sit alongside, and every country opens an intelligence panel with maritime port activity, energy disruptions and the latest news.",
             roleLabel: "What I built",
@@ -1246,6 +1247,7 @@
         hppygtm: {
             name: "HPPY GTM", icon: 'HG', tag: "Worked Project",
             image: './assets/proj-hppygtm.png',
+            gallery: ['./assets/gallery/hppygtm-1.jpg', './assets/gallery/hppygtm-2.jpg', './assets/gallery/hppygtm-3.jpg'],
             link: 'https://hppygtm.com/',
             desc: "A high-performance agency site built around Go-To-Market strategy and conversion. Designed to communicate the agency's GTM methodology clearly and drive qualified leads.",
             role: "Responsible for the full Webflow build — translating design mockups into a responsive, production-ready site. Handled layout, animations, CMS structure, and performance optimisation."
@@ -1253,6 +1255,7 @@
         ethos: {
             name: "ethos", icon: 'ET', tag: "Worked Project",
             image: './assets/proj-heyethos.png',
+            gallery: ['./assets/gallery/ethos-1.jpg', './assets/gallery/ethos-2.jpg', './assets/gallery/ethos-3.jpg'],
             link: 'https://heyethos.com/',
             desc: "A brand identity platform focused on positioning professionals and businesses for growth. Clean, editorial design with a strong emphasis on storytelling and service clarity.",
             role: "Developed the site in Webflow, implementing the visual identity system, responsive layouts, and interactive elements that bring the Ethos brand to life."
@@ -1260,6 +1263,7 @@
         hydrogen: {
             name: "Edmonton Region Hydrogen Hub", icon: 'H2', tag: "Worked Project",
             image: './assets/proj-hyd.png',
+            gallery: ['./assets/gallery/hydrogen-1.jpg', './assets/gallery/hydrogen-2.jpg', './assets/gallery/hydrogen-3.jpg'],
             link: 'https://hydrogen.ca/',
             desc: "A knowledge and convening platform for Canada's hydrogen sector, positioning the Edmonton region as the country's first hydrogen hub. It carries initiative pages, a knowledge hub of research, webinars and a TCO calculator, plus news, events and a partner directory.",
             role: "Built the front end in Webflow, translating the design into responsive page templates and CMS-driven collections for the knowledge hub, news, events and partner listings."
@@ -1267,9 +1271,26 @@
         hppy: {
             name: "HPPY Hour Agency", icon: 'HA', tag: "Company Hub",
             image: './assets/proj-hppy.png',
+            gallery: ['./assets/gallery/hppy-1.jpg', './assets/gallery/hppy-2.jpg'],
             link: 'https://hppy.agency/',
             desc: "The main agency hub for HPPY Hour — showcasing their creative services, team, and digital capabilities. Built to convert visitors into clients.",
             role: "Core developer on the agency's own site. Handled the Webflow build, component architecture, page transitions, and ongoing maintenance as the site evolves."
+        },
+        elsalvador: {
+            name: "Elsalvador Beach Resort", tag: "Redesign",
+            image: './assets/proj-elsalvador.png',
+            gallery: ['./assets/gallery/elsalvador-1.jpg', './assets/gallery/elsalvador-2.jpg', './assets/gallery/elsalvador-3.jpg'],
+            link: 'https://sys-kraken.github.io/el-salvador/',
+            desc: "A redesign of a family beach resort's website in Danao City, Cebu. It covers 39 rooms, lagoon pools, day-use cottages, a restaurant, spa and function hall, with a room rates table guests can read at a glance.",
+            role: "Designed and built the whole site: page templates for rooms, facilities, day use, events and the restaurant, generated from one data file by a small static site generator, and published on GitHub Pages."
+        },
+        cebubeach: {
+            name: "The Beach House", tag: "Redesign",
+            image: './assets/proj-cebubeach.png',
+            gallery: ['./assets/gallery/cebubeach-1.jpg', './assets/gallery/cebubeach-2.jpg', './assets/gallery/cebubeach-3.jpg'],
+            link: 'https://sys-kraken.github.io/cebubeach/',
+            desc: "A redesign for three private beachfront houses for rent in Carmen, Cebu. The site compares the houses side by side and covers rates, food, activities, the staff and guest stories.",
+            role: "Set the design direction and built every page: a warm, unhurried look taken from the houses themselves, a page per house, and a static site generator that keeps rates and details in one place."
         },
         design: {
             name: "Interface Design", tag: "Design", image: './assets/figma.png',
@@ -1305,6 +1326,47 @@
 
     const modal = $('#proj-modal');
     let lastFocus = null;
+    let gal = null;
+
+    const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    function buildGallery(media, srcs, name) {
+        media.innerHTML = `
+            <div class="gal-main">
+                <img class="modal-media" alt="">
+                <button type="button" class="gal-nav prev" aria-label="Previous image">${chev('M15 6l-6 6 6 6')}</button>
+                <button type="button" class="gal-nav next" aria-label="Next image">${chev('M9 6l6 6-6 6')}</button>
+            </div>
+            <div class="gal-foot">
+                <div class="gal-thumbs">${srcs.map((src, i) => `<button type="button" aria-label="Show image ${i + 1} of ${srcs.length}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div>
+                <span class="gal-count"></span>
+            </div>`;
+        const main = $('.gal-main img', media);
+        const thumbs = $$('.gal-thumbs button', media);
+        const count = $('.gal-count', media);
+        let cur = -1;
+        const show = i => {
+            i = (i + srcs.length) % srcs.length;
+            if (i === cur) return;
+            const first = cur < 0;
+            cur = i;
+            const set = () => {
+                main.src = srcs[i];
+                main.alt = `${name}, screen ${i + 1} of ${srcs.length}`;
+                main.classList.remove('is-swapping');
+            };
+            if (first || reduced) set();
+            else { main.classList.add('is-swapping'); setTimeout(set, 180); }
+            thumbs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));
+            const strip = thumbs[i].parentElement;
+            strip.scrollTo({ left: thumbs[i].offsetLeft - (strip.clientWidth - thumbs[i].offsetWidth) / 2 });
+            count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(srcs.length).padStart(2, '0')}`;
+        };
+        thumbs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+        $('.gal-nav.prev', media).addEventListener('click', () => show(cur - 1));
+        $('.gal-nav.next', media).addEventListener('click', () => show(cur + 1));
+        show(0);
+        gal = { step: n => show(cur + n) };
+    }
 
     window.openModal = function (id) {
         const d = modalData[id];
@@ -1320,7 +1382,10 @@
         if (d.link) link.href = d.link;
         const media = $('#modal-right');
         media.innerHTML = '';
-        if (d.image) {
+        gal = null;
+        if (d.image && d.gallery) {
+            buildGallery(media, [d.image, ...d.gallery], d.name);
+        } else if (d.image) {
             const img = document.createElement('img');
             img.className = 'modal-media';
             img.src = d.image;
@@ -1345,6 +1410,7 @@
 
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeModal(); closeMenu(); }
+        if (gal && modal.classList.contains('open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) gal.step(e.key === 'ArrowLeft' ? -1 : 1);
     });
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
     $$('.work-link').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
