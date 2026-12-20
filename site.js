@@ -1221,6 +1221,27 @@
         });
     }
 
+    /* ── Marquee: two identical sets, each wider than the screen ── */
+    const mqTrack = $('.marquee-track');
+    if (mqTrack) {
+        const items = [...mqTrack.children];
+        const fill = () => {
+            const set = document.createElement('div');
+            set.className = 'marquee-set';
+            items.forEach(n => set.appendChild(n.cloneNode(true)));
+            mqTrack.replaceChildren(set);
+            const need = Math.max(innerWidth, screen.width || 0) * 1.1;
+            while (set.scrollWidth < need && set.children.length < 400) items.forEach(n => set.appendChild(n.cloneNode(true)));
+            const copy = set.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            mqTrack.appendChild(copy);
+            mqTrack.style.animationDuration = Math.round(set.scrollWidth / 50) + 's';   // ~50px per second at any width
+        };
+        fill();
+        let mqW = innerWidth;
+        addEventListener('resize', () => { if (innerWidth > mqW * 1.05) { mqW = innerWidth; fill(); } });
+    }
+
     /* ── Copy email ──────────────────────────────────────── */
     const copyBtn = $('#copy-mail');
     if (copyBtn) copyBtn.addEventListener('click', () => {

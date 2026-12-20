@@ -6,7 +6,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Franklin Tripole | Portfolio</title>
     <meta name="description" content="Franklin Tripole — web developer in Danao City, Philippines. Production websites, and the server, network and automation layer they run on.">
-    <meta name="theme-color" content="#000000">
+    <meta name="author" content="Franklin Tripole">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://sys-kraken.github.io/portfolio/">
+    <meta name="theme-color" content="#07080a">
+
+    <!-- Sharing: Facebook, LinkedIn, Messenger, Slack, Discord -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Franklin Tripole">
+    <meta property="og:title" content="Franklin Tripole | Web Developer">
+    <meta property="og:description" content="Webflow builds for agencies and brands, and the servers and automation they run on. Based in Danao City, Cebu.">
+    <meta property="og:url" content="https://sys-kraken.github.io/portfolio/">
+    <meta property="og:image" content="https://sys-kraken.github.io/portfolio/assets/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Franklin Tripole, web developer in Danao City, Cebu">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Sharing: X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Franklin Tripole | Web Developer">
+    <meta name="twitter:description" content="Webflow builds for agencies and brands, and the servers and automation they run on. Based in Danao City, Cebu.">
+    <meta name="twitter:image" content="https://sys-kraken.github.io/portfolio/assets/og-image.jpg">
+    <meta name="twitter:image:alt" content="Franklin Tripole, web developer in Danao City, Cebu">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Franklin Tripole",
+        "jobTitle": "Web Developer",
+        "url": "https://sys-kraken.github.io/portfolio/",
+        "image": "https://sys-kraken.github.io/portfolio/assets/og-image.jpg",
+        "worksFor": { "@type": "Organization", "name": "HPPY Hour Agency", "url": "https://hppy.agency/" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Danao City", "addressRegion": "Cebu", "addressCountry": "PH" },
+        "knowsAbout": ["Webflow", "Figma", "JavaScript", "Linux", "Docker", "Nginx", "n8n", "Cloudflare"],
+        "sameAs": ["https://github.com/syskraken"]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -19,7 +57,7 @@
         try { if (sessionStorage.getItem('ft_booted')) document.documentElement.classList.add('booted'); } catch (e) { }
         if (window.WebGLRenderingContext) document.documentElement.classList.add('expect-3d');
     </script>
-    <link rel="stylesheet" href="site.css?v=37">
+    <link rel="stylesheet" href="site.css?v=38">
     <link rel="stylesheet" href="lab.css?v=14">
     <noscript>
         <style>
@@ -450,7 +488,6 @@
 
         <section class="techstack" id="stack">
             <h2 class="techstack-title" aria-label="Tech stack">Tech stack</h2>
-            <p class="techstack-hint">Grab, throw, shake — it's all live physics.</p>
             <canvas id="balls" aria-hidden="true"></canvas>
             <ul class="sr-only">
                 <li>JavaScript</li><li>Python</li><li>HTML5</li><li>CSS</li><li>MySQL</li><li>Firebase</li><li>Supabase</li>
@@ -559,7 +596,7 @@
     <script src="visit.js?v=2" defer></script>
     <script src="resume.js?v=1" defer></script>
     <script src="tars-lens.js?v=3"></script>
-    <script src="site.js?v=47"></script>
+    <script src="site.js?v=48"></script>
     <script src="network-lab.js?v=3" defer></script>
     <script src="lab-room.js?v=15" defer></script>
 </body>

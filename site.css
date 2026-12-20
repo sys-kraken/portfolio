@@ -502,13 +502,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .marquee-track {
     display: flex;
     width: max-content;
-    gap: 34px;
     align-items: center;
     animation: marquee 60s linear infinite;
     font-size: clamp(1.2rem, 2.4vw, 1.9rem);
     font-weight: 500;
     letter-spacing: -.02em;
 }
+.marquee-set { display: flex; flex-shrink: 0; align-items: center; gap: 34px; padding-right: 34px }
 .marquee-track span { color: var(--text-secondary) }
 .marquee-track b { color: var(--text-tertiary); font-size: .6em; font-weight: 400 }
 @keyframes marquee { to { transform: translateX(-50%) } }
