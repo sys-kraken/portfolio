@@ -1,604 +1,580 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Franklin Tripole | Portfolio</title>
-    <meta name="description" content="Franklin Tripole — web developer in Danao City, Philippines. Production websites, and the server, network and automation layer they run on.">
-    <meta name="author" content="Franklin Tripole">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://sys-kraken.github.io/portfolio/">
-    <meta name="theme-color" content="#07080a">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin Tripole, web developer</title>
+<meta name="description" content="Web developer in Danao City, Cebu. Webflow builds, web apps, and the server, network and automation layer they run on.">
+<link rel="canonical" href="https://sys-kraken.github.io/portfolio/">
+<link rel="icon" href="franklin.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Franklin Tripole">
+<meta property="og:title" content="Franklin Tripole, web developer">
+<meta property="og:description" content="Webflow builds, web apps, and the server, network and automation layer they run on.">
+<meta property="og:url" content="https://sys-kraken.github.io/portfolio/">
+<meta property="og:image" content="https://sys-kraken.github.io/portfolio/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Franklin Tripole wordmark above a strip of 3D artworks, one for each website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0b0b);--card:light-dark(#f5f5f5,#171717);
+--ink:light-dark(#0a0a0a,#f2f2f2);--mut:light-dark(#4f4f4f,#a6a6a6);--faint:light-dark(#9a9a9a,#6b6b6b);
+--line:light-dark(#e6e6e6,#262626);
+--btn:light-dark(#0a0a0a,#f2f2f2);--on:light-dark(#ffffff,#0a0a0a);
+--ease:cubic-bezier(.2,.7,.2,1);--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.03em;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+.wrap{max-width:1176px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px))}
+.up{text-transform:uppercase;font-weight:500;font-size:14px;letter-spacing:-.03em}
+.mut{color:var(--mut)}
+.sec{padding-block:clamp(72px,10vw,140px);border-top:1px solid var(--line)}
+.sec.first{border-top:0}
+.big{font-size:clamp(44px,6.6vw,78px);font-weight:500;line-height:.95;letter-spacing:-.065em;text-transform:uppercase;display:flex;align-items:flex-start;gap:6px}
+.big sup{font-size:13px;letter-spacing:0;font-weight:500;line-height:1;margin-top:.3em}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;margin-bottom:clamp(40px,5vw,72px)}
+.head p{max-width:24ch;font-size:15px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--btn);color:var(--on);border:0;cursor:pointer;text-transform:uppercase;font-weight:500;font-size:13px;letter-spacing:-.02em;transition:opacity .2s var(--ease),transform .1s var(--ease)}
+.pill:hover{opacity:.82}
+.pill:active{transform:scale(.97)}
+.lnk{display:inline-flex;align-items:center;gap:6px;min-height:40px;text-transform:uppercase;font-weight:500;font-size:13px;letter-spacing:-.02em;background:none;border:0;padding:0;cursor:pointer}
+.lnk svg,.pill svg{transition:transform .2s var(--ease)}
+.lnk:hover svg,.pill:hover svg{transform:translate(2px,-2px)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.foot-row p{max-width:30ch;font-size:14px}
 
-    <!-- Sharing: Facebook, LinkedIn, Messenger, Slack, Discord -->
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Franklin Tripole">
-    <meta property="og:title" content="Franklin Tripole | Web Developer">
-    <meta property="og:description" content="Webflow builds for agencies and brands, and the servers and automation they run on. Based in Danao City, Cebu.">
-    <meta property="og:url" content="https://sys-kraken.github.io/portfolio/">
-    <meta property="og:image" content="https://sys-kraken.github.io/portfolio/assets/og-image.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Franklin Tripole, web developer in Danao City, Cebu">
-    <meta property="og:locale" content="en_US">
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+nav{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:-.04em;text-transform:uppercase}
+.logo i{display:grid;grid-template-columns:repeat(3,5px);gap:1px}
+.logo i b{width:5px;height:5px;background:var(--ink)}
+.logo i b:nth-child(2n){background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
+.links{display:flex;gap:18px}
+.links a{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:-.02em;padding-block:12px;transition:opacity .2s var(--ease)}
+.links a:hover{opacity:.55}
+@media(max-width:560px){.links a:nth-child(2),.links a:nth-child(3){display:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-    <!-- Sharing: X / Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Franklin Tripole | Web Developer">
-    <meta name="twitter:description" content="Webflow builds for agencies and brands, and the servers and automation they run on. Based in Danao City, Cebu.">
-    <meta name="twitter:image" content="https://sys-kraken.github.io/portfolio/assets/og-image.jpg">
-    <meta name="twitter:image:alt" content="Franklin Tripole, web developer in Danao City, Cebu">
+/* hero */
+.hero{padding-block:clamp(40px,6vw,72px) clamp(32px,4vw,56px)}
+.hero h1{font-size:clamp(64px,13vw,150px);font-weight:500;line-height:.86;letter-spacing:-.075em;text-transform:uppercase;margin-left:-.04em}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px 64px;align-items:end;margin-top:clamp(28px,4vw,48px)}
+.hero-row p{max-width:30ch;font-size:15px;margin-bottom:20px}
+.info{display:grid}
+.info div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;font-weight:500;text-transform:uppercase}
+.info span:first-child{color:var(--mut)}
+@media(max-width:700px){.hero-row{grid-template-columns:minmax(0,1fr)}}
 
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Franklin Tripole",
-        "jobTitle": "Web Developer",
-        "url": "https://sys-kraken.github.io/portfolio/",
-        "image": "https://sys-kraken.github.io/portfolio/assets/og-image.jpg",
-        "worksFor": { "@type": "Organization", "name": "HPPY Hour Agency", "url": "https://hppy.agency/" },
-        "address": { "@type": "PostalAddress", "addressLocality": "Danao City", "addressRegion": "Cebu", "addressCountry": "PH" },
-        "knowsAbout": ["Webflow", "Figma", "JavaScript", "Linux", "Docker", "Nginx", "n8n", "Cloudflare"],
-        "sameAs": ["https://github.com/syskraken"]
-    }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="preload" href="assets/3d/avatar.glb" as="fetch" type="model/gltf-binary" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="icon" type="image/x-icon" href="./assets/franklin.ico">
-    <script>
-        // Before first paint: skip the boot screen after the first visit, and
-        // keep the photo hidden when the 3D avatar can run.
-        try { if (sessionStorage.getItem('ft_booted')) document.documentElement.classList.add('booted'); } catch (e) { }
-        if (window.WebGLRenderingContext) document.documentElement.classList.add('expect-3d');
-    </script>
-    <link rel="stylesheet" href="site.css?v=38">
-    <link rel="stylesheet" href="lab.css?v=14">
-    <noscript>
-        <style>
-            .loader { display: none !important }
-            [data-reveal], .hero-line .ch, .hero-meta > * { opacity: 1 !important; transform: none !important }
-        </style>
-    </noscript>
+/* full-bleed strip */
+.strip-wrap{position:relative}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-inline:0}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 clamp(240px,26vw,380px);aspect-ratio:3/4;scroll-snap-align:start;border:0;padding:0;border-radius:var(--r);overflow:hidden;cursor:zoom-in;background:var(--card)}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.strip button:hover img{transform:scale(1.04)}
+.arrows{position:absolute;left:16px;right:16px;top:50%;display:flex;justify-content:space-between;pointer-events:none;transform:translateY(-50%)}
+.arrows button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center}
+
+/* three-column intro blocks */
+.tri{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.tri .lead{font-size:clamp(21px,2.2vw,26px);line-height:1.25;letter-spacing:-.035em;margin-bottom:28px}
+.tri .num{text-align:right;font-size:12px;font-weight:500}
+.tri .label{font-size:12px;font-weight:500;text-transform:uppercase}
+@media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr) auto}.tri>div:nth-child(2){grid-column:1/-1;grid-row:2}}
+
+/* tool tiles */
+.artists{margin-top:clamp(56px,7vw,96px)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px}
+.tile{aspect-ratio:2/1;background:var(--card);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;text-align:center;padding:8px 12px}
+.tile b{font-size:clamp(14px,1.55vw,19px);font-weight:500;letter-spacing:-.04em;white-space:nowrap}
+.tile small{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:0}
+.tile img{width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:last-child{grid-column:1/-1;aspect-ratio:3/1}}
+
+/* project cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 8px}
+.card{display:grid;gap:10px;text-align:left;background:none;border:0;padding:0;cursor:zoom-in}
+.card .ph{position:relative;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;background:var(--card)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.card:hover .ph img{transform:scale(1.03)}
+.tag{position:absolute;right:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(10,10,10,.8);backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:-.01em}
+.card .when{font-size:13px;color:var(--mut);margin-top:6px}
+.card h3{font-size:clamp(17px,1.7vw,21px);font-weight:500;text-transform:uppercase;letter-spacing:-.04em;line-height:1.15;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.card:first-child{grid-column:1/-1}
+.card:first-child .ph{aspect-ratio:16/9}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}.card:first-child .ph{aspect-ratio:3/2}}
+
+/* services accordion */
+.banner{aspect-ratio:16/5;border-radius:var(--r);overflow:hidden;margin-bottom:8px}
+.banner img{width:100%;height:100%;object-fit:cover}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) 24px;gap:16px;align-items:center;padding:20px 0;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc .n{font-size:12px;font-weight:500}
+.acc .t{font-size:clamp(20px,2.4vw,30px);font-weight:500;text-transform:uppercase;letter-spacing:-.045em}
+.acc .pm{transition:transform .25s var(--ease)}
+.acc details[open] .pm{transform:rotate(45deg)}
+.acc .body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) 24px;gap:16px;padding-bottom:28px}
+.acc .body>div{grid-column:2;display:grid;gap:14px;max-width:56ch}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{font-size:12px;font-weight:500;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--card)}
+@media(max-width:640px){.acc summary,.acc .body{grid-template-columns:40px minmax(0,1fr) 24px}}
+
+/* process */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
+.flow>div{padding:0 20px 0;display:grid;gap:10px;align-content:start;border-right:1px solid var(--line);min-height:260px}
+.flow>div:nth-child(2){padding-top:60px}.flow>div:nth-child(3){padding-top:120px}.flow>div:nth-child(4){padding-top:180px}
+.flow h3{font-size:20px;font-weight:500;text-transform:uppercase;letter-spacing:-.04em}
+.flow p{font-size:14px;color:var(--mut)}
+.prog{margin-top:12px;font-size:12px;font-weight:500}
+.prog i{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog i b{display:block;height:100%;background:var(--ink)}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow>div{padding-top:0!important;min-height:0;padding-bottom:28px}}
+
+/* behind the builds */
+.study{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+.study figure{margin:0;background:var(--card);border-radius:var(--r);overflow:hidden;display:grid}
+.study figure img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.study figcaption{font-size:12px;font-weight:500;text-transform:uppercase;color:var(--mut);padding:14px 18px}
+.bars{display:grid;gap:6px}
+.bar{display:flex;align-items:end;justify-content:space-between;min-height:60px;padding:10px 14px;border-radius:var(--r);border:0;background:var(--card);text-align:left;cursor:pointer;font-size:12px;font-weight:500;text-transform:uppercase;font-variant-numeric:tabular-nums;transition:transform .15s var(--ease)}
+.bar:hover{transform:translateX(4px)}
+.bar[aria-pressed=true]{background:var(--btn);color:var(--on)}
+#stTxt{font-size:15px;max-width:46ch;margin:24px 0 16px;min-height:3em}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.thumbs button{width:60px;height:44px;padding:0;border-radius:6px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:var(--card)}
+.thumbs button[aria-pressed=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}}
+
+/* about photo + stats */
+.photo{position:relative;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;margin-top:40px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo span{position:absolute;color:#0a0a0a;font-size:12px;font-weight:500}
+.stats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:24px 56px;align-items:center;margin-top:28px}
+.stats strong{display:block;font-size:clamp(40px,5vw,56px);font-weight:500;letter-spacing:-.06em;line-height:1}
+.stats small{font-size:11px;font-weight:500;text-transform:uppercase;color:var(--mut)}
+.stats p{font-size:14px;max-width:26ch;justify-self:end;border-left:1px solid var(--line);padding-left:24px}
+@media(max-width:640px){.stats{grid-template-columns:auto auto}.stats p{grid-column:1/-1;justify-self:start;border:0;padding:0}}
+
+/* hire */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan{background:var(--card);border-radius:var(--r);padding:clamp(24px,3vw,36px);display:grid;gap:22px;align-content:start}
+.plan .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plan .top span{font-size:11px;font-weight:500;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--bg)}
+.plan h3{font-size:22px;font-weight:500;text-transform:uppercase;letter-spacing:-.04em}
+.amt{font-size:clamp(48px,6vw,64px);font-weight:500;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.amt small{font-size:14px;letter-spacing:-.02em;color:var(--mut);font-weight:400}
+.plan ul{list-style:none;padding:20px 0 0;margin:0;display:grid;gap:10px;border-top:1px solid var(--line)}
+.plan li{display:flex;gap:10px;font-size:14px}
+.plan li svg{flex:none;margin-top:3px}
+.plan .pill{width:100%;min-height:44px}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
+.faq h2{font-size:clamp(32px,3.6vw,44px);font-weight:500;letter-spacing:-.06em;text-transform:uppercase;line-height:1}
+.faq aside{display:grid;gap:14px;align-content:start}
+.faq aside h3{font-size:14px;font-weight:500;text-transform:uppercase;margin-top:40px}
+.faq aside p{font-size:14px;max-width:30ch}
+.qs details{border-bottom:1px solid var(--line)}
+.qs summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;cursor:pointer;font-size:clamp(17px,1.6vw,20px);letter-spacing:-.035em}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary svg{flex:none;transition:transform .25s var(--ease)}
+.qs details[open] summary svg{transform:rotate(45deg)}
+.qs details p{padding-bottom:20px;font-size:14px;color:var(--mut);max-width:58ch}
+@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* experience */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 8px}
+.post{display:grid;gap:10px;align-content:start}
+.post .ph{aspect-ratio:4/3;border-radius:var(--r);overflow:hidden}
+.post .year{background:var(--card);display:flex;align-items:flex-end;padding:12px 16px;font-size:clamp(72px,9vw,112px);font-weight:500;letter-spacing:-.075em;line-height:.85}
+.post p{font-size:14px;max-width:38ch}
+.post small{font-size:12px;color:var(--mut);margin-top:6px}
+.post h3{font-size:19px;font-weight:500;letter-spacing:-.04em;line-height:1.2}
+@media(max-width:760px){.posts{grid-template-columns:minmax(0,1fr)}.post .ph{aspect-ratio:5/2}}
+
+/* cta + facts */
+.cta{text-align:center;display:grid;justify-items:center;gap:18px}
+.cta h2{font-size:clamp(40px,5.4vw,64px);font-weight:500;letter-spacing:-.065em;text-transform:uppercase;line-height:.95;max-width:12ch}
+.cta p{max-width:34ch;font-size:15px}
+.hours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:clamp(48px,6vw,72px);width:100%}
+.hours>*{background:var(--card);border-radius:var(--r);padding:14px 10px;display:grid;gap:4px;text-align:left}
+.hours a{transition:opacity .2s var(--ease)}.hours a:hover{opacity:.6}
+.hours b{font-size:12px;font-weight:500;text-transform:uppercase}
+.hours span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hours .today{background:var(--btn);color:var(--on)}
+.hours .today span{color:color-mix(in srgb,var(--on) 70%,transparent)}
+@media(max-width:760px){.hours{grid-template-columns:repeat(4,minmax(0,1fr))}.hours>:last-child{grid-column:span 2}}
+@media(max-width:420px){.hours{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* footer */
+.word{font-size:clamp(64px,19.5vw,236px);font-weight:600;letter-spacing:-.07em;line-height:.8;text-transform:uppercase;text-align:center;white-space:nowrap;margin:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
+.sub h3{font-size:clamp(19px,1.8vw,22px);font-weight:400;letter-spacing:-.035em;line-height:1.3;max-width:24ch}
+.sub form{margin-top:24px;max-width:320px}
+.sub input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;font-size:16px;outline:none}
+.sub input:focus{border-color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:8px;min-height:20px}
+.recent a,.recent button{display:flex;align-items:center;gap:16px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left}
+.recent img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+.recent .nm{flex:1;font-size:14px}
+.recent .go{font-size:11px;font-weight:500;text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px;margin-top:56px;font-size:13px}
+.fl .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}
+.fl .cols a{font-size:11px;font-weight:500;text-transform:uppercase;padding:4px 0}
+.fl .cols a:hover{opacity:.55}
+.copy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:48px;padding-block:24px 32px;border-top:1px solid var(--line);font-size:11px;font-weight:500;text-transform:uppercase;color:var(--mut)}
+@media(max-width:760px){.fgrid,.fl{grid-template-columns:minmax(0,1fr)}}
+
+/* lightbox */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 32px);border-radius:12px}
+dialog::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
+.lb{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.3fr)}
+.lb-img{background:var(--card);display:flex;align-items:center;justify-content:center;padding:28px;min-height:300px}
+.lb-img img{max-height:calc(100vh - 100px);width:auto;max-width:100%;object-fit:contain}
+.lb-txt{padding:28px;display:grid;gap:14px;align-content:start}
+.lb-txt h3{font-size:24px;font-weight:500;text-transform:uppercase;letter-spacing:-.045em;line-height:1.05;padding-right:40px}
+.lb-txt p{color:var(--mut);font-size:14px}
+.lb-nav{display:flex;gap:16px;margin-top:8px}
+#lbClose{position:absolute;z-index:1;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+@media(max-width:760px){.lb{grid-template-columns:minmax(0,1fr)}.lb-img{padding:16px;min-height:0}.lb-img img{max-height:45vh}}
+
+/* ---------- motion ---------- */
+:root{interpolate-size:allow-keywords;--out:cubic-bezier(.16,1,.3,1)}
+/* accordions open smoothly */
+details::details-content{block-size:0;overflow:hidden;transition:block-size .5s var(--out),content-visibility .5s allow-discrete}
+details[open]::details-content{block-size:auto}
+/* pills: dark fill sweeps in on hover */
+.pill{position:relative;overflow:hidden;isolation:isolate}
+.pill::after{content:"";position:absolute;inset:0;background:var(--mut);transform:translateY(101%);border-radius:inherit;transition:transform .45s var(--out);z-index:-1}
+.pill:hover{opacity:1}
+.pill:hover::after{transform:none}
+/* lightbox */
+dialog[open]{animation:lbIn .55s var(--out)}
+dialog[open]::backdrop{animation:fade .4s ease}
+@keyframes lbIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+#lbImg{transition:opacity .25s ease}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+</style>
 </head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="ne" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="pl" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
 
-<body class="is-loading">
+<header>
+ <nav class="wrap" aria-label="Main">
+  <a class="logo" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Franklin Tripole</a>
+  <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact ↗</a></div>
+ </nav>
+</header>
 
-    <div class="loader" id="loader" aria-hidden="true">
-        <div class="loader-top">
-            <span>Franklin Tripole</span>
-            <span>Portfolio &copy; 2026</span>
-        </div>
-        <div class="loader-name">
-            <span class="loader-word">FRANKLIN</span>
-            <span class="loader-word">TRIPOLE</span>
-        </div>
-        <div class="loader-bottom">
-            <span class="loader-status">Booting the stack</span>
-            <span class="loader-pct"><b id="loader-pct">0</b>%</span>
-        </div>
-        <div class="loader-bar"><i id="loader-bar"></i></div>
-    </div>
+<main>
+<section class="wrap hero">
+ <h1>Franklin<span class="vh"> Tripole, web developer</span></h1>
+ <div class="hero-row">
+  <div>
+   <p class="mut">Web developer. I build production websites and web apps, plus the server, network and automation layer they run on.</p>
+   <div class="acts"><a class="pill" href="#contact">Start a project</a><a class="lnk" href="#work">See the work <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <div class="info">
+   <div><span>Status</span><span>Available for work</span></div>
+   <div><span>Based in</span><span>Danao City, PH</span></div>
+   <div><span>Local time</span><span id="clock">PHT</span></div>
+  </div>
+ </div>
+</section>
 
-    <nav class="nav" id="nav">
-        <a href="#home" class="nav-logo" aria-label="Back to top">FT</a>
-        <a href="mailto:tripolefranklin67@gmail.com" class="nav-mail">tripolefranklin67@gmail.com</a>
-        <ul class="nav-links">
-            <li><a href="#about" data-roll>About</a></li>
-            <li><a href="#work" data-roll>Work</a></li>
-            <li><a href="#network" data-roll>Lab</a></li>
-            <li><a href="contact.html" data-roll>Contact</a></li>
-            <li><a href="resume/FranklinTripole-Resume.pdf" class="nav-resume" target="_blank" rel="noopener" data-resume>Resume <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></a></li>
-        </ul>
-        <span class="visit-counter" hidden title="Visitors"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.4 12 5.4 22.2 12 22.2 12 18.6 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><b class="visit-count">0</b></span>
-        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="burger-word"><span>Menu</span><span>Close</span></span><span class="burger-icon"><i></i><i></i></span></button>
-    </nav>
+<div class="strip-wrap">
+ <div class="strip" id="strip" role="group" aria-label="Websites I have built"></div>
+ <div class="arrows"><button id="sPrev" aria-label="Previous projects"><svg width="18" height="18" style="transform:scaleX(-1)"><use href="#ar"/></svg></button><button id="sNext" aria-label="Next projects"><svg width="18" height="18"><use href="#ar"/></svg></button></div>
+</div>
 
-    <div class="menu" id="menu" aria-hidden="true">
-        <nav class="menu-links" aria-label="Mobile">
-            <a href="#about" class="menu-link"><small>01</small>About</a>
-            <a href="#work" class="menu-link"><small>02</small>Work</a>
-            <a href="#network" class="menu-link"><small>03</small>Lab</a>
-            <a href="contact.html" class="menu-link"><small>04</small>Contact</a>
-        </nav>
-        <div class="menu-foot">
-            <a href="resume/FranklinTripole-Resume.pdf" class="btn-pill solid menu-resume" target="_blank" rel="noopener" data-resume>View my resume <i aria-hidden="true">↗</i></a>
-            <div>
-                <h4>Say hello</h4>
-                <a href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a>
-            </div>
-            <div>
-                <h4>Based in</h4>
-                <p>Danao City, Philippines</p>
-            </div>
-            <div class="menu-social">
-                <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
-                <a href="mailto:tripolefranklin67@gmail.com" class="mail" aria-label="Email"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a>
-            </div>
-        </div>
-    </div>
+<section class="wrap sec first">
+ <div class="tri">
+  <span class="label">What I do</span>
+  <div>
+   <p class="lead">I build web platforms end to end, from the interface through to the infrastructure it’s deployed on. Most of my work is agency and product sites, where the brief arrives as a design file and has to ship fast, accessible and easy to maintain.</p>
+   <div class="acts"><a class="pill" href="#work">See the work</a><a class="lnk" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Read my resume <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <span class="num">01</span>
+ </div>
+ <div class="artists">
+  <div class="tri"><span></span><div><p class="mut" style="font-size:13px">Tools I reach for most</p>
+   <div class="tiles" id="tiles"></div></div><span></span></div>
+ </div>
+</section>
 
-    <aside class="rail" aria-label="Social links">
-        <a href="https://github.com/syskraken" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-        </a>
-        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
-        </a>
-        <a href="mailto:tripolefranklin67@gmail.com" aria-label="Email">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
-        </a>
-        <span class="rail-line"></span>
-    </aside>
+<section class="wrap sec" id="work">
+ <div class="head"><h2 class="big">Work<sup id="count"></sup></h2><p class="mut">One product of my own, four company sites and two resort redesigns.</p></div>
+ <div class="cards" id="cards"></div>
+ <div class="foot-row"><p class="mut">Each site gets its own artwork. Open one for real screens, my role and the live link.</p><a class="pill" href="#layers">Behind the builds <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+</section>
 
-    <a class="resume-tab" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener" data-resume><span>Resume</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><i class="rail-line"></i></a>
+<section class="wrap sec" id="services">
+ <div class="head"><h2 class="big">Services<sup>(5)</sup></h2><p class="mut">Take one, or have the whole thing built and hosted together.</p></div>
+ <div class="banner"><img src="img/banner.jpg" alt="3D artwork: an artboard, a server rack, a network, a code editor and an automation line, all joined by one orange cable" loading="lazy"></div>
+ <div class="acc" id="acc"></div>
+ <div class="foot-row"><p class="mut">Need something that isn’t listed? Ask, I’ll tell you if I can do it.</p><a class="pill" href="#contact">Get in touch <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+</section>
 
-    <main>
-        <header class="hero" id="home">
-            <canvas id="globe" aria-hidden="true"></canvas>
-            <div class="hero-glow" aria-hidden="true"></div>
-            <canvas id="avatar" role="img" aria-label="3D avatar of Franklin — click it to make it do a move"></canvas>
-            <span class="avatar-hint" aria-hidden="true"></span>
+<section class="wrap sec">
+ <div class="head"><h2 class="big">Process</h2><p class="mut">How a site gets from design file to live.</p></div>
+ <div class="flow" id="flow"></div>
+</section>
 
-            <div class="hero-inner">
-                <div class="hero-left">
-                    <p class="hero-hello">Hi, I'm</p>
-                    <h1 class="hero-name">
-                        <span class="hero-line" data-chars>Franklin</span>
-                        <span class="hero-line" data-chars>Tripole</span>
-                    </h1>
-                </div>
+<section class="wrap sec" id="layers">
+ <div class="head"><h2 class="big">Behind the builds</h2><p class="mut">Five layers behind my work. Pick one to look inside.</p></div>
+ <div class="study">
+  <figure><img id="stImg" src="img/layer-design.jpg" alt=""><figcaption id="stCap"></figcaption></figure>
+  <div>
+   <div class="bars" id="bars" role="group" aria-label="Choose a layer"></div>
+   <div aria-live="polite"><p id="stTxt" class="mut"></p><div class="chipset" id="stTools"></div></div>
+  </div>
+ </div>
+</section>
 
-                <div class="hero-portrait" id="hero-portrait">
-                    <div class="portrait-ring" aria-hidden="true"></div>
-                    <img src="./assets/franklin-5.jpg" alt="Franklin Tripole">
-                    <span class="portrait-status"><i></i>Available for work</span>
-                </div>
+<section class="wrap sec" id="about">
+ <div class="tri">
+  <span class="label">About me</span>
+  <div>
+   <p class="lead">I also run my own server and network at home: containers, separate VLANs, local DNS and automated workflows. I break things there on purpose, before they reach anything a client depends on.</p>
+   <div class="acts"><a class="pill" href="#contact">Work with me</a><a class="lnk" href="#experience">My experience <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <span class="num">02</span>
+ </div>
+ <div class="tri"><span></span><div>
+  <div class="photo"><img src="img/island.jpg" alt="3D artwork: a server rack on a small island between two palm trees, with an orange sun and an orange cable running out to sea" loading="lazy"><span style="top:16px;right:18px;text-align:right">Home lab<br>Danao City, Cebu</span></div>
+  <div class="stats"><div><strong>20</strong><small>Projects shipped</small></div><div><strong>10</strong><small>Company sites</small></div><p class="mut">Two years building for the web, with a home lab that runs around the clock.</p></div>
+ </div><span></span></div>
+</section>
 
-                <div class="hero-right">
-                    <div class="role-swap" aria-live="off">
-                        <span class="role is-on">Web Developer</span>
-                        <span class="role">Webflow Developer</span>
-                        <span class="role">Freelance Developer</span>
-                    </div>
-                    <div class="role-swap ghost" aria-hidden="true">
-                        <span class="role is-on">&amp; Automation Builder</span>
-                        <span class="role">&amp; Network Tinkerer</span>
-                        <span class="role">&amp; Home-lab Hobbyist</span>
-                    </div>
-                </div>
-            </div>
+<section class="wrap sec" id="hire">
+ <div class="head"><h2 class="big">Hire me</h2><p class="mut">I’m open to both freelance projects and full-time roles.</p></div>
+ <div class="plans" id="plans"></div>
+</section>
 
-            <div class="hero-meta">
-                <p class="hero-sub">Production websites and web apps — plus the <em>server, network and automation layer</em> they run on.</p>
-                <div class="hero-loc">
-                    <span class="pulse"></span>
-                    <span class="hero-avail">Available for work ·</span>
-                    <span>Danao City, PH</span>
-                    <span class="hero-clock" id="hero-clock">--:--</span>
-                </div>
-                <a href="#about" class="scroll-cue" aria-label="Scroll to About">
-                    <span>Scroll</span><i></i>
-                </a>
-            </div>
-        </header>
+<section class="wrap sec">
+ <div class="faq">
+  <aside>
+   <span class="label up" style="font-size:12px">FAQ</span>
+   <h2>Any questions?</h2>
+   <h3>Not finding answers?</h3>
+   <p class="mut">Email me and ask. It comes straight to me.</p>
+   <a class="pill" href="mailto:tripolefranklin67@gmail.com" style="justify-self:start">Email me <svg width="14" height="14"><use href="#ne"/></svg></a>
+  </aside>
+  <div class="qs" id="faq"></div>
+ </div>
+</section>
 
-        <div class="marquee" aria-hidden="true">
-            <div class="marquee-track">
-                <span>Webflow</span><b>/</b><span>Figma</span><b>/</b><span>JavaScript</span><b>/</b><span>Docker</span><b>/</b><span>n8n</span><b>/</b><span>Linux</span><b>/</b><span>Nginx</span><b>/</b><span>Cloudflare</span><b>/</b><span>WordPress</span><b>/</b><span>Framer</span><b>/</b><span>Supabase</span><b>/</b><span>WireGuard</span><b>/</b>
-            </div>
-        </div>
+<section class="wrap sec" id="experience">
+ <div class="head"><h2 class="big">Experience</h2><a class="lnk" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Full resume <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+ <div class="posts" id="posts"></div>
+ <div class="foot-row"><p class="mut" style="max-width:none">BS Information Technology, Rosemont Hills Montessori College, 2022–2026</p></div>
+</section>
 
-        <section class="section about" id="about">
-            <div class="shell">
-                <div class="eyebrow" data-reveal><span>01</span>About me</div>
-                <p class="about-lead" data-scrub-words>
-                    I build web platforms end to end — from interface implementation through to the infrastructure
-                    they're deployed on. Most of my work is client-facing agency and product sites, where the brief
-                    arrives as a design file and the requirement is a fast, accessible, maintainable build. Alongside
-                    that I run my own server and network: containerised services, segmented VLANs, local DNS and
-                    automated workflows — where I break things on purpose before they reach anything a client depends on.
-                </p>
+<section class="wrap sec" id="contact">
+ <div class="cta">
+  <span class="up" style="font-size:12px">Available for work</span>
+  <h2>Let’s build something</h2>
+  <p class="mut">A website, a Webflow build, an automation, or the infrastructure underneath. Tell me what you need.</p>
+  <div class="acts" style="justify-content:center"><a class="pill" style="text-transform:none" href="mailto:tripolefranklin67@gmail.com">tripolefranklin67@gmail.com</a><button class="lnk" id="copyMail" type="button">Copy address</button></div>
+  <div class="hours">
+   <div class="today"><b>Status</b><span>Available</span></div>
+   <div><b>Based in</b><span>Danao City</span></div>
+   <div><b>Time zone</b><span>PHT, UTC+8</span></div>
+   <div><b>Freelance</b><span>Yes</span></div>
+   <div><b>Full-time</b><span>Yes</span></div>
+   <a href="https://github.com/sys-kraken" target="_blank" rel="noopener"><b>GitHub ↗</b><span>sys-kraken</span></a>
+   <a href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener"><b>Resume ↗</b><span>PDF</span></a>
+  </div>
+ </div>
+</section>
+</main>
 
-                <div class="stats" data-reveal>
-                    <div class="stat"><b data-count="20" data-suffix="+">0</b><span>Projects shipped</span></div>
-                    <div class="stat"><b data-count="2" data-suffix="+">0</b><span>Years building</span></div>
-                    <div class="stat"><b data-count="10">0</b><span>Company sites</span></div>
-                    <div class="stat"><b>24/7</b><span>Lab uptime</span></div>
-                </div>
-            </div>
-        </section>
+<footer class="wrap">
+ <div class="word" aria-hidden="true">Franklin</div>
+ <div class="fgrid">
+  <div class="sub">
+   <h3>Tell me what you need and I’ll take it from there.</h3>
+   <form id="askForm"><label for="ask" class="up" style="font-size:11px;color:var(--mut)">Your project in one line</label><input id="ask" type="text" required maxlength="300" placeholder="A new site for my resort" autocomplete="off"><button class="lnk" type="submit" style="margin-top:8px">Write the email <svg width="14" height="14"><use href="#ne"/></svg></button><p id="askMsg" class="note" aria-live="polite">Opens your mail app with this filled in.</p></form>
+  </div>
+  <div class="recent" id="recent"></div>
+ </div>
+ <div class="fl">
+  <p class="mut">Danao City, Cebu,<br>Philippines</p>
+  <div class="cols"><a href="#work">Work</a><a href="#services">Services</a><a href="#layers">Builds</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="https://github.com/sys-kraken" target="_blank" rel="noopener">GitHub</a><a href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Resume</a><a href="#top">Back to top</a></div>
+ </div>
+ <div class="copy"><span>© 2026 Franklin Tripole</span><span>Designed and built in Danao City</span></div>
+</footer>
 
-        <section class="section whatido" id="services">
-            <div class="shell whatido-grid">
-                <h2 class="whatido-title" data-reveal>
-                    <span>W<em>hat</em></span>
-                    <span>I<em>&nbsp;do</em></span>
-                </h2>
-                <div class="do-cards">
-                    <article class="do-card" tabindex="0" data-reveal>
-                        <svg class="do-border" aria-hidden="true"><rect x="1" y="1" rx="18" ry="18" /></svg>
-                        <div class="do-head">
-                            <h3>Web Development</h3>
-                            <p class="do-kicker">Design file to production, pixel-honest</p>
-                        </div>
-                        <div class="do-body">
-                            <p>Responsive builds in Webflow, Framer and WordPress — CMS architecture, interaction work and page
-                                performance, with a steady focus on conversion and accessibility.</p>
-                            <h4>Skillset &amp; tools</h4>
-                            <div class="chips">
-                                <span>Webflow</span><span>Figma</span><span>JavaScript</span><span>HTML / CSS</span><span>WordPress</span><span>Framer</span><span>Wix</span><span>SEO</span><span>Core Web Vitals</span><span>CMS</span>
-                            </div>
-                        </div>
-                        <span class="do-arrow" aria-hidden="true">↗</span>
-                    </article>
-                    <article class="do-card" tabindex="0" data-reveal>
-                        <svg class="do-border" aria-hidden="true"><rect x="1" y="1" rx="18" ry="18" /></svg>
-                        <div class="do-head">
-                            <h3>Infra &amp; Automation</h3>
-                            <p class="do-kicker">The layer the sites run on</p>
-                        </div>
-                        <div class="do-body">
-                            <p>A self-hosted Linux server, segmented network and n8n pipelines handling lead routing,
-                                uptime monitoring and data sync — so the boring work runs without me.</p>
-                            <h4>Skillset &amp; tools</h4>
-                            <div class="chips">
-                                <span>Linux</span><span>Docker</span><span>Nginx</span><span>n8n</span><span>Cloudflare</span><span>WireGuard</span><span>Pi-hole</span><span>VLANs</span><span>Python</span><span>Supabase</span>
-                            </div>
-                        </div>
-                        <span class="do-arrow" aria-hidden="true">↗</span>
-                    </article>
-                </div>
-            </div>
-        </section>
+<dialog id="lb" aria-labelledby="lbT">
+ <button id="lbClose" aria-label="Close"><svg width="18" height="18" style="transform:rotate(45deg)"><use href="#pl"/></svg></button>
+ <div class="lb">
+  <div class="lb-img"><img id="lbImg" src="img/globalrisk.jpg" alt=""></div>
+  <div class="lb-txt">
+   <span class="up" style="font-size:11px;color:var(--mut)" id="lbTag"></span>
+   <h3 id="lbT"></h3>
+   <p id="lbM"></p>
+   <div class="thumbs" id="lbC" role="group" aria-label="Screens"></div>
+   <div class="chipset" id="lbTools"></div>
+   <a class="pill" id="lbGo" target="_blank" rel="noopener" style="justify-self:start"></a>
+   <div class="lb-nav"><button class="lnk" id="lbPrev">← Previous</button><button class="lnk" id="lbNext">Next →</button></div>
+  </div>
+ </div>
+</dialog>
 
-        <section class="section career" id="experience">
-            <div class="shell">
-                <h2 class="display" data-reveal>My career <span class="grad">&amp;</span><br>experience</h2>
-                <div class="timeline" id="timeline">
-                    <div class="tl-line"><i class="tl-fill" id="tl-fill"></i><i class="tl-spark" id="tl-spark"></i></div>
+<script>
+{
+const MAIL='tripolefranklin67@gmail.com';
+/* i = image name: img/<i>-art.jpg (cards), img/<i>-tall.jpg (strip), img/<i>.jpg and img/<i>-1..g.jpg (real screens), a = what the art shows */
+const works=[
+ {t:'GlobalRisk',k:'Own product',s:'Live global risk monitor',i:'globalrisk',a:'a studded globe with glowing event pins, flight arcs and satellites',g:2,u:'https://globalrisk.site',d:'A live monitor for disasters, conflict, severe weather, flights and satellites, on a 3D globe and a flat map, with a panel for each of 180 countries. I designed and built all of it.',f:['3D globe','Storm tracks','Live flights','Satellite orbits']},
+ {t:'HPPY GTM',k:'Company site',s:'Go-to-market agency',i:'hppygtm',a:'a blue target that climbs in steps, with a violet arrow landing in the centre',g:3,u:'https://hppygtm.com',d:'The full Webflow build for a go-to-market agency: page templates, CMS, interactions and performance.',f:['Webflow','CMS','Interactions','Performance']},
+ {t:'ethos',k:'Company site',s:'Shopify loyalty program',i:'ethos',a:'loyalty coins stacked up through clouds',g:3,u:'https://heyethos.com',d:'A Webflow marketing site for a Shopify loyalty product, with layouts that hold up from phone to desktop.',f:['Webflow','Responsive layouts','Identity system']},
+ {t:'Edmonton Region Hydrogen Hub',k:'Company site',s:'Knowledge and events platform',i:'hydrogen',a:'hydrogen molecules in glass, floating on deep teal',g:3,u:'https://hydrogen.ca',d:'Webflow templates and CMS collections behind the knowledge hub, news, events and partner pages.',f:['Webflow','CMS collections','Knowledge hub']},
+ {t:'HPPY Hour Agency',k:'Company site',s:'Creative marketing agency',i:'hppy',a:'a holographic knot with stars and a smile',g:2,u:'https://hppy.agency',d:'The agency’s own site. I’m a core developer on it: components, page transitions and ongoing maintenance.',f:['Webflow','Components','Page transitions']},
+ {t:'Elsalvador Beach Resort',k:'Redesign',s:'Resort in Danao City',i:'elsalvador',a:'a miniature resort with a lagoon pool and palms',g:3,u:'https://sys-kraken.github.io/el-salvador/',d:'A redesign for a beach resort in my home city: rooms, rates, facilities, events and the restaurant, built with a static site generator.',f:['HTML','CSS','JavaScript','Static site generator']},
+ {t:'The Beach House',k:'Redesign',s:'Beach rentals in Carmen, Cebu',i:'cebubeach',a:'three small beach houses on an island at sunset',g:3,u:'https://sys-kraken.github.io/cebubeach/',d:'A redesign for three private beachfront houses: a page for each house, rates, food, activities and a photo gallery.',f:['HTML','CSS','JavaScript','Static site generator']}
+];
+const $=id=>document.getElementById(id);
+const ne='<svg width="14" height="14"><use href="#ne"/></svg>';
+const chips=a=>a.map(x=>`<span>${x}</span>`).join('');
+const mail=(s,b='')=>`mailto:${MAIL}?subject=${encodeURIComponent(s)}${b?`&body=${encodeURIComponent(b)}`:''}`;
 
-                    <div class="tl-item" data-reveal>
-                        <div class="tl-role"><h3>Home Lab Operator</h3><p>Self-directed</p></div>
-                        <div class="tl-year">NOW</div>
-                        <p class="tl-desc">Running a 24/7 Linux host, segmented network and automation stack — the place
-                            deployments, outages and recoveries get rehearsed before they touch a client site.</p>
-                    </div>
-                    <div class="tl-item" data-reveal>
-                        <div class="tl-role"><h3>Web Developer</h3><p>HPPY Hour Agency</p></div>
-                        <div class="tl-year">2024</div>
-                        <p class="tl-desc">Build and maintain client websites and the agency's own platforms, from design
-                            files to production. Responsive implementation, CMS architecture, interaction work and page
-                            performance — with an ongoing focus on conversion and accessibility.</p>
-                    </div>
-                    <div class="tl-item" data-reveal>
-                        <div class="tl-role"><h3>Media Editor</h3><p>DB Consulting</p></div>
-                        <div class="tl-year">2023</div>
-                        <p class="tl-desc">Video, audio and photographic content for client campaigns across social and
-                            web. Owned post-production end to end — colour grading, sound design and retouching — and
-                            managed client delivery directly.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+/* clock */
+const clock=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'});
+const tick=()=>$('clock').textContent=clock.format(new Date())+' PHT';
+tick();setInterval(tick,10000);
 
-        <section class="work" id="work">
-            <div class="work-pin">
-                <div class="work-head shell">
-                    <h2 class="display">My <span class="grad">Work</span></h2>
-                    <div class="work-count"><b id="work-idx">01</b> / 06</div>
-                </div>
-                <nav class="work-jump shell" aria-label="Jump to a project">
-                    <button type="button" data-jump="0" class="is-active"><span>01</span>HPPY GTM</button>
-                    <button type="button" data-jump="1"><span>02</span>ethos</button>
-                    <button type="button" data-jump="2"><span>03</span>Hydrogen Hub</button>
-                    <button type="button" data-jump="3"><span>04</span>HPPY Hour</button>
-                    <button type="button" data-jump="4"><span>05</span>Elsalvador</button>
-                    <button type="button" data-jump="5"><span>06</span>The Beach House</button>
-                </nav>
-                <div class="work-track" id="work-track">
-                    <article class="work-card" onclick="openModal('hppygtm')">
-                        <div class="work-info">
-                            <span class="work-num">01</span>
-                            <h3>HPPY GTM</h3>
-                            <p class="work-cat">Agency site · Go-To-Market</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">Webflow, CMS, Interactions, Performance</p>
-                            <a class="work-link" href="https://hppygtm.com/" target="_blank" rel="noopener">hppygtm.com <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-hppygtm.png" alt="HPPY GTM website" loading="lazy"></div>
-                    </article>
-                    <article class="work-card" onclick="openModal('ethos')">
-                        <div class="work-info">
-                            <span class="work-num">02</span>
-                            <h3>ethos</h3>
-                            <p class="work-cat">Brand identity platform</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">Webflow, Identity system, Responsive layouts</p>
-                            <a class="work-link" href="https://heyethos.com/" target="_blank" rel="noopener">heyethos.com <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-heyethos.png" alt="ethos website" loading="lazy"></div>
-                    </article>
-                    <article class="work-card" onclick="openModal('hydrogen')">
-                        <div class="work-info">
-                            <span class="work-num">03</span>
-                            <h3>Edmonton Region Hydrogen Hub</h3>
-                            <p class="work-cat">Knowledge &amp; convening platform</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">Webflow, CMS collections, Knowledge hub</p>
-                            <a class="work-link" href="https://hydrogen.ca/" target="_blank" rel="noopener">hydrogen.ca <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-hyd.png" alt="Edmonton Region Hydrogen Hub website" loading="lazy"></div>
-                    </article>
-                    <article class="work-card" onclick="openModal('hppy')">
-                        <div class="work-info">
-                            <span class="work-num">04</span>
-                            <h3>HPPY Hour Agency</h3>
-                            <p class="work-cat">Company hub</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">Webflow, Components, Page transitions</p>
-                            <a class="work-link" href="https://hppy.agency/" target="_blank" rel="noopener">hppy.agency <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-hppy.png" alt="HPPY Hour Agency website" loading="lazy"></div>
-                    </article>
-                    <article class="work-card" onclick="openModal('elsalvador')">
-                        <div class="work-info">
-                            <span class="work-num">05</span>
-                            <h3>Elsalvador Beach Resort</h3>
-                            <p class="work-cat">Resort website redesign</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">HTML, CSS, JavaScript, Static site generator</p>
-                            <a class="work-link" href="https://sys-kraken.github.io/el-salvador/" target="_blank" rel="noopener">el-salvador <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-elsalvador.png" alt="Elsalvador Beach Resort website" loading="lazy"></div>
-                    </article>
-                    <article class="work-card" onclick="openModal('cebubeach')">
-                        <div class="work-info">
-                            <span class="work-num">06</span>
-                            <h3>The Beach House</h3>
-                            <p class="work-cat">Beach rental website redesign</p>
-                            <h4>Tools and features</h4>
-                            <p class="work-tools">HTML, CSS, JavaScript, Static site generator</p>
-                            <a class="work-link" href="https://sys-kraken.github.io/cebubeach/" target="_blank" rel="noopener">cebubeach <i aria-hidden="true">↗</i></a>
-                        </div>
-                        <div class="work-shot"><img src="./assets/proj-cebubeach.png" alt="The Beach House website" loading="lazy"></div>
-                    </article>
-                </div>
-                <div class="work-progress"><i id="work-progress"></i></div>
-            </div>
-        </section>
+/* lightbox */
+const lb=$('lb');let ln=0,lg=0;
+const shots=w=>[w.i+'-art',w.i,...Array.from({length:w.g},(_,n)=>`${w.i}-${n+1}`)];
+const showShot=()=>{const w=works[ln];$('lbImg').src=`img/${shots(w)[lg]}.jpg`;$('lbImg').alt=lg?`${w.t}, screen ${lg}`:`Artwork for ${w.t}: ${w.a}`;$('lbC').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===lg))};
+const showLb=()=>{const w=works[ln];lg=0;$('lbTag').textContent=`${w.k} · ${ln+1}/${works.length}`;$('lbT').textContent=w.t;$('lbM').textContent=w.d;$('lbTools').innerHTML=chips(w.f);$('lbGo').href=w.u;$('lbGo').innerHTML=`Visit live site ${ne}`;
+ $('lbC').innerHTML=shots(w).map((s,n)=>`<button data-g="${n}" aria-label="${n?`Screen ${n}`:'Artwork'}"><img src="img/${s}.jpg" alt=""></button>`).join('');showShot()};
+const openLb=n=>{ln=n;showLb();if(!lb.open)lb.showModal()};
+const step=d=>{ln=(ln+d+works.length)%works.length;showLb()};
+$('lbPrev').addEventListener('click',()=>step(-1));
+$('lbNext').addEventListener('click',()=>step(1));
+$('lbClose').addEventListener('click',()=>lb.close());
+$('lbC').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lg=+b.dataset.g;showShot()}});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLb(+b.dataset.n)});
 
-        <section class="section personal" id="personal">
-            <div class="shell">
-                <div class="eyebrow" data-reveal><span>02</span>Personal project</div>
-                <article class="feature" data-reveal>
-                    <a class="feature-shot" href="https://globalrisk.site/" target="_blank" rel="noopener" aria-label="Open GlobalRisk (opens in a new tab)">
-                        <div class="feature-bar">
-                            <span class="feature-dots"><i></i><i></i><i></i></span>
-                            <span class="feature-url">globalrisk.site</span>
-                            <span class="feature-live"><i></i>Live</span>
-                        </div>
-                        <img src="./assets/globalrisk.png" alt="GlobalRisk dashboard: a 3D globe of the Asia-Pacific with typhoon tracks, event markers and a Philippines intelligence panel" loading="lazy">
-                    </a>
-                    <div class="feature-info">
-                        <span class="work-num">05</span>
-                        <h3>GlobalRisk</h3>
-                        <p class="work-cat">Live global risk monitor</p>
-                        <p class="feature-desc">A real-time dashboard that plots what is happening around the world — disasters,
-                            conflict, severe weather, flights and satellites — on an interactive globe, with a
-                            country-by-country intelligence view.</p>
-                        <ul class="chips feature-chips">
-                            <li>3D globe + flat map</li><li>Storm tracks &amp; forecast cones</li><li>Live flights</li>
-                            <li>Satellite orbits</li><li>180 countries</li><li>Maritime &amp; energy data</li>
-                        </ul>
-                        <div class="feature-actions">
-                            <a class="btn-pill solid" href="https://globalrisk.site/" target="_blank" rel="noopener">Visit live site <i aria-hidden="true">↗</i></a>
-                            <button class="btn-pill" type="button" onclick="openModal('globalrisk')">Project details</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
+/* strip */
+const strip=$('strip');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card=(w,n,dup)=>`<button data-n="${n}" ${dup?'aria-hidden="true" tabindex="-1"':`aria-label="Open ${w.t}"`}><img src="img/${w.i}-tall.jpg" alt=""></button>`;
+/* three copies so the strip can drift forever, even on very wide screens */
+strip.innerHTML=works.map((w,n)=>card(w,n)).join('')+(still?'':works.map((w,n)=>card(w,n,1)).join('').repeat(2));
+let pos=0,hold=0,last=0;
+const half=()=>(strip.scrollWidth+8)/3;
+const slide=d=>{hold=performance.now()+4000;const w=strip.querySelector('button').offsetWidth+8;if(!still&&d<0&&strip.scrollLeft<w)strip.scrollLeft+=half();strip.scrollBy({left:d*w,behavior:still?'auto':'smooth'})};
+$('sPrev').addEventListener('click',()=>slide(-1));
+$('sNext').addEventListener('click',()=>slide(1));
+strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')slide(-1);if(e.key==='ArrowRight')slide(1)});
+if(!still){
+ let over=false;
+ strip.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')over=true});
+ strip.addEventListener('pointerleave',()=>{over=false;hold=performance.now()+600});
+ strip.addEventListener('touchstart',()=>hold=performance.now()+4000,{passive:true});
+ strip.addEventListener('focusin',()=>hold=performance.now()+6000);
+ const drift=t=>{const dt=Math.min(50,t-(last||t));last=t;
+  if(Math.abs(strip.scrollLeft-pos)>2)pos=strip.scrollLeft;
+  if(!over&&t>hold&&!document.hidden){pos+=dt*.035;if(pos>=half())pos-=half();strip.scrollLeft=pos}
+  requestAnimationFrame(drift)};
+ requestAnimationFrame(drift);
+}
 
-        <section class="section behind" id="lab-cards">
-            <div class="shell">
-                <div class="eyebrow" data-reveal><span>03</span>Behind the builds</div>
-                <h2 class="display sm" data-reveal>Design &amp; <span class="grad">infrastructure</span></h2>
-                <div class="infra-grid">
-                    <button class="infra-card" onclick="openModal('design')" data-reveal data-tilt>
-                        <div class="infra-img"><img src="./assets/figma.png" alt="" loading="lazy"></div>
-                        <span class="infra-tag">Design</span>
-                        <h3>Interface Design</h3>
-                        <p>Design files turned into responsive components — spacing, type and states that survive the build.</p>
-                    </button>
-                    <button class="infra-card" onclick="openModal('server')" data-reveal data-tilt>
-                        <div class="infra-img"><img src="./assets/server.png" alt="" loading="lazy"></div>
-                        <span class="infra-tag">Infrastructure</span>
-                        <h3>Self-Hosted Server</h3>
-                        <p>Bare-metal Linux host running containerised services behind a reverse proxy.</p>
-                    </button>
-                    <button class="infra-card" onclick="openModal('networking')" data-reveal data-tilt>
-                        <div class="infra-img"><img src="./assets/networking.png" alt="" loading="lazy"></div>
-                        <span class="infra-tag">Networking</span>
-                        <h3>Network Architecture</h3>
-                        <p>Segmented VLANs, local DNS resolution, and packet-level visibility.</p>
-                    </button>
-                    <button class="infra-card" onclick="openModal('vscode')" data-reveal data-tilt>
-                        <div class="infra-img"><img src="./assets/vscode.png" alt="" loading="lazy"></div>
-                        <span class="infra-tag">Workflow</span>
-                        <h3>Development Environment</h3>
-                        <p>Linting, formatting, and version control enforced at the editor level.</p>
-                    </button>
-                    <button class="infra-card" onclick="openModal('n8n')" data-reveal data-tilt>
-                        <div class="infra-img"><img src="./assets/n8n.png" alt="" loading="lazy"></div>
-                        <span class="infra-tag">Automation</span>
-                        <h3>Workflow Automation</h3>
-                        <p>Self-hosted pipelines handling routing, monitoring, and data sync.</p>
-                    </button>
-                </div>
-            </div>
-        </section>
+/* tool tiles, with three project crops mixed in */
+const tiles=[['Webflow','Sites and CMS'],['Figma','Design files'],[null,'tile-hppy'],['JavaScript','Front end'],[null,'tile-cebubeach'],['Docker','Containers'],['n8n','Automation'],['Cloudflare','DNS and tunnels'],[null,'tile-ethos']];
+$('tiles').innerHTML=tiles.map(([n,i])=>n?`<div class="tile"><b>${n}</b><small>${i}</small></div>`:`<div class="tile" style="padding:0"><img src="img/${i}.jpg" alt="" loading="lazy"></div>`).join('');
 
-        <section class="section" id="network">
-            <div class="shell">
-                <div class="eyebrow" data-reveal><span>04</span>Stack Lab</div>
-                <h2 class="display sm" data-reveal>Trace the <span class="grad">stack</span></h2>
-                <p class="lab-lead" data-reveal>
-                    The whole system wired together — design, delivery, automation and the rack it runs
-                    on — plus each layer on its own. Every box needs all of its inputs, so pulling one
-                    lead takes down exactly what depends on it. Tap or click a cable to unplug it, drag
-                    a connector out and drop it back on its port, or tab to a cable and press Enter.
-                </p>
+/* work cards */
+$('count').textContent=`(${works.length})`;
+$('cards').innerHTML=works.map((w,n)=>`<button class="card" data-n="${n}" aria-label="Open ${w.t}"><div class="ph"><img src="img/${w.i}-art.jpg" alt="" loading="lazy"><span class="tag">${w.k}</span></div><span class="when">${w.s}</span><h3>${w.t}</h3></button>`).join('');
 
-                <div class="lab-tabs" id="lab-tabs" role="group" aria-label="Choose a layer"></div>
+/* services */
+const services=[
+ ['Website builds',['Webflow','Framer','WordPress'],'Your design file, built to match: responsive, accessible and quick to load, with interactions and SEO basics included.'],
+ ['Webflow and CMS',['Templates','Collections','Interactions'],'CMS collections and reusable components, set up so your team can publish pages without calling a developer.'],
+ ['Redesigns',['Layout','Copy structure','Static sites'],'An existing site rebuilt from the ground up. Elsalvador Beach Resort and The Beach House are two I’ve done for Cebu.'],
+ ['Automation',['n8n','Make','Zapier'],'Form entries into a spreadsheet and a Telegram alert, uptime checks, data kept in sync between tools. The boring work runs by itself.'],
+ ['Servers and networks',['Docker','Nginx','Cloudflare','WireGuard'],'Self-hosted apps behind a reverse proxy, with DNS, tunnels, snapshots and private access set up properly.']
+];
+$('acc').innerHTML=services.map(([t,g,d],n)=>`<details${n===0?' open':''}><summary><span class="n">0${n+1}</span><span class="t">${t}</span><svg class="pm" width="20" height="20"><use href="#pl"/></svg></summary><div class="body"><div><div class="chipset">${chips(g)}</div><p class="mut">${d}</p></div></div></details>`).join('');
 
-                <div class="lab">
-                    <div class="lab-stage">
-                        <svg id="net-svg" viewBox="0 0 820 420" role="img"
-                            aria-label="Interactive diagram of the selected layer. Each cable can be disconnected to see what stops working.">
-                        </svg>
-                    </div>
-                    <aside class="lab-panel">
-                        <div class="lab-panel-head">
-                            <span class="lab-dot"></span> Link status
-                        </div>
-                        <p class="lab-scene-title" id="lab-scene-title"></p>
-                        <ul id="lab-status" class="lab-status"></ul>
-                        <p id="lab-note" class="lab-note"></p>
-                        <button type="button" id="lab-reset" class="lab-reset">Re-seat all cables</button>
-                    </aside>
-                </div>
+/* process */
+const flow=[['Brief','You send the design file, or the site that needs work, and what it has to do.',25],['Plan','Pages, CMS structure and components get mapped before anything is built.',50],['Build','Responsive components, CMS and interactions, with a steady eye on speed and accessibility.',75],['Launch','Domain, DNS and speed checks, then the site goes live.',100]];
+$('flow').innerHTML=flow.map(([t,d,p])=>`<div><h3>${t}</h3><p>${d}</p><div class="prog">${p}%<i><b style="width:${p}%"></b></i></div></div>`).join('');
 
-                <div class="lab-console">
-                    <div class="lab-console-bar">
-                        <span class="lab-console-dot" id="lab-alert-dot"></span>
-                        <span class="lab-console-state" id="lab-alert">Topology healthy</span>
-                        <span class="lab-console-meta">diagnostics</span>
-                    </div>
-                    <ol class="lab-log" id="lab-log" aria-live="polite" aria-label="Diagnostic log"></ol>
-                </div>
-            </div>
-        </section>
+/* behind the builds */
+const layers=[
+ ['Interface design','design','Artboard, shapes and a pen curve','Design files turned into responsive components, with spacing, type and states that survive the build.',['Figma','Webflow','CSS']],
+ ['Self-hosted server','server','The home server, in clay','A Linux machine running containerised services behind a reverse proxy, with snapshots to roll back to.',['Ubuntu Server','Docker','Nginx','Cloudflare Tunnel']],
+ ['Network','network','A router and its VLANs','Separate VLANs, local DNS, and a packet-level view of what’s happening on the wire.',['VLANs','Pi-hole','WireGuard','Wireshark']],
+ ['Development environment','editor','An editor, line by line','Linting, formatting and version control enforced in the editor, so mistakes get caught early.',['VS Code','ESLint','Prettier','GitLens']],
+ ['Workflow automation','automation','A line that runs by itself','Self-hosted pipelines that route form entries, watch uptime and keep data in sync.',['n8n','Telegram','Webhooks']]
+];
+let sn=0;
+$('bars').innerHTML=layers.map(([t],n)=>`<button class="bar" type="button"><span>${t}</span><span>0${n+1}</span></button>`).join('');
+const drawLayer=()=>{const [t,i,c,d,f]=layers[sn];$('stImg').src=`img/layer-${i}.jpg`;$('stImg').alt=c;$('stCap').textContent=c;$('stTxt').textContent=d;$('stTools').innerHTML=chips(f);[...$('bars').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===sn))};
+$('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){sn=[...$('bars').children].indexOf(b);drawLayer()}});
+drawLayer();
 
-        <section class="techstack" id="stack">
-            <h2 class="techstack-title" aria-label="Tech stack">Tech stack</h2>
-            <canvas id="balls" aria-hidden="true"></canvas>
-            <ul class="sr-only">
-                <li>JavaScript</li><li>Python</li><li>HTML5</li><li>CSS</li><li>MySQL</li><li>Firebase</li><li>Supabase</li>
-                <li>Linux</li><li>Ubuntu</li><li>Android</li><li>Webflow</li><li>n8n</li><li>WordPress</li><li>Wix</li>
-                <li>Framer</li><li>Docker</li><li>Figma</li><li>Nginx</li><li>Cloudflare</li><li>WireGuard</li><li>Git</li><li>GitHub</li>
-            </ul>
-        </section>
+/* hire */
+const ok='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const plans=[
+ {n:'Freelance',tag:'Open',a:'Project',d:'For a site, a redesign or an automation with a clear finish line.',f:['Website and Webflow builds','Redesigns of an existing site','n8n, Make and Zapier workflows','Server and network setup'],b:'Start a project',h:mail('Project enquiry','Hi Franklin,\n\nWhat I need:\nTimeline:\nLinks or design files:\n')},
+ {n:'Full-time',tag:'Open',a:'Role',d:'For teams that want a developer who can also run what gets shipped.',f:['Webflow, WordPress, Framer, Shopify','JavaScript, TypeScript, React, Python','Docker, Nginx, Cloudflare, Linux','Agency experience since 2024'],b:'Talk about a role',h:mail('Full-time role','Hi Franklin,\n\nCompany:\nRole:\n')}
+];
+$('plans').innerHTML=plans.map(p=>`<div class="plan"><div class="top"><h3>${p.n}</h3><span>${p.tag}</span></div><p class="mut" style="font-size:14px">${p.d}</p><div class="amt">${p.a}</div><a class="pill" href="${p.h}">${p.b} ${ne}</a><ul>${p.f.map(x=>`<li>${ok}<span>${x}</span></li>`).join('')}</ul></div>`).join('');
 
-        <section class="section" id="location">
-            <div class="shell">
-                <div class="eyebrow" data-reveal><span>05</span>Philippines</div>
-                <h2 class="display sm" data-reveal>Where I'm <span class="grad">based</span></h2>
-                <div class="map-console" data-reveal>
-                    <div class="map-console-bar">
-                        <span class="mc-dot"></span>
-                        <span class="mc-id">FEED&nbsp;01 &middot; PHILIPPINES</span>
-                        <span class="mc-status" id="mc-clock">--:--:--</span>
-                    </div>
-                    <div class="map-frame">
-                        <div id="map"></div>
-                        <div class="map-hud" aria-hidden="true">
-                            <span class="hud-corner tl"></span>
-                            <span class="hud-corner tr"></span>
-                            <span class="hud-corner bl"></span>
-                            <span class="hud-corner br"></span>
-                            <span class="hud-tag t1">SUBJECT&nbsp;/&nbsp;F. TRIPOLE</span>
-                            <span class="hud-tag t2">LAT 10.5199&deg;N &nbsp; LNG 124.0272&deg;E</span>
-                            <span class="hud-tag t3">SIG&nbsp;<b>LOCKED</b></span>
-                            <span class="hud-tag t4">MODE&nbsp;<b>SAT</b> &middot; ZM&nbsp;<b id="mc-zoom">6</b></span>
-                        </div>
-                    </div>
-                    <div class="map-console-bar foot">
-                        <span class="mc-id">GRID REF &middot; 10.5199 / 124.0272</span>
-                        <span class="mc-status">TRACKING &middot; ACTIVE</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+/* faq */
+const faq=[
+ ['What do you build with?','Webflow for most company sites, plus WordPress, Framer, Wix and Shopify. For custom work I use JavaScript, TypeScript, React, Node.js and Python.'],
+ ['Can you work from our design file?','Yes, that’s most of what I do. Send the Figma link and I’ll build it as responsive components.'],
+ ['Can you redesign a site we already have?','Yes. Elsalvador Beach Resort and The Beach House are both redesigns, and both are in the work section.'],
+ ['Do you handle hosting and DNS too?','Yes. I run my own server and network, so domains, DNS, reverse proxies and tunnels are familiar ground.'],
+ ['Which languages do you speak?','English, Tagalog and Visaya.'],
+ ['Where are you, and when are you online?','Danao City, Cebu, in the Philippines. That’s UTC+8, and my local time is at the top of this page.']
+];
+$('faq').innerHTML=faq.map(([q,a],n)=>`<details${n===0?' open':''}><summary>${q}<svg width="20" height="20"><use href="#pl"/></svg></summary><p>${a}</p></details>`).join('');
 
-    <footer class="footer" id="contact">
-        <div class="shell">
-            <p class="footer-kicker" data-reveal>Got a project, a build, or a broken pipeline?</p>
-            <a href="contact.html" class="footer-cta" data-magnetic>
-                <span class="footer-cta-line">Let's build</span>
-                <span class="footer-cta-line"><span class="grad">something</span> <i class="footer-cta-arrow">→</i></span>
-            </a>
+/* experience */
+const jobs=[
+ ['2026','Freelance web and app developer','Self-employed','Websites, redesigns and GlobalRisk, my own live risk monitor.'],
+ ['2024','Web developer','HPPY Hour Agency','Client websites and the agency’s own platforms, from design file to production.'],
+ ['2023','Freelance media editor','DB Consulting','Video, audio and photo content for client campaigns, from first cut to delivery.']
+];
+$('posts').innerHTML=jobs.map(([y,t,c,d])=>`<div class="post"><div class="ph year">${y}</div><small>${c}</small><h3>${t}</h3><p class="mut">${d}</p></div>`).join('');
 
-            <div class="footer-grid">
-                <div>
-                    <h4>Email</h4>
-                    <button class="copy-mail" id="copy-mail">
-                        <span>tripolefranklin67@gmail.com</span>
-                        <small id="copy-state">Click to copy</small>
-                    </button>
-                </div>
-                <div>
-                    <h4>Location</h4>
-                    <p>Danao City, Cebu<br>Philippines · <span id="foot-clock">--:--</span> PHT</p>
-                </div>
-                <div>
-                    <h4>Social</h4>
-                    <ul class="footer-social">
-                        <li><a href="https://github.com/syskraken" target="_blank" rel="noopener" data-roll>GitHub</a></li>
-                        <li><a href="https://linkedin.com" target="_blank" rel="noopener" data-roll>LinkedIn</a></li>
-                        <li><a href="contact.html" data-roll>Contact page</a></li>
-                        <li><a href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener" data-resume data-roll>Resume</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-base">
-                <span>Designed &amp; developed by <b>Franklin Tripole</b></span>
-                <span>&copy; 2026</span>
-                <button class="to-top" id="to-top">Back to top ↑</button>
-            </div>
-        </div>
-        <div class="footer-giant" aria-hidden="true">TRIPOLE</div>
-    </footer>
-
-    <div class="modal" id="proj-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
-        <div class="modal-box">
-            <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
-            <div class="modal-media-wrap" id="modal-right"></div>
-            <div class="modal-copy">
-                <div class="modal-tag" id="modal-tag"></div>
-                <h3 class="modal-name" id="modal-name"></h3>
-                <p class="modal-desc" id="modal-desc"></p>
-                <div class="modal-role">
-                    <div class="modal-role-label" id="modal-role-label">My Role</div>
-                    <p id="modal-role"></p>
-                </div>
-                <a class="btn-pill solid modal-link" id="modal-link" href="#" target="_blank" rel="noopener" hidden>Visit live site <i aria-hidden="true">↗</i></a>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-    <script src="visit.js?v=2" defer></script>
-    <script src="resume.js?v=1" defer></script>
-    <script src="tars-lens.js?v=3"></script>
-    <script src="site.js?v=48"></script>
-    <script src="network-lab.js?v=3" defer></script>
-    <script src="lab-room.js?v=15" defer></script>
+/* contact */
+$('copyMail').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Copied'}catch(err){b.textContent='Couldn’t copy'}setTimeout(()=>b.textContent='Copy address',2000)});
+$('askForm').addEventListener('submit',e=>{e.preventDefault();location.href=mail('Project enquiry',`Hi Franklin,\n\n${$('ask').value.trim()}\n`);$('askMsg').textContent=`If nothing opened, write to ${MAIL}.`});
+$('recent').innerHTML=[0,3,6].map(n=>`<button data-n="${n}"><img src="img/${works[n].i}-tall.jpg" alt=""><span class="nm">${works[n].t}</span><span class="go">View project <svg width="12" height="12"><use href="#ar"/></svg></span></button>`).join('');
+}
+</script>
 </body>
-
 </html>
