@@ -90,6 +90,7 @@ export async function start(stage){
  key.position.x=key.target.position.x-3.4;
  const home={at:new THREE.Vector3(),to:new THREE.Vector3()};
  let act=null;
+ const narrow=()=>stage.clientWidth/stage.clientHeight<1.1;
  const size=()=>{
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h)return;
@@ -122,7 +123,11 @@ export async function start(stage){
   if(!act){camera.position.copy(home.at);camera.lookAt(home.to)}
   camera.updateProjectionMatrix();
   stale=true;
+  if(up)post();
  };
+ // On phones he waits at the desk, already working. On wider screens he stands in front of it.
+ let moves=null,up=false;
+ const post=()=>{if(!desk)return;if(narrow()){if(act)return;if(moves)perform(true);else fetchMoves().then(post,()=>{})}else if(act?.waiting)act.stop()};
 
  /* Layer 0 is the still set, layer 1 is what moves: Franklin and the screens. */
  const LIVE=1,masks=[];
@@ -219,11 +224,16 @@ export async function start(stage){
   R.render(scene,camera)};
  R.setAnimationLoop(draw);
 
- /* "Make me a website". The movement code is only fetched when somebody asks for it. */
+ /* "Make me a website". On wide screens the movement code is only fetched when somebody asks for it. */
+ const fetchMoves=async()=>moves||(moves=await import('./build.js?v=19'));
  async function build(tell){
-  if(act||!desk)return;
-  const B=await import('./build.js?v=18');
-  if(act)return;
+  if(!desk)return;
+  await fetchMoves();
+  if(act?.waiting)act.begin(tell);else if(!act)perform(false,tell);
+ }
+ // seated: he is at the desk from the start, and builds once begin() is called
+ function perform(seated,tell){
+  const B=moves;
   if(!wall&&monitors)try{wall=screens(monitors)}catch(e){console.warn('Screens stay still',e)}
   const actor=B.rig(model);
   model.updateMatrixWorld(true);
@@ -231,7 +241,7 @@ export async function start(stage){
   const first=Object.fromEntries([['L','LeftFoot'],['R','RightFoot']].map(([k,n])=>[k,{at:actor.bones[n].getWorldPosition(new THREE.Vector3()).setY(0),y:yawOf(n)}]));
   const grip={at:laptop.position.clone(),turn:laptop.quaternion.clone(),by:laptop.parent};
   const cam={at:new THREE.Vector3(),to:new THREE.Vector3()},ss=(t,a,b)=>THREE.MathUtils.smootherstep(t,a,b);
-  let S,t=0,phase='',settled=false;
+  let S,t=0,phase='',whole=null,begun=null;
   const spot=(x,y,z)=>desk.localToWorld(new THREE.Vector3(x,y,z));
   const replan=()=>{
    S=B.plan(desk,chair,0,new THREE.Vector3(rest.hips.x,0,rest.hips.z));
@@ -241,13 +251,14 @@ export async function start(stage){
   S.arm={hand:spot(.61,.795,.33),fingers:along(-1,-.12,.12),elbow:along(.4,-.7,-.4)};
    const slim=camera.aspect<1.1;
    S.walkTo=spot(.1,.92,.75);
-   S.workAt=slim?spot(1.75,1.95,5.6):spot(1.5,1.72,3.5);S.workTo=slim?spot(-.05,1.06,.1):spot(.12,1.1,.1);
+   S.workAt=slim?spot(-4.35,1.7,4.7):spot(1.5,1.72,3.5);S.workTo=slim?spot(-.14,.97,.2):spot(.12,1.1,.1);
    S.showAt=slim?spot(-.05,1.6,8.6):spot(-.1,1.4,5.7);S.showTo=slim?spot(.27,.93,.3):spot(.24,.66,.2);
    const c=S.showAt.clone().sub(S.show);S.showYaw=Math.atan2(c.x,c.z)-.55;S.showYaw+=Math.round((S.workYaw+2-S.showYaw)/(Math.PI*2))*Math.PI*2;
-   settled=false;
+   if(seated){S.from=begun??1e6;S.done=begun===null?1e6:begun+B.TYPING+.3;S.end=S.done+B.TURN}
+   if(!whole)whole=null;
    if(act)fit();
   };
-  replan();
+  replan();if(seated)t=S.ready+1;
   const say=p=>{if(p!==phase){phase=p;tell?.(p)}};
   const pose=()=>{
    const c=S.showAt.clone().sub(S.show),look={yaw:Math.atan2(c.x,c.z)+(near?px*.22:.04*Math.sin(t*.5)),pitch:near?py*.1:0};
@@ -266,17 +277,21 @@ export async function start(stage){
    cam.at.copy(home.at).lerp(S.workAt,b*.999).lerp(S.showAt,d);
    cam.to.copy(home.to).lerp(S.walkTo,a).lerp(S.workTo,b).lerp(S.showTo,d);
    camera.position.copy(cam.at);camera.lookAt(cam.to);
-   wall?.site?.(t<S.ready-.4?0:THREE.MathUtils.clamp((t-S.ready+.4)/(B.TYPING+.2),0,1));
+   wall?.site?.(t<S.from?0:THREE.MathUtils.clamp((t-S.from)/(B.TYPING+.2),0,1));
   };
   const everything=()=>{shadow(2048,WIDE);masks.forEach(m=>m.visible=false);backdrop.style.visibility='hidden';camera.layers.enableAll()};
   act={
-   replan,get calm(){return settled},
+   replan,get calm(){return whole===false},get waiting(){return seated&&begun===null},
+   begin(f){tell=f;begun=t;replan()},
    frame(dt){
-    if(still)t=S.end+.01;else t+=dt;
-    say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
+    if(!still)t+=dt;else if(!act.waiting)t=S.end+.01;
+    if(!act.waiting)say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
     pose();
-    readout&&readout(still?0:dt);wall&&wall(dt);
-    if(t>=S.end&&!settled){settled=true;stale=false;bake()}
+    readout&&readout(still?0:dt);wall&&wall(still&&act.waiting?0:dt);
+    // While only he moves, the set comes from the baked backdrop. Otherwise everything is drawn live.
+    const moving=t<S.end&&(!seated||t>=S.done);
+    if(moving&&whole!==true){whole=true;everything()}
+    if(!moving&&whole!==false){whole=false;bake()}
     if(frame++%2===0)R.shadowMap.needsUpdate=true;
     R.render(scene,camera);
    },
@@ -286,9 +301,10 @@ export async function start(stage){
     wall?.site?.(null);size();
    }
   };
-  if(!still)everything();
  }
- return {build,stop:()=>act?.stop(),ready:!!desk};
+ if(desk&&narrow())try{await fetchMoves();post()}catch(e){console.warn('He stands instead',e)}
+ up=true;
+ return {build,stop:()=>act?.stop(),ready:!!desk,get seated(){return !!act?.waiting}};
 }
 
 // The hand's local Y points along the fingers. The lid rests against the palm.

@@ -12,7 +12,7 @@ const frame=(dir,ref)=>{const y=dir.clone().normalize(),x=ref.clone().cross(y);i
 const aim=(d0,r0,d,r)=>frame(d,r).multiply(frame(d0,r0).invert());
 
 const FINGERS=['Index','Middle','Ring','Pinky'];
-export const TYPING=7.5;
+export const TYPING=7.5,TURN=2.3;
 
 // smooth curve through [x,y] keys
 const curve=keys=>x=>{
@@ -106,10 +106,11 @@ export function plan(desk,chair,body,start){
  for(let n=0;n<2;n++,k++){const f=k%2?'L':'R',was=steps[f].at(-1).at;if(was.distanceTo(home.p)>.16){land(f,t,home,.13);t+=STEP*.85}}
  land('R',leave,place(turned),.15);land('L',leave+.46,place(turned),.15);
  for(const f of ['L','R'])steps[f].forEach((k,i,l)=>k.reach=i?clamp(k.at.distanceTo(l[i-1].at)/1.15):.3);
- const sit=turned+.05,sat=sit+1.05,roll=sat+.05,ready=roll+1.3,done=ready+TYPING,end=done+2.3;
+ const sit=turned+.05,sat=sit+1.05,roll=sat+.05,ready=roll+1.3,done=ready+TYPING,end=done+TURN;
  return {a,park,work,show,sitYaw:face,workYaw:deskYaw,place,steps,SWING,STEP,arrive,put,leave,turned,sit,sat,roll,ready,done,end,go,
   // the laptop lies lengthwise on the switch
   rest:{at:at(-.86,.195,.869),turn:yawQ(a).multiply(turn(X,-Math.PI/2)).multiply(turn(Z,-Math.PI/2))},grip:at(-.85,.40,.925),
+  from:ready-.4, // when the website starts to appear
   speedAt:t=>t>go&&t<arrive?ease(Math.min(t-go,arrive-t)/ramp):0};
 }
 
