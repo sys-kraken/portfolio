@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Franklin Tripole, web developer</title>
+<title>Franklin | Portfolio</title>
 <meta name="description" content="Web developer in Danao City, Cebu. Webflow builds, web apps, and the server, network and automation layer they run on.">
 <link rel="canonical" href="https://sys-kraken.github.io/portfolio/">
 <link rel="icon" href="franklin.ico">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Franklin Tripole">
-<meta property="og:title" content="Franklin Tripole, web developer">
+<meta property="og:title" content="Franklin | Portfolio">
 <meta property="og:description" content="Webflow builds, web apps, and the server, network and automation layer they run on.">
 <meta property="og:url" content="https://sys-kraken.github.io/portfolio/">
 <meta property="og:image" content="https://sys-kraken.github.io/portfolio/og.jpg">
@@ -19,7 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;900&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0b0b0b);--card:light-dark(#f5f5f5,#171717);
@@ -80,9 +81,10 @@ nav{display:flex;align-items:center;justify-content:space-between;height:56px}
 
 /* full-bleed strip */
 .strip-wrap{position:relative}
-.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-inline:0}
-.strip::-webkit-scrollbar{display:none}
-.strip button{flex:0 0 clamp(240px,26vw,380px);aspect-ratio:3/4;scroll-snap-align:start;border:0;padding:0;border-radius:var(--r);overflow:hidden;cursor:zoom-in;background:var(--card)}
+.strip{overflow:hidden;overflow:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.track{display:flex;width:max-content;will-change:transform}
+.strip button{flex:none;width:clamp(240px,26vw,380px);margin-right:8px;aspect-ratio:3/4;border:0;padding:0;border-radius:var(--r);overflow:hidden;cursor:zoom-in;background:var(--card)}
+.strip.drag,.strip.drag button{cursor:grabbing}
 .strip img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
 .strip button:hover img{transform:scale(1.04)}
 .arrows{position:absolute;left:16px;right:16px;top:50%;display:flex;justify-content:space-between;pointer-events:none;transform:translateY(-50%)}
@@ -160,6 +162,22 @@ nav{display:flex;align-items:center;justify-content:space-between;height:56px}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 @media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}}
 
+/* avatar stage */
+.stage{position:relative;aspect-ratio:16/8.5;border-radius:var(--r);overflow:hidden;background:linear-gradient(#a39f98,#c6c2ba)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
+.stage.on canvas{opacity:1}
+.stage p{position:absolute;inset:0;display:grid;place-items:center;color:#0a0a0a;font-size:12px;font-weight:500;text-transform:uppercase}
+.stage.on p{display:none}
+.stage{scroll-margin-top:76px}
+.stage.cut canvas{opacity:0;transition-duration:.35s}
+.ask{display:flex;justify-content:center;align-items:center;gap:24px;min-height:48px;margin-top:24px;scroll-margin-bottom:20px;visibility:hidden}
+.ask.on{visibility:visible}
+.ask .pill{min-height:48px;padding-inline:24px;border-radius:999px!important}
+.ask .pill[aria-disabled=true]{cursor:default;opacity:.55}
+.ask .pill[aria-disabled=true]::after{display:none}
+.ask [hidden]{display:none}
+@media(max-width:640px){.stage{aspect-ratio:4/5}}
+
 /* about photo + stats */
 .photo{position:relative;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;margin-top:40px}
 .photo img{width:100%;height:100%;object-fit:cover}
@@ -223,7 +241,12 @@ nav{display:flex;align-items:center;justify-content:space-between;height:56px}
 @media(max-width:420px){.hours{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* footer */
-.word{font-size:clamp(64px,19.5vw,236px);font-weight:600;letter-spacing:-.07em;line-height:.8;text-transform:uppercase;text-align:center;white-space:nowrap;margin:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px)}
+.word{container-type:inline-size;margin:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px)}
+.word span{display:block;width:fit-content;margin-inline:auto;font-size:min(237px,21cqi);font-weight:900;letter-spacing:-.055em;line-height:.8;text-transform:uppercase;white-space:nowrap;user-select:none}
+/* the artworks play inside the letters: eight frames stacked in one image */
+.word.near span{background:url(img/reel.webp) 0 0/0 0 no-repeat;-webkit-background-clip:text;background-clip:text}
+.word.play span{color:transparent;background-size:100% 800%;animation:reel 2.6s steps(8,jump-none) infinite}
+@keyframes reel{to{background-position:0 100%}}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
 .sub h3{font-size:clamp(19px,1.8vw,22px);font-weight:400;letter-spacing:-.035em;line-height:1.3;max-width:24ch}
 .sub form{margin-top:24px;max-width:320px}
@@ -283,8 +306,8 @@ dialog[open]::backdrop{animation:fade .4s ease}
 
 <header>
  <nav class="wrap" aria-label="Main">
-  <a class="logo" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Franklin Tripole</a>
-  <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact ↗</a></div>
+  <a class="logo" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>FRANKLIN</a>
+  <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></div>
  </nav>
 </header>
 
@@ -309,7 +332,13 @@ dialog[open]::backdrop{animation:fade .4s ease}
  <div class="arrows"><button id="sPrev" aria-label="Previous projects"><svg width="18" height="18" style="transform:scaleX(-1)"><use href="#ar"/></svg></button><button id="sNext" aria-label="Next projects"><svg width="18" height="18"><use href="#ar"/></svg></button></div>
 </div>
 
-<section class="wrap sec first">
+<section class="wrap sec first" id="meet">
+ <div class="head"><h2 class="big">Meet me</h2></div>
+ <div class="stage" id="stage"><p>Getting dressed…</p><canvas role="img" aria-label="3D avatar of Franklin in a black hoodie holding a laptop beside a six-monitor workstation"></canvas></div>
+ <div class="ask" id="askBar"><button class="pill" type="button" id="askGo">Make me a website</button><a class="pill" id="askCta" href="#contact" hidden>Start a project</a><button class="lnk" type="button" id="askAgain" hidden>Play it again</button><span class="vh" role="status" id="askSay"></span></div>
+</section>
+
+<section class="wrap sec">
  <div class="tri">
   <span class="label">What I do</span>
   <div>
@@ -412,7 +441,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
 </main>
 
 <footer class="wrap">
- <div class="word" aria-hidden="true">Franklin</div>
+ <div class="word" id="word" aria-hidden="true"><span>Franklin</span></div>
  <div class="fgrid">
   <div class="sub">
    <h3>Tell me what you need and I’ll take it from there.</h3>
@@ -482,30 +511,51 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLb(+b.dataset.n)});
 
-/* strip */
+/* strip: one long track that glides on the compositor, so it moves by fractions of a pixel */
 const strip=$('strip');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const card=(w,n,dup)=>`<button data-n="${n}" ${dup?'aria-hidden="true" tabindex="-1"':`aria-label="Open ${w.t}"`}><img src="img/${w.i}-tall.jpg" alt=""></button>`;
-/* three copies so the strip can drift forever, even on very wide screens */
-strip.innerHTML=works.map((w,n)=>card(w,n)).join('')+(still?'':works.map((w,n)=>card(w,n,1)).join('').repeat(2));
-let pos=0,hold=0,last=0;
-const half=()=>(strip.scrollWidth+8)/3;
-const slide=d=>{hold=performance.now()+4000;const w=strip.querySelector('button').offsetWidth+8;if(!still&&d<0&&strip.scrollLeft<w)strip.scrollLeft+=half();strip.scrollBy({left:d*w,behavior:still?'auto':'smooth'})};
-$('sPrev').addEventListener('click',()=>slide(-1));
-$('sNext').addEventListener('click',()=>slide(1));
-strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')slide(-1);if(e.key==='ArrowRight')slide(1)});
-if(!still){
- let over=false;
- strip.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')over=true});
- strip.addEventListener('pointerleave',()=>{over=false;hold=performance.now()+600});
- strip.addEventListener('touchstart',()=>hold=performance.now()+4000,{passive:true});
- strip.addEventListener('focusin',()=>hold=performance.now()+6000);
- const drift=t=>{const dt=Math.min(50,t-(last||t));last=t;
-  if(Math.abs(strip.scrollLeft-pos)>2)pos=strip.scrollLeft;
-  if(!over&&t>hold&&!document.hidden){pos+=dt*.035;if(pos>=half())pos-=half();strip.scrollLeft=pos}
-  requestAnimationFrame(drift)};
- requestAnimationFrame(drift);
-}
+const card=(w,n,dup)=>`<button data-n="${n}" ${dup?'aria-hidden="true" tabindex="-1"':`aria-label="Open ${w.t}"`}><img src="img/${w.i}-tall.jpg" alt="" draggable="false" decoding="async"></button>`;
+/* three copies so the loop never shows its end, even on very wide screens */
+strip.innerHTML=`<div class="track">${[0,1,2].map(k=>works.map((w,n)=>card(w,n,k)).join('')).join('')}</div>`;
+const track=strip.firstChild,CARD=9500,LOOP=CARD*works.length; /* ms for one card, one loop */
+const glide=track.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-33.33333%,0,0)'}],{duration:LOOP,iterations:Infinity});
+glide.currentTime=LOOP*100; /* start far in, so it can also run backwards */
+const rest=still?0:1;
+let rate=rest,over=false,focus=false,drag=null,move=0,raf=0,last=0;
+glide.playbackRate=rate;
+const perPx=()=>LOOP/(track.offsetWidth/3); /* ms of travel per pixel */
+/* ease the speed towards cruising (1) or paused (0), then leave it to the compositor */
+const settle=t=>{const dt=Math.min(50,t-last);last=t;const goal=over||focus?0:rest;rate+=(goal-rate)*(1-Math.exp(-dt/280));
+ if(Math.abs(goal-rate)<.004){rate=goal;raf=0}else raf=requestAnimationFrame(settle);glide.playbackRate=rate};
+const ease=()=>{if(!raf&&!drag&&!move){last=performance.now();raf=requestAnimationFrame(settle)}};
+const stop=()=>{cancelAnimationFrame(raf);cancelAnimationFrame(move);raf=move=0;rate=0;glide.playbackRate=0};
+/* glide by a set amount: arrows, keys, focus */
+let goalAt=0;
+const travel=ms=>{const from=glide.currentTime,to=(move?goalAt:from)+ms;stop();goalAt=to;if(still){glide.currentTime=to;return}
+ const t0=performance.now();const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/750));glide.currentTime=from+(to-from)*(1-Math.pow(1-k,4));if(k<1)move=requestAnimationFrame(f);else{move=0;ease()}};move=requestAnimationFrame(f)};
+$('sPrev').addEventListener('click',()=>travel(-CARD));
+$('sNext').addEventListener('click',()=>travel(CARD));
+strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')travel(-CARD);if(e.key==='ArrowRight')travel(CARD)});
+const box=strip.parentElement;
+box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;ease()}});
+box.addEventListener('pointerleave',()=>{over=false;ease()});
+/* pause for keyboard focus only, and bring the focused card into view */
+let keys=false;
+document.addEventListener('keydown',e=>{if(e.key==='Tab')keys=true},true);
+document.addEventListener('pointerdown',()=>{keys=false},true);
+strip.addEventListener('focusin',e=>{if(!keys)return;focus=true;const r=e.target.getBoundingClientRect(),pad=e.target===track.firstChild?-2:24;if(r.left<pad)travel((r.left-pad)*perPx());else if(r.right>innerWidth-pad)travel((r.right-innerWidth+pad)*perPx());else ease()});
+strip.addEventListener('focusout',()=>{focus=false;ease()});
+/* drag or swipe, with a little throw */
+strip.addEventListener('pointerdown',e=>{if(e.button)return;drag={id:e.pointerId,x:e.clientX,x0:e.clientX,t:performance.now(),v:0,on:false}});
+strip.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.on){if(Math.abs(e.clientX-drag.x0)<6)return;drag.on=true;drag.x=e.clientX;stop();strip.setPointerCapture(e.pointerId);strip.classList.add('drag')}
+ const now=performance.now(),dx=e.clientX-drag.x,dt=Math.max(1,now-drag.t);glide.currentTime-=dx*perPx();drag.v=drag.v*.7+(-dx*perPx()/dt)*.3;drag.x=e.clientX;drag.t=now});
+let dragged=false;
+const drop=()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;strip.classList.remove('drag');dragged=true;setTimeout(()=>dragged=false,50);rate=still||performance.now()-d.t>80?0:Math.max(-60,Math.min(60,d.v));glide.playbackRate=rate;ease()};
+strip.addEventListener('pointerup',drop);strip.addEventListener('pointercancel',drop);
+strip.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true);
+/* sideways trackpad swipes */
+strip.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();stop();glide.currentTime+=e.deltaX*perPx();ease()},{passive:false});
 
 /* tool tiles, with three project crops mixed in */
 const tiles=[['Webflow','Sites and CMS'],['Figma','Design files'],[null,'tile-hppy'],['JavaScript','Front end'],[null,'tile-cebubeach'],['Docker','Containers'],['n8n','Automation'],['Cloudflare','DNS and tunnels'],[null,'tile-ethos']];
@@ -543,6 +593,38 @@ const drawLayer=()=>{const [t,i,c,d,f]=layers[sn];$('stImg').src=`img/layer-${i}
 $('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){sn=[...$('bars').children].indexOf(b);drawLayer()}});
 drawLayer();
 
+/* avatar: the 3D code and model load only when the section is close */
+const stage=$('stage');
+new IntersectionObserver(async(e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();
+ try{const me=await (await import('./avatar/avatar.js?v=build14')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
+ catch(err){console.warn('Avatar unavailable',err);$('meet').remove()}},{rootMargin:'100px'}).observe(stage);
+
+/* "Make me a website": he walks to the desk and builds one on the monitors */
+function ask(me){
+ const go=$('askGo'),cta=$('askCta'),again=$('askAgain'),idle=go.textContent,wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const label={walk:'On my way',build:'Building it',turn:'It’s live',done:'Your website is live on the monitors.'};
+ let busy=false;
+ const show=phase=>{
+  $('askSay').textContent=label[phase]||'';
+  if(phase==='done'){const had=document.activeElement===go;go.hidden=true;cta.hidden=again.hidden=false;if(had)cta.focus({preventScroll:true});busy=false}
+  else{go.textContent=label[phase]||idle;go.hidden=false;cta.hidden=again.hidden=true;go.setAttribute('aria-disabled',phase?'true':'false')}
+ };
+ const play=async()=>{
+  if(busy)return;busy=true;show('walk');
+  // keep both the stage and the button on screen
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+  const top=stage.getBoundingClientRect().top-70,below=$('askBar').getBoundingClientRect().bottom-innerHeight+20;
+  if(below>0||top<0)scrollBy({top:below>0?below:Math.max(top,below),behavior});
+  try{await me.build(show)}catch(err){console.warn('Could not start',err);busy=false;show('')}
+ };
+ go.addEventListener('click',play);
+ again.addEventListener('click',async()=>{
+  if(busy)return;busy=true;const had=document.activeElement===again;show('walk');if(had)go.focus({preventScroll:true});
+  stage.classList.add('cut');await wait(380);me.stop();await wait(120);stage.classList.remove('cut');await wait(450);
+  busy=false;play()});
+ $('askBar').classList.add('on');
+}
+
 /* hire */
 const ok='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const plans=[
@@ -572,6 +654,13 @@ $('posts').innerHTML=jobs.map(([y,t,c,d])=>`<div class="post"><div class="ph yea
 
 /* contact */
 $('copyMail').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Copied'}catch(err){b.textContent='Couldn’t copy'}setTimeout(()=>b.textContent='Copy address',2000)});
+/* footer word: plays while the pointer is on it, or for a few seconds after a tap */
+{const w=$('word'),span=w.firstElementChild;let off;
+ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){w.classList.add('near');o.disconnect()}},{rootMargin:'400px'}).observe(w);
+ span.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')w.classList.add('play')});
+ span.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')w.classList.remove('play')});
+ span.addEventListener('click',()=>{if(matchMedia('(hover:hover)').matches)return;clearTimeout(off);w.classList.add('play');off=setTimeout(()=>w.classList.remove('play'),2600)});
+}
 $('askForm').addEventListener('submit',e=>{e.preventDefault();location.href=mail('Project enquiry',`Hi Franklin,\n\n${$('ask').value.trim()}\n`);$('askMsg').textContent=`If nothing opened, write to ${MAIL}.`});
 $('recent').innerHTML=[0,3,6].map(n=>`<button data-n="${n}"><img src="img/${works[n].i}-tall.jpg" alt=""><span class="nm">${works[n].t}</span><span class="go">View project <svg width="12" height="12"><use href="#ar"/></svg></span></button>`).join('');
 }

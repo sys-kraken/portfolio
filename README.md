@@ -16,3 +16,11 @@ Each project has an original 3D artwork: `img/<name>-art.jpg` (cards) and `img/<
 `img/island.jpg`, `img/banner.jpg` and `img/layer-*.jpg` belong to the same series.
 
 `og.jpg` is the preview image for shared links.
+
+## Avatar
+
+`img/reel.webp` holds the eight frames that play inside the footer "Franklin" on hover, stacked top to bottom.
+
+`avatar/avatar.js` runs the 3D avatar in the Meet me section, using three.js from a CDN. It loads only when the section is close. The avatar uses `avatar/avatar.glb` for its standing pose. The script adds the laptop and subtle idle movement. `avatar/screens.js` animates the six monitors and draws the website for the "Make me a website" button. `avatar/build.js` moves him to the desk, and `avatar/chair.js` makes the chair.
+
+The six-monitor desk loads separately from `avatar/workstation.glb`. The local Blender source is `3d/Franklin-workstation.blend`. The web model uses the desk at the origin with no rotation so the script can position it for desktop and mobile.

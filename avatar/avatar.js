@@ -1,0 +1,368 @@
+/* Franklin's avatar on a small stage. Loaded only when its section comes near (see index.html). */
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {screens} from './screens.js?v=3';
+import {makeChair} from './chair.js?v=5';
+
+const HERE=new URL('.',import.meta.url).href;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+export async function start(stage){
+ const canvas=stage.querySelector('canvas');
+ // The desk, sun and floor never move: they are drawn once onto this canvas, behind the live one.
+ const backdrop=document.createElement('canvas'),paint=backdrop.getContext('2d');
+ backdrop.setAttribute('aria-hidden','true');canvas.before(backdrop);
+ const R=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1;
+ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(22,1,.1,60);
+ const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.52;
+ const light=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l,l.target);return l};
+ scene.add(new THREE.HemisphereLight(0xffffff,0xb9b4ac,.6));
+ const key=light(0xfff4ea,2.65,-3.4,4.3,3.2);light(0xe2edff,.73,3.5,1.4,3.6);light(0xfff5eb,2.35,2.6,1.8,-3);light(0xff976b,1.16,-3,.5,-2.4);
+ key.castShadow=true;key.shadow.radius=7;key.shadow.bias=-.0004;key.shadow.normalBias=.006;
+ const WIDE={left:-5.6,right:3,top:4.2,bottom:-1.8,near:.5,far:16};
+
+ /* set: paper plinth, orange sun, shadow on the floor */
+ const set=new THREE.Group();scene.add(set);
+ const PLINTH=.16,prof=[[0,0],[1.02,0],[1.05,.03],[1.05,PLINTH-.03],[1.02,PLINTH],[0,PLINTH]].map(p=>new THREE.Vector2(...p));
+ const plinth=new THREE.Mesh(new THREE.LatheGeometry(prof,96),new THREE.MeshStandardMaterial({color:0xdedbd4,roughness:.7,envMapIntensity:.4}));plinth.position.y=-PLINTH;plinth.receiveShadow=plinth.castShadow=true;
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(.74,64,48),new THREE.MeshStandardMaterial({color:0xff4a10,roughness:.6,envMapIntensity:.25}));sun.position.set(-.62,1.6,-1.7);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.position.y=-PLINTH;floor.receiveShadow=true;
+ set.add(plinth,sun,floor);
+
+ const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+ const loader=new GLTFLoader().setDRACOLoader(draco);
+ const [g,station]=await Promise.all([
+  loader.loadAsync(HERE+'avatar.glb?v=mouth2'),
+  loader.loadAsync(HERE+'workstation.glb').catch(e=>console.warn('Workstation unavailable',e))
+ ]);
+ const model=g.scene,bones={},desk=station?.scene;let hips,lens,wall,chair,monitors;
+ if(desk){
+  desk.traverse(o=>{
+   if(!o.isMesh)return;
+   o.castShadow=true;
+   o.receiveShadow=!o.material.emissiveMap;
+   for(const k of ['map','emissiveMap'])if(o.material[k])o.material[k].anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+   if(o.material.emissiveMap)monitors=o;
+   if(o.material.emissiveMap&&!still)try{wall=screens(o)}catch(e){console.warn('Screens stay still',e)}
+  });
+  set.add(desk);
+  chair=makeChair();scene.add(chair);
+  plinth.material.color.set(0xc4c0b8);
+ }
+ model.traverse(o=>{
+  if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;for(const k of ['map','normalMap','roughnessMap'])if(o.material[k])o.material[k].anisotropy=R.capabilities.getMaxAnisotropy();if(/glasses_1/.test(o.material.name))lens=o}
+  if(o.isMesh && o.material.name.startsWith('avaturn_hair_')){
+   // Add volume above the hairline while keeping the roots around the ears fixed.
+   const geo=o.geometry,p=geo.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const crown=THREE.MathUtils.smoothstep(y,1.64,1.86);
+    p.setXYZ(i,x*(1+.075*crown),y+.012*crown*crown,z+(z+.04)*.05*crown);
+   }
+   geo.computeVertexNormals();
+  }
+  if(o.isBone){if(['Head','Neck','Spine1','Spine2'].includes(o.name))bones[o.name]=o;if(o.name==='Hips')hips=o;if(o.name==='LeftHand')bones.LeftHand=o}
+ });
+ scene.add(model);
+ // The Blender pose is grounded at y=0. Measure its height before adding the prop.
+ const mixer=new THREE.AnimationMixer(model);
+ mixer.clipAction(g.animations[0]).play();
+ mixer.update(0);
+ model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model,true);
+ const tall=bounds.max.y-bounds.min.y;
+ model.position.y=-bounds.min.y;
+ const laptop=makeLaptop(bones.LeftHand);
+ const readout=lens&&glasses(lens);
+
+ // The clip transfers weight through the legs while both feet stay planted.
+ const base={};
+ for(const n of ['Head','Neck','Spine1','Spine2'])base[n]=bones[n].quaternion.clone();
+ const hw=hips.getWorldPosition(new THREE.Vector3());
+ set.position.x=hw.x;
+ key.target.position.x=hw.x-(desk ? .86 : 0);
+ key.position.x=key.target.position.x-3.4;
+ const home={at:new THREE.Vector3(),to:new THREE.Vector3()};
+ let act=null;
+ const size=()=>{
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;
+  const slim=camera.aspect<1.1;
+  const x=hw.x;
+  let y=tall*(slim?.52:.7),height=tall*(slim?1.18:.84),pitch=.05;
+  if(desk){
+   // Franklin stands in the centre, framed from the thighs up. The desk sits well
+   // behind him at the far left; portrait crops its outer edge.
+   desk.position.set(slim ? -1.27 : -1.84,0,slim ? -5.2 : -4.5);
+   desk.rotation.y=THREE.MathUtils.degToRad(slim ? 66 : 44);
+   sun.position.set(slim ? .55 : .8,slim ? 1.85 : 1.75,slim ? -6.8 : -6.6);
+   sun.scale.setScalar(slim ? 1.5 : 1.8);
+   plinth.position.set(0,-PLINTH,-2.6);
+   plinth.scale.set(slim ? 2.6 : 3.6,1,4.2);
+   y=slim ? 1.25 : 1.32;
+   height=slim ? 1.42 : 1.24;
+   pitch=slim ? .07 : .08;
+  }
+  const d=height/2/Math.tan(camera.fov*Math.PI/360);
+  home.at.set(x,y+d*pitch,d);home.to.set(x,y,0);
+  if(desk){
+   // the chair waits at the desk, turned a little to one side
+   desk.updateWorldMatrix(true,false);
+   Object.assign(chair.userData,{park:desk.localToWorld(new THREE.Vector3(-.03,0,1.12)),yaw:desk.rotation.y+Math.PI+.96,show:[1.05,.67]});
+   if(!act){chair.position.copy(chair.userData.park);chair.userData.seat.rotation.y=chair.userData.yaw}
+   act?.replan();
+  }
+  if(!act){camera.position.copy(home.at);camera.lookAt(home.to)}
+  camera.updateProjectionMatrix();
+  stale=true;
+ };
+
+ /* Layer 0 is the still set, layer 1 is what moves: Franklin and the screens. */
+ const LIVE=1,masks=[];
+ model.traverse(o=>o.layers.set(LIVE));
+ scene.traverse(o=>{if(o.isLight)o.layers.enable(LIVE)});
+ if(desk){
+  const hide=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide}),parts=[];
+  for(const thing of [desk,chair])thing.traverse(o=>{if(o.isMesh)parts.push(o)});
+  for(const o of parts){
+   if(o.material.emissiveMap){o.layers.set(LIVE);continue}
+   // An invisible copy hides whatever is behind it, so the still layer shows through there.
+   const m=new THREE.Mesh(o.geometry,hide);m.layers.set(LIVE);m.renderOrder=-1;o.add(m);masks.push(m);
+  }
+ }
+ const shadow=(size,box)=>{
+  key.shadow.mapSize.set(size,size);key.shadow.map?.dispose();key.shadow.map=null;
+  Object.assign(key.shadow.camera,box);key.shadow.camera.updateProjectionMatrix();
+  R.shadowMap.needsUpdate=true;
+ };
+ const best=()=>Math.min(Math.max(devicePixelRatio||1,1.35),2);
+ let stale=true,ratio=best();
+ const fit=()=>{R.setPixelRatio(ratio);R.setSize(stage.clientWidth,stage.clientHeight,false)};
+ const bake=()=>{
+  if(!stage.clientWidth||!stage.clientHeight)return;
+  stale=false;
+  const keep=ratio;ratio=best();fit();masks.forEach(m=>m.visible=true);backdrop.style.visibility='';
+  // One pass with everything makes the full shadows, the next keeps them but leaves out what moves.
+  shadow(2048,WIDE);camera.layers.enableAll();R.render(scene,camera);
+  camera.layers.set(0);R.render(scene,camera);
+  backdrop.width=canvas.width;backdrop.height=canvas.height;paint.drawImage(canvas,0,0);
+  // From here the shadow only has to cover Franklin, so a small map has the same detail.
+  model.traverse(o=>{if(o.isSkinnedMesh)o.computeBoundingBox()});
+  const b=new THREE.Box3().setFromObject(model).applyMatrix4(key.shadow.camera.matrixWorldInverse),pad=.15;
+  shadow(512,{left:b.min.x-pad,right:b.max.x+pad,bottom:b.min.y-pad,top:b.max.y+pad});
+  camera.layers.set(LIVE);ratio=keep;fit();
+ };
+ new ResizeObserver(size).observe(stage);size();
+
+ /* he looks at the pointer while it is over the stage, and glances around otherwise */
+ let px=0,py=0,lx=0,ly=0,chest=0,near=false;
+ if(mouse&&!still){stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();near=true;px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.3)*1.6});stage.addEventListener('pointerleave',()=>{near=false})}
+ let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(stage);
+
+ const clock=new THREE.Clock(),q=new THREE.Quaternion(),eu=new THREE.Euler();
+ let t=0,frame=0,drawn=0,last=0,slow=0,count=0;
+ const draw=now=>{
+  const gap=now-last;last=now;
+  if(!seen)return;
+  // When the page itself falls behind, the live layer drops some resolution. The backdrop stays sharp.
+  if(gap<250){
+   slow+=gap;
+   if(++count===40){
+    const low=Math.max(1,(devicePixelRatio||1)*.65);
+    if(slow/count>22&&ratio>low){ratio=Math.max(low,ratio*.8);fit()}
+    slow=count=0;
+   }
+  }
+  // 30 frames a second is enough for a sway, and leaves room for the rest of the page. Walking needs them all.
+  if(now-drawn<(act&&!act.calm?11:29))return;
+  drawn=now;
+  const dt=Math.min(clock.getDelta(),.08);
+  if(act){act.frame(dt);return}
+  if(stale)bake();
+  if(!still){
+   t+=dt;
+   mixer.update(dt);
+  }
+  readout&&readout(still?0:dt);
+  if(!still)wall?.(dt);
+  for(const n in base)bones[n].quaternion.copy(base[n]);
+  if(!near){
+   // Short glances with time spent looking forward between them.
+   const glance=Math.sin(t*.72+.49*Math.sin(t*.35));
+   px=still?0:.29*glance**5;
+   py=still?0:.075*Math.sin(.85*t)-.018;
+  }
+  const follow=1-Math.exp(-dt*(near?5.6:3.8));
+  lx+=(px-lx)*follow;
+  ly+=(py-ly)*follow;
+  chest+=(lx-chest)*(1-Math.exp(-dt*2.1));
+
+  // Let the chest follow the gaze more slowly. The neck compensates for
+  // ribcage movement, keeping the head steady and the hands near the hips.
+  const phase=1.41*t+.21*Math.sin(t*.37);
+  const breath=still?0:.012*(Math.sin(phase)+.17*Math.sin(2*phase));
+  const sway=still?0:.011*Math.sin(t*.64)*Math.sin(t*.31);
+  const twist=chest*.022;
+  const add=(n,x,y,z)=>bones[n].quaternion.multiply(q.setFromEuler(eu.set(x,y,z)));
+  add('Spine1',-breath*.55,twist,sway);
+  add('Spine2',-breath*.85,twist,-sway*.45);
+  add('Neck',ly*.14+breath*.8,lx*.24,-sway*.45);
+  add('Head',ly*.23+breath*.43,lx*.39,-lx*.045);
+  if(frame++%2===0)R.shadowMap.needsUpdate=true;
+  R.render(scene,camera)};
+ R.setAnimationLoop(draw);
+
+ /* "Make me a website". The movement code is only fetched when somebody asks for it. */
+ async function build(tell){
+  if(act||!desk)return;
+  const B=await import('./build.js?v=18');
+  if(act)return;
+  if(!wall&&monitors)try{wall=screens(monitors)}catch(e){console.warn('Screens stay still',e)}
+  const actor=B.rig(model);
+  model.updateMatrixWorld(true);
+  const rest=actor.save(),yawOf=n=>{const d=new THREE.Vector3(0,0,1).applyQuaternion(actor.bones[n].getWorldQuaternion(new THREE.Quaternion()).multiply(actor.Q[n].clone().invert()));return Math.atan2(d.x,d.z)};
+  const first=Object.fromEntries([['L','LeftFoot'],['R','RightFoot']].map(([k,n])=>[k,{at:actor.bones[n].getWorldPosition(new THREE.Vector3()).setY(0),y:yawOf(n)}]));
+  const grip={at:laptop.position.clone(),turn:laptop.quaternion.clone(),by:laptop.parent};
+  const cam={at:new THREE.Vector3(),to:new THREE.Vector3()},ss=(t,a,b)=>THREE.MathUtils.smootherstep(t,a,b);
+  let S,t=0,phase='',settled=false;
+  const spot=(x,y,z)=>desk.localToWorld(new THREE.Vector3(x,y,z));
+  const replan=()=>{
+   S=B.plan(desk,chair,0,new THREE.Vector3(rest.hips.x,0,rest.hips.z));
+   S.keys=spot(-.1,.785,.2);
+  // where his forearm rests on the desk at the end
+  const along=(x,y,z)=>spot(x,y,z).sub(spot(0,0,0));
+  S.arm={hand:spot(.61,.795,.33),fingers:along(-1,-.12,.12),elbow:along(.4,-.7,-.4)};
+   const slim=camera.aspect<1.1;
+   S.walkTo=spot(.1,.92,.75);
+   S.workAt=slim?spot(1.75,1.95,5.6):spot(1.5,1.72,3.5);S.workTo=slim?spot(-.05,1.06,.1):spot(.12,1.1,.1);
+   S.showAt=slim?spot(-.05,1.6,8.6):spot(-.1,1.4,5.7);S.showTo=slim?spot(.27,.93,.3):spot(.24,.66,.2);
+   const c=S.showAt.clone().sub(S.show);S.showYaw=Math.atan2(c.x,c.z)-.55;S.showYaw+=Math.round((S.workYaw+2-S.showYaw)/(Math.PI*2))*Math.PI*2;
+   settled=false;
+   if(act)fit();
+  };
+  replan();
+  const say=p=>{if(p!==phase){phase=p;tell?.(p)}};
+  const pose=()=>{
+   const c=S.showAt.clone().sub(S.show),look={yaw:Math.atan2(c.x,c.z)+(near?px*.22:.04*Math.sin(t*.5)),pitch:near?py*.1:0};
+   const p=B.poseAt(t,S,rest,look,first),body=ss(t,.02,.42),arm=ss(t,.2,.85),fingers=ss(t,S.put-.05,S.put+.25);
+   actor.pose(p,rest,n=>/^LeftHand./.test(n)?fingers:/^Left(Shoulder|Arm|ForeArm|Hand)/.test(n)?arm:body);
+   chair.position.copy(p.chair.at);chair.userData.seat.rotation.y=p.chair.yaw;
+   // The laptop leaves his hand for the top of the network switch.
+   const lay=ss(t,S.arrive-.1,S.put-.05);
+   if(lay>0){
+    const hand=actor.bones.LeftHand;hand.updateWorldMatrix(true,false);
+    if(laptop.parent!==scene)scene.add(laptop);
+    laptop.position.copy(grip.at).applyMatrix4(hand.matrixWorld).lerp(S.rest.at,lay);
+    laptop.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion())).multiply(grip.turn).slerp(S.rest.turn,lay);
+   }
+   const a=ss(t,.35,S.arrive),b=ss(t,S.arrive-.6,S.ready+.2),d=ss(t,S.done+.1,S.end);
+   cam.at.copy(home.at).lerp(S.workAt,b*.999).lerp(S.showAt,d);
+   cam.to.copy(home.to).lerp(S.walkTo,a).lerp(S.workTo,b).lerp(S.showTo,d);
+   camera.position.copy(cam.at);camera.lookAt(cam.to);
+   wall?.site?.(t<S.ready-.4?0:THREE.MathUtils.clamp((t-S.ready+.4)/(B.TYPING+.2),0,1));
+  };
+  const everything=()=>{shadow(2048,WIDE);masks.forEach(m=>m.visible=false);backdrop.style.visibility='hidden';camera.layers.enableAll()};
+  act={
+   replan,get calm(){return settled},
+   frame(dt){
+    if(still)t=S.end+.01;else t+=dt;
+    say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
+    pose();
+    readout&&readout(still?0:dt);wall&&wall(dt);
+    if(t>=S.end&&!settled){settled=true;stale=false;bake()}
+    if(frame++%2===0)R.shadowMap.needsUpdate=true;
+    R.render(scene,camera);
+   },
+   stop(){
+    act=null;actor.load(rest);
+    grip.by.add(laptop);laptop.position.copy(grip.at);laptop.quaternion.copy(grip.turn);laptop.visible=true;
+    wall?.site?.(null);size();
+   }
+  };
+  if(!still)everything();
+ }
+ return {build,stop:()=>act?.stop(),ready:!!desk};
+}
+
+// The hand's local Y points along the fingers. The lid rests against the palm.
+function makeLaptop(hand){
+ const laptop=new THREE.Group();
+ hand.add(laptop);
+ laptop.position.set(-.046,.012,.029);
+ laptop.rotation.set(Math.PI,0,.30);
+ const metal=new THREE.MeshStandardMaterial({color:0x353b43,metalness:.48,roughness:.38});
+ const trim=new THREE.MeshStandardMaterial({color:0x272b30,metalness:.38,roughness:.48});
+ const mark=new THREE.MeshStandardMaterial({color:0xa4aab1,metalness:.6,roughness:.4});
+ // Rounded corners have a larger radius than the bevel on the thin shell.
+ function panel(mat,w,h,d,z){
+  const x=w/2,y=h/2,r=.012;
+  const outline=new THREE.Shape();
+  outline.moveTo(-x+r,-y);
+  outline.lineTo(x-r,-y);outline.quadraticCurveTo(x,-y,x,-y+r);
+  outline.lineTo(x,y-r);outline.quadraticCurveTo(x,y,x-r,y);
+  outline.lineTo(-x+r,y);outline.quadraticCurveTo(-x,y,-x,y-r);
+  outline.lineTo(-x,-y+r);outline.quadraticCurveTo(-x,-y,-x+r,-y);
+  const bevel=Math.min(.0007,d*.23);
+  const geo=new THREE.ExtrudeGeometry(outline,{depth:d-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,curveSegments:5});
+  geo.center();
+  if(mat===metal){
+   // Satin finish with a soft falloff across the lid.
+   const pos=geo.attributes.position,colors=[];
+   for(let i=0;i<pos.count;i++){
+    const shade=.85+pos.getY(i)*2.1-pos.getX(i)*.82;
+    colors.push(shade,shade,shade);
+   }
+   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+   mat.vertexColors=true;
+  }
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.z=z;
+  laptop.add(mesh);
+ }
+ function part(mat,w,h,d,x,y,z,r){
+  const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),mat);
+  if(mat===mark){x-=.128;y+=.08}
+  mesh.position.set(x,y,z);
+  laptop.add(mesh);
+ }
+ // Aluminium base, gasket, display, hinge and two ports along the side.
+ panel(metal,.332,.222,.011,-.003);
+ panel(trim,.330,.220,.0015,.003);
+ panel(metal,.332,.222,.0045,.0058);
+ part(trim,.252,.005,.009,0,-.109,-.001,.002);
+ for(const y of [.064,.082])part(trim,.001,.010,.003,.166,y,-.003,.0004);
+ // Inlaid FT monogram.
+ part(mark,.004,.024,.0005,-.013,0,.0082,.0002);
+ part(mark,.014,.004,.0005,-.008,.010,.0082,.0002);
+ part(mark,.011,.004,.0005,-.0095,.0005,.0082,.0002);
+ part(mark,.017,.004,.0005,.009,.010,.0082,.0002);
+ part(mark,.004,.024,.0005,.009,0,.0082,.0002);
+ return laptop;
+}
+
+/* the sunglasses: a code feed on one lens, dials on the other */
+function glasses(mesh){
+ mesh.updateMatrixWorld(true);
+ const pos=mesh.geometry.attributes.position,v=new THREE.Vector3(),pts=[];let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;
+ for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);pts.push(v.x,v.y);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}
+ const uv=new Float32Array(pos.count*2);for(let i=0;i<pos.count;i++){uv[i*2]=(pts[i*2]-x0)/(x1-x0||1);uv[i*2+1]=(pts[i*2+1]-y0)/(y1-y0||1)}
+ mesh.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+ const W=300,H=Math.max(72,Math.round(W*(y1-y0)/(x1-x0||1))),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;mesh.material=new THREE.MeshPhysicalMaterial({map:tex,roughness:.18,clearcoat:.35,clearcoatRoughness:.14,envMapIntensity:.23,emissiveMap:tex,emissive:0x888888});
+ const FEED=['deploy --edge --prod','> build ok','docker ps','> running','n8n run lead-route','> sheet +1 row','curl -I hydrogen.ca','> HTTP/2 200','git push origin main','> main -> main','webflow publish','> live','wg show','> peer ok','nginx -t','> syntax ok'];
+ const dials=[['HUMOR',75],['HONESTY',90],['TRUST',100],['CPU',23],['NET',61]],lines=[];let f=0,typed='',acc=1,step=0;
+ return dt=>{acc+=dt;if(acc<.07)return;acc=0;step++;const to=FEED[f%FEED.length];
+  if(typed.length<to.length)typed+=to[typed.length];else if(step%6===0){lines.push(typed);typed='';f++;if(lines.length>20)lines.shift()}
+  if(step%5===0){dials[3][1]=Math.max(8,Math.min(95,dials[3][1]+(Math.random()-.5)*18));dials[4][1]=Math.max(15,Math.min(98,dials[4][1]+(Math.random()-.5)*22))}
+  g.fillStyle='#0c0d0f';g.fillRect(0,0,W,H);g.font='600 8px ui-monospace,Consolas,monospace';g.textBaseline='top';
+  lines.slice(1-Math.floor((H-4)/9)).concat(typed+(step%2?'_':' ')).forEach((l,i)=>{g.fillStyle=l[0]==='>'?'#ff7a45':'#f7f6f3';g.fillText(l,5,4+i*9)});
+  dials.forEach(([n,x],i)=>{const y=3+i*9;if(y+9>H)return;g.fillStyle='#f7f6f3';g.fillText(n,W/2+4,y);const bw=W/2-52;g.fillStyle='rgba(247,246,243,.18)';g.fillRect(W/2+46,y+2,bw,4);g.fillStyle='#ff5a1f';g.fillRect(W/2+46,y+2,bw*x/100,4)});
+  tex.needsUpdate=true};
+}
