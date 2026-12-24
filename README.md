@@ -23,4 +23,6 @@ Each project has an original 3D artwork: `img/<name>-art.jpg` (cards) and `img/<
 
 `avatar/avatar.js` runs the 3D avatar in the Meet me section, using three.js from a CDN. It loads only when the section is close. The avatar uses `avatar/avatar.glb` for its standing pose. The script adds the laptop and subtle idle movement. `avatar/screens.js` animates the six monitors and draws the website for the "Make me a website" button. `avatar/build.js` moves him to the desk (on phones he starts there, already working), and `avatar/chair.js` makes the chair.
 
-The six-monitor desk loads separately from `avatar/workstation.glb`. The local Blender source is `3d/Franklin-workstation.blend`. The web model uses the desk at the origin with no rotation so the script can position it for desktop and mobile.
+The six-monitor desk loads from `avatar/workstation.glb` and the two server racks load from `avatar/servers.glb`. The local Blender source is `3d/Franklin-workstation.blend`. Both web models use the origin with no rotation so the script can position them independently for desktop and mobile.
+
+`avatar/activity.js` schedules idle gestures and animates the cooling fans and simulated activity lights on the server racks. “Hire me” presents a rolled résumé in `avatar/handoff.js`. Clicking it opens `resume/FranklinTripole-Resume.pdf`. When replacing the résumé, refresh the fallback image `resume/FranklinTripole-preview.webp` from the first page of the PDF.

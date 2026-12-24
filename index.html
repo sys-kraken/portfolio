@@ -170,12 +170,30 @@ nav{display:flex;align-items:center;justify-content:space-between;height:56px}
 .stage.on p{display:none}
 .stage{scroll-margin-top:76px}
 .stage.cut canvas{opacity:0;transition-duration:.35s}
-.ask{display:flex;justify-content:center;align-items:center;gap:24px;min-height:48px;margin-top:24px;scroll-margin-bottom:20px;visibility:hidden}
+.ask{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 16px;min-height:48px;margin-top:24px;scroll-margin-bottom:20px;visibility:hidden}
 .ask.on{visibility:visible}
 .ask .pill{min-height:48px;padding-inline:24px;border-radius:999px!important}
 .ask .pill[aria-disabled=true]{cursor:default;opacity:.55}
 .ask .pill[aria-disabled=true]::after{display:none}
 .ask [hidden]{display:none}
+.ask .hire{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ask .hire::after{background:var(--line)}
+.resume-sheet{position:absolute;z-index:1;left:26%;top:50%;height:85%;aspect-ratio:595.5/842.25;transform:translate(-50%,-50%);border-radius:3px;box-shadow:0 16px 50px #1115;animation:offer .68s var(--ease) both}
+.resume-sheet img{width:100%;height:100%;border-radius:inherit;background:white}
+.resume-sheet:hover{outline:3px solid #ff5a25}
+.handoff .resume-sheet{animation:none;box-shadow:none;aspect-ratio:auto;cursor:pointer;border-radius:12px}
+.handoff .resume-sheet img{display:none}
+.handoff .resume-sheet:hover{outline:none;background:#fff2}
+.handoff .resume-sheet:focus-visible{outline:3px solid #ff5a25}
+@keyframes offer{from{opacity:0;transform:translate(10%,8%) rotate(6deg) scale(.24)}to{opacity:1;transform:translate(-50%,-50%)}}
+.resume-actions{display:flex;align-items:center;justify-content:center;gap:8px 22px;flex-wrap:wrap}
+.resume-actions .lnk:hover{text-decoration:underline}
+@media(max-width:640px){
+ .ask{gap:8px 10px;margin-top:16px}
+ .ask .pill{font-size:12px;padding-inline:16px}
+ .resume-sheet{height:auto;width:43%;left:26%;top:30%}
+ .resume-actions{display:grid;grid-template-columns:repeat(2,auto);justify-items:center;gap:0 16px}
+}
 @media(max-width:640px){.stage{aspect-ratio:4/5}}
 
 /* about photo + stats */
@@ -334,8 +352,24 @@ dialog[open]::backdrop{animation:fade .4s ease}
 
 <section class="wrap sec first" id="meet">
  <div class="head"><h2 class="big">Meet me</h2></div>
- <div class="stage" id="stage"><p>Rendering…</p><canvas role="img" aria-label="3D avatar of Franklin in a black hoodie holding a laptop beside a six-monitor workstation"></canvas></div>
- <div class="ask" id="askBar"><button class="pill" type="button" id="askGo">Make me a website</button><a class="pill" id="askCta" href="#contact" hidden>Start a project</a><button class="lnk" type="button" id="askAgain" hidden>Play it again</button><span class="vh" role="status" id="askSay"></span></div>
+ <div class="stage" id="stage"><p>Rendering…</p><canvas role="img" aria-label="3D avatar of Franklin beside his six-monitor workstation and two server racks"></canvas>
+  <a class="resume-sheet" id="resumeSheet" aria-label="Open Franklin Tripole’s résumé (PDF) in a new tab" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener" hidden>
+   <img src="resume/FranklinTripole-preview.webp" alt="Open Franklin Tripole’s résumé as a PDF" width="894" height="1264" loading="lazy">
+  </a>
+ </div>
+ <div class="ask" id="askBar">
+  <button class="pill" type="button" id="askGo">Make me a website</button>
+  <a class="pill" id="askCta" href="#contact" hidden>Start a project</a>
+  <button class="pill hire" id="askHire" type="button" aria-controls="resumeSheet resumeActions"><span id="hireLabel">Hire me</span> <svg width="16" height="16" aria-hidden="true"><use href="#ne"/></svg></button>
+  <button class="lnk" type="button" id="askAgain" hidden>Play it again</button>
+  <div id="resumeActions" class="resume-actions" hidden>
+   <a class="pill" id="openResume" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Open résumé <svg width="16" height="16" aria-hidden="true"><use href="#ne"/></svg></a>
+   <a class="lnk" href="resume/FranklinTripole-Resume.pdf" download>Download PDF</a>
+   <a class="lnk" href="#contact">Contact me</a>
+   <button class="lnk" id="resumeBack" type="button">Back</button>
+  </div>
+  <span class="vh" role="status" id="askSay"></span>
+ </div>
 </section>
 
 <section class="wrap sec">
@@ -596,28 +630,64 @@ drawLayer();
 /* avatar: the 3D code and model load only when the section is close */
 const stage=$('stage');
 new IntersectionObserver(async(e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();
- try{const me=await (await import('./avatar/avatar.js?v=build15')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
+ try{const me=await (await import('./avatar/avatar.js?v=build36')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
  catch(err){console.warn('Avatar unavailable',err);$('meet').remove()}},{rootMargin:'100px'}).observe(stage);
 
 /* "Make me a website": he walks to the desk (on phones he is already there) and builds one on the monitors */
 function ask(me){
  const go=$('askGo'),cta=$('askCta'),again=$('askAgain'),idle=go.textContent,wait=ms=>new Promise(r=>setTimeout(r,ms));
  const label={walk:'On my way',build:'Building it',turn:'It’s live',done:'Your website is live on the monitors.'};
- let busy=false;
+ const hire=$('askHire'),sheet=$('resumeSheet'),actions=$('resumeActions');
+ let busy=false,presenting=false,built=false;
  const show=phase=>{
   $('askSay').textContent=label[phase]||'';
+  hire.setAttribute('aria-disabled',phase&&phase!=='done'?'true':'false');
   if(phase==='done'){const had=document.activeElement===go;go.hidden=true;cta.hidden=again.hidden=false;if(had)cta.focus({preventScroll:true});busy=false}
   else{go.textContent=label[phase]||idle;go.hidden=false;cta.hidden=again.hidden=true;go.setAttribute('aria-disabled',phase?'true':'false')}
  };
- const play=async()=>{
-  if(busy)return;busy=true;show(me.seated?'build':'walk');
-  // keep both the stage and the button on screen
+ const frameStage=()=>{
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
   const top=stage.getBoundingClientRect().top-70,below=$('askBar').getBoundingClientRect().bottom-innerHeight+20;
   if(below>0||top<0)scrollBy({top:below>0?below:Math.max(top,below),behavior});
+ };
+ const play=async()=>{
+  if(busy)return;busy=true;show(me.seated?'build':'walk');
+  frameStage();
   try{await me.build(show)}catch(err){console.warn('Could not start',err);busy=false;show('')}
  };
  go.addEventListener('click',play);
+ const reveal=()=>{
+  if(!presenting)return;
+  const focused=document.activeElement===hire;
+  go.hidden=hire.hidden=cta.hidden=again.hidden=true;
+  sheet.hidden=actions.hidden=false;
+  $('askSay').textContent='Franklin’s résumé is ready to open or download.';
+  if(focused)$('openResume').focus({preventScroll:true});
+ };
+ hire.addEventListener('click',async()=>{
+  if(busy)return;
+  busy=presenting=true;built=!cta.hidden;
+  frameStage();
+  $('hireLabel').textContent='Presenting…';
+  hire.setAttribute('aria-disabled','true');
+  go.setAttribute('aria-disabled','true');
+  $('askSay').textContent='Presenting Franklin’s résumé.';
+  try{await me.hire(reveal)}catch(err){console.warn('Showing résumé without animation',err);reveal()}
+ });
+ const back=async()=>{
+  if(!presenting)return;
+  presenting=false;
+  // he slides it back into his pocket, then the buttons work again
+  sheet.hidden=actions.hidden=true;
+  hire.hidden=false;$('hireLabel').textContent='Hire me';
+  show(built?'done':'');$('askSay').textContent='';
+  busy=true;hire.setAttribute('aria-disabled','true');go.setAttribute('aria-disabled','true');
+  hire.focus({preventScroll:true});
+  try{await me.putBack()}catch(err){console.warn('Resetting instead',err);me.stop();built=false;show('')}
+  hire.setAttribute('aria-disabled','false');go.setAttribute('aria-disabled','false');busy=false;
+ };
+ $('resumeBack').addEventListener('click',back);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presenting&&$('meet').contains(document.activeElement))back()});
  again.addEventListener('click',async()=>{
   if(busy)return;busy=true;const had=document.activeElement===again;show(innerWidth>640?'walk':'build');if(had)go.focus({preventScroll:true});
   stage.classList.add('cut');await wait(380);me.stop();await wait(120);stage.classList.remove('cut');await wait(450);

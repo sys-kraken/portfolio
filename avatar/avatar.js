@@ -6,6 +6,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {screens} from './screens.js?v=3';
 import {makeChair} from './chair.js?v=5';
+import {idle,rackActivity} from './activity.js';
+import {makeHandoff} from './handoff.js?v=26';
 
 const HERE=new URL('.',import.meta.url).href;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,10 +39,12 @@ export async function start(stage){
 
  const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
  const loader=new GLTFLoader().setDRACOLoader(draco);
- const [g,station]=await Promise.all([
+ const [g,station,rackModel]=await Promise.all([
   loader.loadAsync(HERE+'avatar.glb?v=mouth2'),
-  loader.loadAsync(HERE+'workstation.glb').catch(e=>console.warn('Workstation unavailable',e))
+  loader.loadAsync(HERE+'workstation.glb?v=cables1').catch(e=>console.warn('Workstation unavailable',e)),
+  loader.loadAsync(HERE+'servers.glb').catch(e=>console.warn('Servers unavailable',e))
  ]);
+ const racks=rackModel?.scene;
  const model=g.scene,bones={},desk=station?.scene;let hips,lens,wall,chair,monitors;
  if(desk){
   desk.traverse(o=>{
@@ -52,6 +56,10 @@ export async function start(stage){
    if(o.material.emissiveMap&&!still)try{wall=screens(o)}catch(e){console.warn('Screens stay still',e)}
   });
   set.add(desk);
+  if(racks){
+   racks.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+   set.add(racks);
+  }
   chair=makeChair();scene.add(chair);
   plinth.material.color.set(0xc4c0b8);
  }
@@ -67,7 +75,7 @@ export async function start(stage){
    }
    geo.computeVertexNormals();
   }
-  if(o.isBone){if(['Head','Neck','Spine1','Spine2'].includes(o.name))bones[o.name]=o;if(o.name==='Hips')hips=o;if(o.name==='LeftHand')bones.LeftHand=o}
+  if(o.isBone){if(['Head','Neck','Spine1','Spine2','LeftArm','LeftForeArm','LeftHand'].includes(o.name))bones[o.name]=o;if(o.name==='Hips')hips=o}
  });
  scene.add(model);
  // The Blender pose is grounded at y=0. Measure its height before adding the prop.
@@ -78,12 +86,17 @@ export async function start(stage){
  const bounds=new THREE.Box3().setFromObject(model,true);
  const tall=bounds.max.y-bounds.min.y;
  model.position.y=-bounds.min.y;
+ hunch(model,g.animations[0]);
  const laptop=makeLaptop(bones.LeftHand);
  const readout=lens&&glasses(lens);
+ // Refresh the skin on every frame. Three only does it along with the shadows, which are drawn every
+ // second frame, so his head jumped back and forth between two poses.
+ const skins=new Set();model.traverse(o=>{if(o.isSkinnedMesh)skins.add(o.skeleton)});
+ const show=()=>{model.updateMatrixWorld(true);for(const s of skins)s.update();R.render(scene,camera)};
 
  // The clip transfers weight through the legs while both feet stay planted.
  const base={};
- for(const n of ['Head','Neck','Spine1','Spine2'])base[n]=bones[n].quaternion.clone();
+ for(const n in bones)base[n]=bones[n].quaternion.clone();
  const hw=hips.getWorldPosition(new THREE.Vector3());
  set.position.x=hw.x;
  key.target.position.x=hw.x-(desk ? .86 : 0);
@@ -107,6 +120,13 @@ export async function start(stage){
    sun.scale.setScalar(slim ? 1.5 : 1.8);
    plinth.position.set(0,-PLINTH,-2.6);
    plinth.scale.set(slim ? 2.6 : 3.6,1,4.2);
+   if(racks){
+    // The phone camera faces the workstation from the left.
+    racks.position.set(slim ? -.58 : 2.05,0,slim ? -7.3 : -5.15);
+    racks.rotation.y=THREE.MathUtils.degToRad(slim ? -6 : -36);
+    sun.position.z=slim ? -9.45 : -6.95;
+    plinth.scale.set(slim ? 3.4 : 4.35,1,slim ? 6.2 : 4.6);
+   }
    y=slim ? 1.25 : 1.32;
    height=slim ? 1.42 : 1.24;
    pitch=slim ? .07 : .08;
@@ -131,11 +151,12 @@ export async function start(stage){
 
  /* Layer 0 is the still set, layer 1 is what moves: Franklin and the screens. */
  const LIVE=1,masks=[];
+ const activity=racks&&!still?rackActivity(racks,LIVE):null;
  model.traverse(o=>o.layers.set(LIVE));
  scene.traverse(o=>{if(o.isLight)o.layers.enable(LIVE)});
  if(desk){
   const hide=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide}),parts=[];
-  for(const thing of [desk,chair])thing.traverse(o=>{if(o.isMesh)parts.push(o)});
+  for(const thing of [desk,chair,racks])thing?.traverse(o=>{if(o.isMesh)parts.push(o)});
   for(const o of parts){
    if(o.material.emissiveMap){o.layers.set(LIVE);continue}
    // An invisible copy hides whatever is behind it, so the still layer shows through there.
@@ -150,7 +171,7 @@ export async function start(stage){
  const best=()=>Math.min(Math.max(devicePixelRatio||1,1.35),2);
  let stale=true,ratio=best();
  const fit=()=>{R.setPixelRatio(ratio);R.setSize(stage.clientWidth,stage.clientHeight,false)};
- const bake=()=>{
+ const bake=(pad=.15)=>{
   if(!stage.clientWidth||!stage.clientHeight)return;
   stale=false;
   const keep=ratio;ratio=best();fit();masks.forEach(m=>m.visible=true);backdrop.style.visibility='';
@@ -160,15 +181,28 @@ export async function start(stage){
   backdrop.width=canvas.width;backdrop.height=canvas.height;paint.drawImage(canvas,0,0);
   // From here the shadow only has to cover Franklin, so a small map has the same detail.
   model.traverse(o=>{if(o.isSkinnedMesh)o.computeBoundingBox()});
-  const b=new THREE.Box3().setFromObject(model).applyMatrix4(key.shadow.camera.matrixWorldInverse),pad=.15;
-  shadow(512,{left:b.min.x-pad,right:b.max.x+pad,bottom:b.min.y-pad,top:b.max.y+pad});
+  const b=new THREE.Box3().setFromObject(model).applyMatrix4(key.shadow.camera.matrixWorldInverse);
+  shadow(pad>.2?1024:512,{left:b.min.x-pad,right:b.max.x+pad,bottom:b.min.y-pad,top:b.max.y+pad});
   camera.layers.set(LIVE);ratio=keep;fit();
  };
  new ResizeObserver(size).observe(stage);size();
 
- /* he looks at the pointer while it is over the stage, and glances around otherwise */
- let px=0,py=0,lx=0,ly=0,chest=0,near=false;
- if(mouse&&!still){stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();near=true;px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.3)*1.6});stage.addEventListener('pointerleave',()=>{near=false})}
+ // Follow the pointer across the page, keeping the gaze relative to Franklin.
+ let px=0,py=0,lx=0,ly=0,chest=0,tracking=false;
+ let pointerX=0,pointerY=0,gazeDirty=false,quiet=0;
+ if(mouse&&!still){
+  const reset=()=>{tracking=false};
+  const update=()=>{gazeDirty=true};
+  window.addEventListener('pointermove',e=>{
+   if(e.pointerType==='touch')return;
+   pointerX=e.clientX;pointerY=e.clientY;
+   tracking=true;gazeDirty=true;quiet=0;
+  },{capture:true,passive:true});
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  document.documentElement.addEventListener('pointerleave',reset);
+  window.addEventListener('blur',reset);
+ }
  let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(stage);
 
  const clock=new THREE.Clock(),q=new THREE.Quaternion(),eu=new THREE.Euler();
@@ -181,58 +215,88 @@ export async function start(stage){
    slow+=gap;
    if(++count===40){
     const low=Math.max(1,(devicePixelRatio||1)*.65);
-    if(slow/count>22&&ratio>low){ratio=Math.max(low,ratio*.8);fit()}
+    if(slow/count>22&&ratio>low)ratio=Math.max(low,ratio*.8);
     slow=count=0;
    }
   }
   // 30 frames a second is enough for a sway, and leaves room for the rest of the page. Walking needs them all.
   if(now-drawn<(act&&!act.calm?11:29))return;
   drawn=now;
+  // Resizing clears the canvas. Only do it when this frame will repaint it.
+  if(R.getPixelRatio()!==ratio)fit();
   const dt=Math.min(clock.getDelta(),.08);
+  quiet+=dt;
+  activity?.(dt);
+  if(tracking&&gazeDirty){
+   const r=stage.getBoundingClientRect();
+   if(!r.width||!r.height)return;
+   // Limit the turn when the cursor is far above or beside the stage.
+   px=THREE.MathUtils.clamp(((pointerX-r.left)/r.width-.5)*2,-1.3,1.3);
+   py=THREE.MathUtils.clamp(((pointerY-r.top)/r.height-.3)*1.6,-1,1.25);
+   gazeDirty=false;
+  }
   if(act){act.frame(dt);return}
   if(stale)bake();
+  readout&&readout(still?0:dt);
+  if(!still)wall?.(dt);
+  breathe(dt);
+  if(frame++%2===0)R.shadowMap.needsUpdate=true;
+  show()};
+ // Standing idle: breathing, small shifts of weight, and a gaze that wanders or follows the pointer.
+ function breathe(dt){
   if(!still){
    t+=dt;
    mixer.update(dt);
   }
-  readout&&readout(still?0:dt);
-  if(!still)wall?.(dt);
   for(const n in base)bones[n].quaternion.copy(base[n]);
-  if(!near){
-   // Short glances with time spent looking forward between them.
-   const glance=Math.sin(t*.72+.49*Math.sin(t*.35));
-   px=still?0:.29*glance**5;
-   py=still?0:.075*Math.sin(.85*t)-.018;
-  }
-  const follow=1-Math.exp(-dt*(near?5.6:3.8));
-  lx+=(px-lx)*follow;
-  ly+=(py-ly)*follow;
+  const motion=idle(t);
+  // Look away briefly if the pointer rests, then return to it.
+  const glance=Math.sin(t*.72+.49*Math.sin(t*.35));
+  const free=tracking?motion.glance*THREE.MathUtils.smootherstep(quiet,3,5):1;
+  const targetX=still?0:THREE.MathUtils.lerp(px,.22*glance**5+motion.horizontal,free);
+  const targetY=still?0:THREE.MathUtils.lerp(py,.075*Math.sin(.85*t)-.018+motion.vertical,free);
+  const follow=1-Math.exp(-dt*(tracking?5.6:3.8));
+  lx+=(targetX-lx)*follow;
+  ly+=(targetY-ly)*follow;
   chest+=(lx-chest)*(1-Math.exp(-dt*2.1));
 
   // Let the chest follow the gaze more slowly. The neck compensates for
   // ribcage movement, keeping the head steady and the hands near the hips.
   const phase=1.41*t+.21*Math.sin(t*.37);
   const breath=still?0:.012*(Math.sin(phase)+.17*Math.sin(2*phase));
-  const sway=still?0:.011*Math.sin(t*.64)*Math.sin(t*.31);
+  const sway=still?0:.011*Math.sin(t*.64)*Math.sin(t*.31)+motion.shift;
   const twist=chest*.022;
   const add=(n,x,y,z)=>bones[n].quaternion.multiply(q.setFromEuler(eu.set(x,y,z)));
   add('Spine1',-breath*.55,twist,sway);
   add('Spine2',-breath*.85,twist,-sway*.45);
   add('Neck',ly*.14+breath*.8,lx*.24,-sway*.45);
   add('Head',ly*.23+breath*.43,lx*.39,-lx*.045);
-  if(frame++%2===0)R.shadowMap.needsUpdate=true;
-  R.render(scene,camera)};
+  add('LeftArm',-.045*motion.grip,0,.035*motion.grip);
+  add('LeftForeArm',-.13*motion.grip,.03*motion.grip,0);
+  add('LeftHand',.07*motion.grip,0,.025*motion.grip);
+ }
  R.setAnimationLoop(draw);
 
  /* "Make me a website". On wide screens the movement code is only fetched when somebody asks for it. */
- const fetchMoves=async()=>moves||(moves=await import('./build.js?v=19'));
+ let handoff,working=null;
+ const fetchMoves=async()=>moves||(moves=await import('./build.js?v=31'));
  async function build(tell){
   if(!desk)return;
   await fetchMoves();
   if(act?.waiting)act.begin(tell);else if(!act)perform(false,tell);
  }
- // seated: he is at the desk from the start, and builds once begin() is called
- function perform(seated,tell){
+ async function hire(tell){
+  if(!desk)return;
+  await fetchMoves();
+  R.localClippingEnabled=true;
+  handoff??=makeHandoff(stage,scene,camera,LIVE);
+  const mode=act?.waiting?'swivel':act?'seated':'standing';
+  const since=act?.waiting?act.at:act?.since;
+  act?.stop(false);
+  perform(false,tell,mode,since);
+ }
+ // Hire can start at the desk, after the demo, or in the standing pose.
+ function perform(seated,tell,presentation=null,since=.2){
   const B=moves;
   if(!wall&&monitors)try{wall=screens(monitors)}catch(e){console.warn('Screens stay still',e)}
   const actor=B.rig(model);
@@ -241,27 +305,39 @@ export async function start(stage){
   const first=Object.fromEntries([['L','LeftFoot'],['R','RightFoot']].map(([k,n])=>[k,{at:actor.bones[n].getWorldPosition(new THREE.Vector3()).setY(0),y:yawOf(n)}]));
   const grip={at:laptop.position.clone(),turn:laptop.quaternion.clone(),by:laptop.parent};
   const cam={at:new THREE.Vector3(),to:new THREE.Vector3()},ss=(t,a,b)=>THREE.MathUtils.smootherstep(t,a,b);
-  let S,t=0,phase='',whole=null,begun=null;
+  let S,t=0,phase='',whole=null,begun=null,elapsed=0;
+  const standing=presentation==='standing',swivel=presentation==='swivel';
+  // Seated, his hand first has to get from the desk to the pocket.
+  const early=standing?0:.8,startGesture=swivel?B.TURN-.8:0,shown=startGesture+early+1.75;
+  const ARM=/^Right(Shoulder|Arm|ForeArm|Hand)/;
+  let putting=null,gaze=0,ease=0;
   const spot=(x,y,z)=>desk.localToWorld(new THREE.Vector3(x,y,z));
   const replan=()=>{
    S=B.plan(desk,chair,0,new THREE.Vector3(rest.hips.x,0,rest.hips.z));
    S.keys=spot(-.1,.785,.2);
-  // where his forearm rests on the desk at the end
-  const along=(x,y,z)=>spot(x,y,z).sub(spot(0,0,0));
-  S.arm={hand:spot(.61,.795,.33),fingers:along(-1,-.12,.12),elbow:along(.4,-.7,-.4)};
+   // Keep the forearm supported on the desk as his shoulder drops.
+   const along=(x,y,z)=>spot(x,y,z).sub(spot(0,0,0));
+   S.arm={hand:spot(.61,.795,.33),fingers:along(-1,-.12,.12),elbow:along(.22,-.38,-.62)};
    const slim=camera.aspect<1.1;
    S.walkTo=spot(.1,.92,.75);
    S.workAt=slim?spot(-4.35,1.7,4.7):spot(1.5,1.72,3.5);S.workTo=slim?spot(-.14,.97,.2):spot(.12,1.1,.1);
    S.showAt=slim?spot(-.05,1.6,8.6):spot(-.1,1.4,5.7);S.showTo=slim?spot(.27,.93,.3):spot(.24,.66,.2);
+   // On phones he swivels on the spot, toward the camera where it already is.
+   if(swivel){S.showAt=S.workAt;S.showTo=S.workTo;S.show.copy(spot(-.02,0,.84)).setY(S.work.y);S.lap=true}
    const c=S.showAt.clone().sub(S.show);S.showYaw=Math.atan2(c.x,c.z)-.55;S.showYaw+=Math.round((S.workYaw+2-S.showYaw)/(Math.PI*2))*Math.PI*2;
    if(seated){S.from=begun??1e6;S.done=begun===null?1e6:begun+B.TYPING+.3;S.end=S.done+B.TURN}
+   // He turns away from the exact moment of typing he was in, and comes back to it.
+   if(swivel){S.done=since;S.end=S.done+B.TURN;S.from=Infinity}
    if(!whole)whole=null;
    if(act)fit();
   };
-  replan();if(seated)t=S.ready+1;
+  replan();if(seated){t=working??S.ready+1;working=null}
   const say=p=>{if(p!==phase){phase=p;tell?.(p)}};
   const pose=()=>{
-   const c=S.showAt.clone().sub(S.show),look={yaw:Math.atan2(c.x,c.z)+(near?px*.22:.04*Math.sin(t*.5)),pitch:near?py*.1:0};
+   const c=S.showAt.clone().sub(S.show),look={yaw:Math.atan2(c.x,c.z)+(tracking?px*.22:.04*Math.sin(t*.5)),pitch:tracking?py*.1:0};
+   if(seated&&!still)look.scan=idle(t).scan*(begun===null?1:1-ss(t,begun,begun+.45));
+   if(swivel&&!still)look.scan=idle(S.done).scan*(1-ss(t,S.done,S.done+.5));
+   if(presentation){look.yaw=THREE.MathUtils.lerp(look.yaw,Math.atan2(c.x,c.z)-.07,gaze);look.pitch=THREE.MathUtils.lerp(look.pitch,-.035,gaze)}
    const p=B.poseAt(t,S,rest,look,first),body=ss(t,.02,.42),arm=ss(t,.2,.85),fingers=ss(t,S.put-.05,S.put+.25);
    actor.pose(p,rest,n=>/^LeftHand./.test(n)?fingers:/^Left(Shoulder|Arm|ForeArm|Hand)/.test(n)?arm:body);
    chair.position.copy(p.chair.at);chair.userData.seat.rotation.y=p.chair.yaw;
@@ -273,38 +349,134 @@ export async function start(stage){
     laptop.position.copy(grip.at).applyMatrix4(hand.matrixWorld).lerp(S.rest.at,lay);
     laptop.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion())).multiply(grip.turn).slerp(S.rest.turn,lay);
    }
-   const a=ss(t,.35,S.arrive),b=ss(t,S.arrive-.6,S.ready+.2),d=ss(t,S.done+.1,S.end);
+   const a=ss(t,.35,S.arrive),b=ss(t,S.arrive-.42,S.ready+.42),d=ss(t,S.done+.1,S.end);
    cam.at.copy(home.at).lerp(S.workAt,b*.999).lerp(S.showAt,d);
    cam.to.copy(home.to).lerp(S.walkTo,a).lerp(S.workTo,b).lerp(S.showTo,d);
+   // Leave headroom during the last step and follow the descent into the seat.
+   cam.to.y+=.115*ss(t,S.arrive,S.leave)*(1-ss(t,S.sit,S.sat+.24));
    camera.position.copy(cam.at);camera.lookAt(cam.to);
-   wall?.site?.(t<S.from?0:THREE.MathUtils.clamp((t-S.from)/(B.TYPING+.2),0,1));
+   if(!swivel)wall?.site?.(t<S.from?0:THREE.MathUtils.clamp((t-S.from)/(B.TYPING+.2),0,1));
+  };
+  const gestureAt=()=>putting?putting.u-putting.t:elapsed-startGesture-early;
+  const nodAt=u=>ss(u,1,1.32)-ss(u,1.32,1.71);
+  // On phones the chair turns out and, when he is done, back. In between he drifts slowly around the last pose.
+  const turnAt=()=>putting?Math.max(0,startGesture+early+gestureAt()+putting.extra*(1-ss(putting.t,0,1.2))):Math.min(elapsed,shown)+1.2*(1-Math.cos(.7*Math.max(0,elapsed-shown)));
+  const present=dt=>{
+   // Putting it back plays the same gesture backwards.
+   const u=gestureAt();
+   const settle=ss(u,.06,1.45),lift=standing?ss(u,.3,1.02):ss(u,-.75,.12),reach=ss(u,.72,1.45);
+   const hold=standing?ss(u,0,.48):ss(u,-.78,-.2),out=standing?ss(u,.26,.78):ss(u,.1,.55),stow=standing?0:1-ss(u,.35,.95);
+   gaze=ss(u,-early,.4);
+   // Seated, the hand travels up and over his thigh on its way to the pocket.
+   S.rise=standing?0:Math.sin(Math.PI*lift);
+   const glance=ss(u,0,.5)-ss(u,.52,1.18);
+   const nod=putting?putting.nod*(1-ss(putting.t,0,.4)):nodAt(u);
+   const c=S.showAt.clone().sub(S.show);
+   const yaw=standing?0:Math.atan2(c.x,c.z);
+   if(standing){
+    // Only the arm he uses starts over. The idle clip owns the hips and legs, and it skips a write when a
+    // value has not changed, so resetting those made the whole body jump for a frame.
+    actor.load(rest,ARM);
+    breathe(dt);
+    const angle=-.2*glance+.085*settle;
+    bones.Spine1.rotateY(angle*.4);
+    bones.Spine2.rotateY(angle*.6);
+    camera.position.copy(home.at);camera.lookAt(home.to);
+   }else{
+    t=swivel?S.done+turnAt():S.end+since+elapsed;
+    pose();
+   }
+   bones.Head.rotateY(-.44*glance+(standing ? -.06*settle : 0));
+   bones.Head.rotateX(.16*glance+.105*nod);
+   // While he holds it out: the arm floats with his breath, the roll tips a little, and now and then he offers it again.
+   ease+=((!still&&!putting&&u>1.2?1:0)-ease)*(1-Math.exp(-dt*(putting?6:2.4)));
+   const e=elapsed,k=(e%6.4-3)/1.5,again=k>0&&k<1?Math.sin(Math.PI*k)**2:0;
+   const wave=(rate,phase=0)=>Math.sin(e*rate+phase+.6*Math.sin(e*rate*.37));
+   const drift={at:[.012*wave(.83),.011*wave(1.41)+.016*again,.009*wave(.61,1)+.04*again].map(v=>v*ease),tip:ease*(.045*wave(.93)+.13*again),lean:ease*(.06*wave(.7,.5)-.05*again),rise:S.rise};
+   bones.Spine2.rotateX(ease*.03*again);
+   bones.Head.rotateX(ease*.09*again);bones.Head.rotateZ(ease*.03*wave(.47,2));
+   if(!standing){
+    const m=idle(e);
+    bones.Spine1.rotateZ(ease*.022*wave(.52));bones.Spine2.rotateX(ease*.014*wave(1.41));
+    bones.Neck.rotateY(ease*(.17*m.horizontal+.04*wave(.4)));bones.Head.rotateY(ease*(.12*m.horizontal+.04*wave(.4)));bones.Head.rotateX(ease*.2*m.vertical);
+   }
+   const wrist=actor.offer(yaw,lift,narrow(),reach,hold,stow,drift);
+   handoff.update(wrist,out);
+   if(u>=.76)say('resume');
   };
   const everything=()=>{shadow(2048,WIDE);masks.forEach(m=>m.visible=false);backdrop.style.visibility='hidden';camera.layers.enableAll()};
+  const gesturing=()=>!!presentation&&(!!putting||elapsed<shown);
   act={
-   replan,get calm(){return whole===false},get waiting(){return seated&&begun===null},
+   replan,get calm(){return whole===false&&!gesturing()},get waiting(){return seated&&begun===null},get at(){return t},get since(){return Math.max(0,t-S.end)},
    begin(f){tell=f;begun=t;replan()},
+   putBack(done){
+    const finish=()=>{
+     // After the website demo he stays at the desk with the site on the monitors.
+     if(presentation==='seated'){handoff.reset();presentation=putting=null}else{if(swivel)working=S.done;act.stop();if(!act)breathe(0)}
+     done();
+    };
+    if(!presentation||still)return finish();
+    tell=null;
+    const u=Math.min(gestureAt(),1.45);
+    putting={u,t:0,nod:nodAt(gestureAt()),extra:swivel?turnAt()-(startGesture+early+u):0,finish};
+   },
    frame(dt){
-    if(!still)t+=dt;else if(!act.waiting)t=S.end+.01;
-    if(!act.waiting)say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
-    pose();
+    if(presentation){
+     elapsed=still?shown+1:elapsed+dt;
+     if(putting){
+      putting.t+=dt*(swivel?1:.8);
+      if(gestureAt()<=(swivel?-startGesture-early:-early)){
+       const {finish}=putting;finish();
+       if(act)act.frame(0);
+       return;
+      }
+     }
+     present(dt);
+    }else{
+     if(!still)t+=dt;else if(!act.waiting)t=S.end+.01;
+     if(!act.waiting)say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
+     pose();
+    }
     readout&&readout(still?0:dt);wall&&wall(still&&act.waiting?0:dt);
     // While only he moves, the set comes from the baked backdrop. Otherwise everything is drawn live.
-    const moving=t<S.end&&(!seated||t>=S.done);
+    const moving=presentation?swivel&&gesturing():t<S.end&&(!seated||t>=S.done);
     if(moving&&whole!==true){whole=true;everything()}
-    if(!moving&&whole!==false){whole=false;bake()}
-    if(frame++%2===0)R.shadowMap.needsUpdate=true;
-    R.render(scene,camera);
+    if(!moving&&whole!==false){whole=false;bake(presentation?.5:.15)}
+    // A skipped shadow pass projects the previous pose onto the moving body.
+    // Keep half-rate shadows for the small motions while typing or resting.
+    const traveling=gesturing()||moving&&(t<S.ready+.42||t>=S.done);
+    if(frame++%2===0||traveling)R.shadowMap.needsUpdate=true;
+    show();
    },
-   stop(){
-    act=null;actor.load(rest);
+   stop(reset=true){
+    act=null;actor.load(rest,standing?ARM:null);
+    if(presentation)handoff.reset();
     grip.by.add(laptop);laptop.position.copy(grip.at);laptop.quaternion.copy(grip.turn);laptop.visible=true;
-    wall?.site?.(null);size();
+    if(reset){wall?.site?.(null);size()}
    }
   };
  }
  if(desk&&narrow())try{await fetchMoves();post()}catch(e){console.warn('He stands instead',e)}
  up=true;
- return {build,stop:()=>act?.stop(),ready:!!desk,get seated(){return !!act?.waiting}};
+ return {build,hire,putBack:()=>new Promise(done=>act?.putBack?act.putBack(done):done()),stop:()=>act?.stop(),ready:!!desk,get seated(){return !!act?.waiting}};
+}
+
+// Franklin stoops a little: rounded upper back, shoulders and head forward.
+function hunch(model,clip){
+ const bone=n=>model.getObjectByName(n),world=n=>bone(n).getWorldQuaternion(new THREE.Quaternion());
+ const aim=(n,q)=>{bone(n).quaternion.copy(bone(n).parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));bone(n).updateWorldMatrix(false,true)};
+ const keep=['Head','LeftArm','RightArm'].map(n=>[n,world(n)]),spine={Spine:-.03,Spine1:.09,Spine2:.17,Neck:.14};
+ for(const n in spine)bone(n).rotateX(spine[n]);
+ model.updateMatrixWorld(true);
+ for(const [n,a] of [['LeftShoulder',-.13],['RightShoulder',.13]])aim(n,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a).multiply(world(n)));
+ // The shoulders moved forward, so the arms swing back to keep the hand in the pocket and the laptop at the hip.
+ const back={LeftArm:.09,RightArm:.13};
+ for(const [n,q] of keep)aim(n,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),back[n]||0).multiply(q));
+ // The clip holds these bones still, so its single key takes the new pose.
+ for(const n of [...Object.keys(spine),'LeftShoulder','RightShoulder','Head','LeftArm','RightArm']){
+  const track=clip.tracks.find(t=>t.name===n+'.quaternion');
+  if(track?.values.length===4)bone(n).quaternion.toArray(track.values);
+ }
 }
 
 // The hand's local Y points along the fingers. The lid rests against the palm.
