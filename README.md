@@ -29,4 +29,6 @@ Each project has an original 3D artwork: `img/<name>-art.jpg` (cards) and `img/<
 
 The six-monitor desk loads from `avatar/workstation.glb` and the two server racks load from `avatar/servers.glb`. The local Blender source is `3d/Franklin-workstation.blend`. Both web models use the origin with no rotation so the script can position them independently for desktop and mobile.
 
+`avatar/robots.js` runs the three robots that come and go while he idles: Bolt (rover), Mast (rack technician) and Pip (drone). Their routes are in `wide.jobs` and `phone.jobs`. They leave when he starts working, and are off under reduced motion.
+
 `avatar/activity.js` schedules idle gestures and animates the cooling fans and simulated activity lights on the server racks. “Make me a website” and “Automate my work” are drawn on the monitors by `site()` and `flow()` in `avatar/screens.js`. “Hire me” presents a rolled résumé in `avatar/handoff.js`. Clicking it opens the résumé in a window on the page. When replacing the résumé, refresh both images of its page: `resume/FranklinTripole-page.webp` (1800 px wide, shown in the résumé window) and the smaller `resume/FranklinTripole-preview.webp`.

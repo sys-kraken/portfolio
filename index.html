@@ -710,7 +710,7 @@ drawLayer();
 /* avatar: the 3D code and model load only when the section is close */
 const stage=$('stage');
 new IntersectionObserver(async(e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();
- try{const me=await (await import('./avatar/avatar.js?v=build42')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
+ try{const me=await (await import('./avatar/avatar.js?v=build45')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
  catch(err){console.warn('Avatar unavailable',err);$('meet').remove()}},{rootMargin:'100px'}).observe(stage);
 
 /* "Make me a website" and "Automate my work": he walks to the desk (on phones he is already there) and builds it on the monitors */

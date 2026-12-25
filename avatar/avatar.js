@@ -7,6 +7,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {screens} from './screens.js?v=6';
 import {makeChair} from './chair.js?v=5';
 import {idle,rackActivity} from './activity.js';
+import {makeRobots} from './robots.js?v=3';
 import {makeHandoff} from './handoff.js?v=26';
 
 const HERE=new URL('.',import.meta.url).href;
@@ -143,7 +144,7 @@ export async function start(stage){
   if(!act){camera.position.copy(home.at);camera.lookAt(home.to)}
   camera.updateProjectionMatrix();
   stale=true;
-  if(up)post();
+  if(up){crew?.layout(slim);post()}
  };
  // On phones he waits at the desk, already working. On wider screens he stands in front of it.
  let moves=null,up=false;
@@ -152,6 +153,8 @@ export async function start(stage){
  /* Layer 0 is the still set, layer 1 is what moves: Franklin and the screens. */
  const LIVE=1,masks=[];
  const activity=racks&&!still?rackActivity(racks,LIVE):null;
+ // Two robots tend the racks while he idles.
+ const crew=racks&&!still?makeRobots(scene,LIVE,{racks,desk}):null;crew?.layout(narrow());
  model.traverse(o=>o.layers.set(LIVE));
  scene.traverse(o=>{if(o.isLight)o.layers.enable(LIVE)});
  if(desk){
@@ -176,7 +179,10 @@ export async function start(stage){
   stale=false;
   const keep=ratio;ratio=best();fit();masks.forEach(m=>m.visible=true);backdrop.style.visibility='';
   // One pass with everything makes the full shadows, the next keeps them but leaves out what moves.
+  // The first pass is never seen, so the robots are drawn in it once: nobody stutters into view later.
+  const warm=crew?.warm();
   shadow(2048,WIDE);camera.layers.enableAll();R.render(scene,camera);
+  warm?.();
   camera.layers.set(0);R.render(scene,camera);
   backdrop.width=canvas.width;backdrop.height=canvas.height;paint.drawImage(canvas,0,0);
   // From here the shadow only has to cover Franklin, so a small map has the same detail.
@@ -227,6 +233,7 @@ export async function start(stage){
   const dt=Math.min(clock.getDelta(),.08);
   quiet+=dt;
   activity?.(dt);
+  crew?.step(dt,!act||act.idle,camera);
   if(tracking&&gazeDirty){
    const r=stage.getBoundingClientRect();
    if(!r.width||!r.height)return;
@@ -416,7 +423,7 @@ export async function start(stage){
   const everything=()=>{shadow(2048,WIDE);masks.forEach(m=>m.visible=false);backdrop.style.visibility='hidden';camera.layers.enableAll()};
   const gesturing=()=>!!presentation&&(!!putting||elapsed<shown);
   act={
-   replan,get calm(){return whole===false&&!gesturing()},get waiting(){return seated&&begun===null},get at(){return t},
+   replan,get calm(){return whole===false&&!gesturing()},get waiting(){return seated&&begun===null},get idle(){return seated&&begun===null||standing||swivel},get at(){return t},
    begin(f){tell=f;begun=scanned=t;replan()},
    next(f,kind){
     tell=f;phase='';
