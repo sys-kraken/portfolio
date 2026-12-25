@@ -7,7 +7,7 @@ const BG='#0b131e',CARD='#101e2b',INK='#e2f0fd',ORANGE='#ff8a57',GREEN='#6adeae'
 const mono=px=>`600 ${px}px ui-monospace,Consolas,Menlo,monospace`;
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
-export function screens(mesh){
+export function screens(mesh,calm=false){
  const old=mesh.material.emissiveMap,art=old.image;
  const canvas=document.createElement('canvas');canvas.width=CW*3*S;canvas.height=CH*2*S;
  // willReadFrequently keeps the canvas in memory: uploading it is far cheaper than reading it back from the GPU
@@ -23,21 +23,28 @@ export function screens(mesh){
  const tex=new THREE.CanvasTexture(canvas);
  tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=old.flipY;tex.channel=old.channel;tex.wrapS=old.wrapS;tex.wrapT=old.wrapT;tex.anisotropy=old.anisotropy;
  mesh.material.emissiveMap=tex;old.dispose();
- let wait=0,tick=0,t=0,built=null,page=null,shown=-1;
+ let wait=0,tick=0,t=0,built=null,page=null,job='site',shown=-1,under=null;
  const run=dt=>{
   t+=dt;wait+=dt;
   if(wait<1/FPS)return;
   wait%=1/FPS;tick++;
-  // once the finished site is up there is nothing left to redraw
-  if(built===1&&shown===1)return;
-  if(built!==1)for(const p of parts)p(t,tick);
-  if(built){page??=site();page(built,t)}
+  // once the finished site is up there is nothing left to redraw. An automation keeps running.
+  if(built===1&&shown===1&&(job==='site'||calm))return;
+  // a second job is built over the first one, otherwise over the everyday screens
+  if(under)g.drawImage(under,0,0);
+  else if(built!==1)for(const p of parts)p(t,tick);
+  if(built){page??=jobs[job]();page(built,t)}
   shown=built;tex.needsUpdate=true;
  };
- // progress of the website from 0 to 1, or null to go back to the everyday screens
- run.site=p=>{
-  if(p===null&&built!==null){g.drawImage(art,0,0,canvas.width,canvas.height);parts=make();tick=0;shown=-1;tex.needsUpdate=true}
-  if(p!==null)page??=site();
+ const jobs={site,flow};
+ // progress of the job from 0 to 1, or null to go back to the everyday screens
+ run.build=(p,kind='site')=>{
+  if(kind!==job){
+   if(built!==null&&p!==null){under=document.createElement('canvas');under.width=canvas.width;under.height=canvas.height;under.getContext('2d').drawImage(canvas,0,0)}
+   job=kind;page=null;shown=-1;
+  }
+  if(p===null&&built!==null){g.drawImage(art,0,0,canvas.width,canvas.height);parts=make();under=null;tick=0;shown=-1;tex.needsUpdate=true}
+  if(p!==null)page??=jobs[job]();
   rush=p>0&&p<1;built=p;
  };
  return run;
@@ -233,6 +240,96 @@ export function screens(mesh){
    }
    const live=out((p-.94)/.05);
    if(live>0){g.globalAlpha=live;g.fillStyle='#0f7a45';g.beginPath();g.roundRect(1076,34,190,66,33);g.fill();g.fillStyle='#8dffc0';g.beginPath();g.arc(1112,67,12,0,7);g.fill();text('Live',1140,69,font(600,42),'#fff');g.globalAlpha=1}
+   g.restore();
+  };
+ }
+
+ // The automation: one step on each monitor, so no label is cut by a bezel. He drops the steps, wires them
+ // up, and then entries travel along the wires for as long as the scene is open.
+ function flow(){
+  const W=CW*3,H=CH*2,GROUND='#12372c',DOT='#2a5a49',CREAM='#fbf6ea',DARK='#10211b',HOT='#ff4a10',WIRE='#f3c9a8',DONE='#19a765';
+  const font=(w,px)=>`${w} ${px}px Geist,system-ui,sans-serif`,out=k=>1-(1-clamp(k,0,1))**3;
+  const text=(s,x,y,f,c)=>{g.font=f;g.fillStyle=c;g.fillText(s,x,y)};
+  const w=640,h=236,box=(c,r)=>[c*CW+CW/2-w/2,r*CH+CH/2-h/2];
+  // line icons on a 100 px square, all with the same stroke
+  const icon={
+   form(){g.strokeRect(20,12,60,76);for(const y of [34,50,66]){g.moveTo(34,y);g.lineTo(y===66?54:66,y)}},
+   sort(){g.moveTo(8,50);g.lineTo(34,50);for(const y of [18,50,82]){g.moveTo(34,50);g.lineTo(62,y);g.lineTo(90,y)}},
+   sheet(){g.strokeRect(12,16,76,68);g.moveTo(12,40);g.lineTo(88,40);g.moveTo(12,62);g.lineTo(88,62);g.moveTo(40,16);g.lineTo(40,84)},
+   send(){g.moveTo(8,48);g.lineTo(92,12);g.lineTo(66,88);g.lineTo(44,60);g.closePath();g.moveTo(92,12);g.lineTo(44,60)},
+   mail(){g.strokeRect(10,20,80,60);g.moveTo(10,24);g.lineTo(50,56);g.lineTo(90,24)}
+  };
+  // column, row, name, detail, colour, icon, when it is dropped
+  const steps=[
+   [0,0,'Form','new entry','#ff4a10','form',.07],
+   [1,0,'Sort it','spam goes out','#3b34e8','sort',.20],
+   [2,0,'Sheet','one row added','#12804c','sheet',.34],
+   [2,1,'Reply','sent by email','#b3398f','mail',.50],
+   [1,1,'Telegram','alert to you','#1b82c4','send',.72]];
+  // from, to, when the wire is pulled, when an entry travels along it (within one round)
+  const wires=[[0,1,.27,.06],[1,2,.41,.34],[1,3,.58,.34],[1,4,.79,.34]];
+  const curve=([a,b])=>{
+   const [ax,ay]=box(steps[a][0],steps[a][1]),[bx,by]=box(steps[b][0],steps[b][1]);
+   return b===4?[[ax+w/2,ay+h],[ax+w/2,ay+h+70],[bx+w/2,by-70],[bx+w/2,by]]
+    :[[ax+w,ay+h/2],[ax+w+(ay===by?60:100),ay+h/2],[bx-(ay===by?60:100),by+h/2],[bx,by+h/2]]};
+  const on=(c,k)=>[0,1].map(i=>(1-k)**3*c[0][i]+3*k*(1-k)**2*c[1][i]+3*k*k*(1-k)*c[2][i]+k**3*c[3][i]);
+  const lines=wires.map(curve);
+  const ROUND=2.6;let cx=W*.7,cy=H*.5,t0=null;
+  const ground=(x,y,ww,hh,k)=>{
+   if(k<=0)return;
+   g.save();g.beginPath();g.rect(x,y,ww*clamp(k,0,1),hh);g.clip();g.fillStyle=GROUND;g.fillRect(x,y,ww,hh);g.fillStyle=DOT;
+   for(let u=x+48;u<x+ww;u+=96)for(let v=y+24;v<y+hh;v+=96)g.fillRect(u-4,v-4,8,8);
+   g.restore()};
+  return(p,t)=>{
+   g.save();g.setTransform(S,0,0,S,0,0);g.textBaseline='middle';
+   ground(0,0,W,CH,out(p/.06));ground(CW*2,CH,CW,CH,out((p-.03)/.06));
+   ground(CW,CH,CW,CH,out((p-.66)/.05));ground(0,CH,CW,CH,out((p-.84)/.05));
+   // the first entry goes through as soon as everything is wired
+   const live=p>=.88;if(!live)t0=null;else t0??=t;
+   const since=live?t-t0:0,run=Math.floor(since/ROUND),u=calm&&live?1:since%ROUND/ROUND;
+   const passed=(s,k)=>live&&(calm||u>k||(run>0&&u<.04));
+   let to=null;
+   g.lineCap='round';
+   wires.forEach(([a,b,at,go],i)=>{
+    if(p<at)return;
+    const k=out((p-at)/.05),c=lines[i];
+    g.strokeStyle=WIRE;g.lineWidth=12;g.beginPath();g.moveTo(...c[0]);for(let n=1;n<=24;n++)g.lineTo(...on(c,k*n/24));g.stroke();
+    if(k<1)to=on(c,k);
+   });
+   steps.forEach(([c,r,name,detail,colour,pic,at],i)=>{
+    if(p<at)return;
+    const k=out((p-at)/.05),[x,y]=box(c,r),drop=(1-k)*-60;
+    if(p<at+.05)to=[x+w*.55,y+h*.55+drop];
+    // when an entry arrives the step answers with a short push and a tick
+    const hit=[0,.28,.58,.58,.58][i],near=live&&!calm?Math.max(0,1-Math.abs(u-hit-.03)/.07):0;
+    g.save();g.globalAlpha=k;g.translate(x+w/2,y+h/2+drop);g.scale(1+near*.035,1+near*.035);g.translate(-w/2,-h/2);
+    g.fillStyle='#0b2820';g.beginPath();g.roundRect(0,14,w,h,40);g.fill();
+    g.fillStyle=CREAM;g.beginPath();g.roundRect(0,0,w,h,40);g.fill();
+    g.fillStyle=colour;g.beginPath();g.roundRect(30,38,160,160,30);g.fill();
+    g.save();g.translate(60,68);g.strokeStyle='#fff';g.lineWidth=9;g.lineJoin='round';g.beginPath();icon[pic]();g.stroke();g.restore();
+    text(name,220,92,font(600,82),DARK);text(detail,222,164,font(500,46),'#5b655f');
+    if(passed(i,hit)){g.fillStyle=DONE;g.beginPath();g.arc(w-16,16,38,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=10;g.beginPath();g.moveTo(w-33,17);g.lineTo(w-20,30);g.lineTo(w+3,3);g.stroke()}
+    g.restore();
+   });
+   if(live&&!calm)wires.forEach(([a,b,at,go],i)=>{
+    const k=(u-go)/.24;if(k<0||k>1)return;
+    const e=k*k*(3-2*k),[x,y]=on(lines[i],e);
+    g.fillStyle='#fff';g.beginPath();g.arc(x,y,30,0,7);g.fill();g.fillStyle=HOT;g.beginPath();g.arc(x,y,21,0,7);g.fill();
+   });
+   const said=out((p-.88)/.05);
+   if(said>0){
+    g.save();g.globalAlpha=said;g.translate(0,CH+(1-said)*26);
+    text('It runs',72,112,font(600,132),CREAM);text('by itself.',72,232,font(600,132),CREAM);
+    g.fillStyle=DONE;g.beginPath();g.roundRect(76,322,190,70,35);g.fill();g.fillStyle='#c9ffe0';g.beginPath();g.arc(114,357,12,0,7);g.fill();text('Live',142,359,font(600,44),'#fff');
+    text('Run '+(run+1),300,359,font(500,50),WIRE);
+    g.restore();
+   }
+   if(p<.88){
+    if(to){cx+=(to[0]-cx)*.55;cy+=(to[1]-cy)*.55}
+    g.fillStyle=HOT;g.strokeStyle='#fff';g.lineWidth=5;
+    g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+14,cy+58);g.lineTo(cx+28,cy+36);g.lineTo(cx+54,cy+32);g.closePath();g.stroke();g.fill();
+    g.beginPath();g.roundRect(cx+40,cy+46,208,60,30);g.fill();text('Franklin',cx+64,cy+78,font(600,40),'#fff');
+   }
    g.restore();
   };
  }

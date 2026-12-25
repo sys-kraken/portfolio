@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {screens} from './screens.js?v=3';
+import {screens} from './screens.js?v=6';
 import {makeChair} from './chair.js?v=5';
 import {idle,rackActivity} from './activity.js';
 import {makeHandoff} from './handoff.js?v=26';
@@ -278,12 +278,18 @@ export async function start(stage){
  R.setAnimationLoop(draw);
 
  /* "Make me a website". On wide screens the movement code is only fetched when somebody asks for it. */
- let handoff,working=null;
+ let handoff,working=null,job='site';
  const fetchMoves=async()=>moves||(moves=await import('./build.js?v=31'));
- async function build(tell){
+ // kind: 'site' for a website, 'flow' for an automation
+ async function build(tell,kind='site'){
   if(!desk)return;
   await fetchMoves();
+  job=kind;
   if(act?.waiting)act.begin(tell);else if(!act)perform(false,tell);
+ }
+ // From the finished job he turns back to the desk and starts the next one.
+ function next(tell,kind){
+  if(act?.next)act.next(tell,kind);else return build(tell,kind);
  }
  async function hire(tell){
   if(!desk)return;
@@ -291,14 +297,14 @@ export async function start(stage){
   R.localClippingEnabled=true;
   handoff??=makeHandoff(stage,scene,camera,LIVE);
   const mode=act?.waiting?'swivel':act?'seated':'standing';
-  const since=act?.waiting?act.at:act?.since;
+  const since=act?.at;
   act?.stop(false);
   perform(false,tell,mode,since);
  }
  // Hire can start at the desk, after the demo, or in the standing pose.
- function perform(seated,tell,presentation=null,since=.2){
+ function perform(seated,tell,presentation=null,since=0){
   const B=moves;
-  if(!wall&&monitors)try{wall=screens(monitors)}catch(e){console.warn('Screens stay still',e)}
+  if(!wall&&monitors)try{wall=screens(monitors,still)}catch(e){console.warn('Screens stay still',e)}
   const actor=B.rig(model);
   model.updateMatrixWorld(true);
   const rest=actor.save(),yawOf=n=>{const d=new THREE.Vector3(0,0,1).applyQuaternion(actor.bones[n].getWorldQuaternion(new THREE.Quaternion()).multiply(actor.Q[n].clone().invert()));return Math.atan2(d.x,d.z)};
@@ -311,6 +317,8 @@ export async function start(stage){
   const early=standing?0:.8,startGesture=swivel?B.TURN-.8:0,shown=startGesture+early+1.75;
   const ARM=/^Right(Shoulder|Arm|ForeArm|Hand)/;
   let putting=null,gaze=0,ease=0;
+  // settled: the moment he finished turning to the visitor. returning: the job he is turning back for.
+  let settled=presentation==='seated'?since-.2:null,returning=null,scanned=null;
   const spot=(x,y,z)=>desk.localToWorld(new THREE.Vector3(x,y,z));
   const replan=()=>{
    S=B.plan(desk,chair,0,new THREE.Vector3(rest.hips.x,0,rest.hips.z));
@@ -325,7 +333,8 @@ export async function start(stage){
    // On phones he swivels on the spot, toward the camera where it already is.
    if(swivel){S.showAt=S.workAt;S.showTo=S.workTo;S.show.copy(spot(-.02,0,.84)).setY(S.work.y);S.lap=true}
    const c=S.showAt.clone().sub(S.show);S.showYaw=Math.atan2(c.x,c.z)-.55;S.showYaw+=Math.round((S.workYaw+2-S.showYaw)/(Math.PI*2))*Math.PI*2;
-   if(seated){S.from=begun??1e6;S.done=begun===null?1e6:begun+B.TYPING+.3;S.end=S.done+B.TURN}
+   if(seated||begun!==null){S.from=begun??1e6;S.done=begun===null?1e6:begun+B.TYPING+.3;S.end=S.done+B.TURN}
+   if(settled!==null){S.end=settled;S.done=settled-B.TURN;S.from=-Infinity}
    // He turns away from the exact moment of typing he was in, and comes back to it.
    if(swivel){S.done=since;S.end=S.done+B.TURN;S.from=Infinity}
    if(!whole)whole=null;
@@ -335,7 +344,7 @@ export async function start(stage){
   const say=p=>{if(p!==phase){phase=p;tell?.(p)}};
   const pose=()=>{
    const c=S.showAt.clone().sub(S.show),look={yaw:Math.atan2(c.x,c.z)+(tracking?px*.22:.04*Math.sin(t*.5)),pitch:tracking?py*.1:0};
-   if(seated&&!still)look.scan=idle(t).scan*(begun===null?1:1-ss(t,begun,begun+.45));
+   if(seated&&!still)look.scan=idle(t).scan*(scanned===null?1:1-ss(t,scanned,scanned+.45));
    if(swivel&&!still)look.scan=idle(S.done).scan*(1-ss(t,S.done,S.done+.5));
    if(presentation){look.yaw=THREE.MathUtils.lerp(look.yaw,Math.atan2(c.x,c.z)-.07,gaze);look.pitch=THREE.MathUtils.lerp(look.pitch,-.035,gaze)}
    const p=B.poseAt(t,S,rest,look,first),body=ss(t,.02,.42),arm=ss(t,.2,.85),fingers=ss(t,S.put-.05,S.put+.25);
@@ -355,7 +364,7 @@ export async function start(stage){
    // Leave headroom during the last step and follow the descent into the seat.
    cam.to.y+=.115*ss(t,S.arrive,S.leave)*(1-ss(t,S.sit,S.sat+.24));
    camera.position.copy(cam.at);camera.lookAt(cam.to);
-   if(!swivel)wall?.site?.(t<S.from?0:THREE.MathUtils.clamp((t-S.from)/(B.TYPING+.2),0,1));
+   if(!swivel)wall?.build?.(t<S.from?0:THREE.MathUtils.clamp((t-S.from)/(B.TYPING+.2),0,1),job);
   };
   const gestureAt=()=>putting?putting.u-putting.t:elapsed-startGesture-early;
   const nodAt=u=>ss(u,1,1.32)-ss(u,1.32,1.71);
@@ -383,7 +392,7 @@ export async function start(stage){
     bones.Spine2.rotateY(angle*.6);
     camera.position.copy(home.at);camera.lookAt(home.to);
    }else{
-    t=swivel?S.done+turnAt():S.end+since+elapsed;
+    t=swivel?S.done+turnAt():since+elapsed;
     pose();
    }
    bones.Head.rotateY(-.44*glance+(standing ? -.06*settle : 0));
@@ -407,8 +416,14 @@ export async function start(stage){
   const everything=()=>{shadow(2048,WIDE);masks.forEach(m=>m.visible=false);backdrop.style.visibility='hidden';camera.layers.enableAll()};
   const gesturing=()=>!!presentation&&(!!putting||elapsed<shown);
   act={
-   replan,get calm(){return whole===false&&!gesturing()},get waiting(){return seated&&begun===null},get at(){return t},get since(){return Math.max(0,t-S.end)},
-   begin(f){tell=f;begun=t;replan()},
+   replan,get calm(){return whole===false&&!gesturing()},get waiting(){return seated&&begun===null},get at(){return t},
+   begin(f){tell=f;begun=scanned=t;replan()},
+   next(f,kind){
+    tell=f;phase='';
+    if(still){job=kind;return}
+    // Move the end of the turn to now, so playing time backwards turns him to the desk from this exact pose.
+    settled=t-.2;returning=kind;replan();
+   },
    putBack(done){
     const finish=()=>{
      // After the website demo he stays at the desk with the site on the monitors.
@@ -433,13 +448,16 @@ export async function start(stage){
      }
      present(dt);
     }else{
-     if(!still)t+=dt;else if(!act.waiting)t=S.end+.01;
-     if(!act.waiting)say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
+     if(returning){
+      t-=dt;
+      if(t<=S.done){t=S.done;job=returning;returning=settled=null;begun=t;replan()}
+     }else if(!still)t+=dt;else if(!act.waiting)t=S.end+.01;
+     if(returning)say('back');else if(!act.waiting)say(t<S.sit?'walk':t<S.done?'build':t<S.end?'turn':'done');
      pose();
     }
     readout&&readout(still?0:dt);wall&&wall(still&&act.waiting?0:dt);
     // While only he moves, the set comes from the baked backdrop. Otherwise everything is drawn live.
-    const moving=presentation?swivel&&gesturing():t<S.end&&(!seated||t>=S.done);
+    const moving=presentation?swivel&&gesturing():!!returning||t<S.end&&(!seated&&begun===null||t>=S.done);
     if(moving&&whole!==true){whole=true;everything()}
     if(!moving&&whole!==false){whole=false;bake(presentation?.5:.15)}
     // A skipped shadow pass projects the previous pose onto the moving body.
@@ -452,13 +470,13 @@ export async function start(stage){
     act=null;actor.load(rest,standing?ARM:null);
     if(presentation)handoff.reset();
     grip.by.add(laptop);laptop.position.copy(grip.at);laptop.quaternion.copy(grip.turn);laptop.visible=true;
-    if(reset){wall?.site?.(null);size()}
+    if(reset){wall?.build?.(null);size()}
    }
   };
  }
  if(desk&&narrow())try{await fetchMoves();post()}catch(e){console.warn('He stands instead',e)}
  up=true;
- return {build,hire,putBack:()=>new Promise(done=>act?.putBack?act.putBack(done):done()),stop:()=>act?.stop(),ready:!!desk,get seated(){return !!act?.waiting}};
+ return {build,next,hire,putBack:()=>new Promise(done=>act?.putBack?act.putBack(done):done()),stop:()=>act?.stop(),ready:!!desk,get seated(){return !!act?.waiting}};
 }
 
 // Franklin stoops a little: rounded upper back, shoulders and head forward.
