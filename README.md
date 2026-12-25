@@ -9,9 +9,9 @@ All content is in `index.html`. The lists are in the script at the bottom:
 - `works`: projects, used by the strip, the work cards, the project viewer and the footer
 - `services`, `flow`, `layers`, `plans`, `faq`, `jobs`: the sections of the same name
 
-## Project form
+## Contact form
 
-“Start a project” posts to the Cloudflare Worker in `visitor-worker/`, which passes the message to Telegram. After changing the Worker, run `npx wrangler deploy` in that folder. The bot token and chat id are Worker secrets, so they are never in the repo.
+Every contact button opens the form (`data-start` sets the preselected kind, `data-title` the heading). It posts to the Cloudflare Worker in `visitor-worker/`, which passes the message to Telegram. After changing the Worker, run `npx wrangler deploy` in that folder. The bot token and chat id are Worker secrets, so they are never in the repo.
 
 ## Images
 
@@ -29,4 +29,4 @@ Each project has an original 3D artwork: `img/<name>-art.jpg` (cards) and `img/<
 
 The six-monitor desk loads from `avatar/workstation.glb` and the two server racks load from `avatar/servers.glb`. The local Blender source is `3d/Franklin-workstation.blend`. Both web models use the origin with no rotation so the script can position them independently for desktop and mobile.
 
-`avatar/activity.js` schedules idle gestures and animates the cooling fans and simulated activity lights on the server racks. “Make me a website” and “Automate my work” are drawn on the monitors by `site()` and `flow()` in `avatar/screens.js`. “Hire me” presents a rolled résumé in `avatar/handoff.js`. Clicking it opens `resume/FranklinTripole-Resume.pdf`. When replacing the résumé, refresh the fallback image `resume/FranklinTripole-preview.webp` from the first page of the PDF.
+`avatar/activity.js` schedules idle gestures and animates the cooling fans and simulated activity lights on the server racks. “Make me a website” and “Automate my work” are drawn on the monitors by `site()` and `flow()` in `avatar/screens.js`. “Hire me” presents a rolled résumé in `avatar/handoff.js`. Clicking it opens the résumé in a window on the page. When replacing the résumé, refresh both images of its page: `resume/FranklinTripole-page.webp` (1800 px wide, shown in the résumé window) and the smaller `resume/FranklinTripole-preview.webp`.
