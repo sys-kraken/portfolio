@@ -9,6 +9,10 @@ All content is in `index.html`. The lists are in the script at the bottom:
 - `works`: projects, used by the strip, the work cards, the project viewer and the footer
 - `services`, `flow`, `layers`, `plans`, `faq`, `jobs`: the sections of the same name
 
+## Project form
+
+“Start a project” posts to the Cloudflare Worker in `visitor-worker/`, which passes the message to Telegram. After changing the Worker, run `npx wrangler deploy` in that folder. The bot token and chat id are Worker secrets, so they are never in the repo.
+
 ## Images
 
 Each project has an original 3D artwork: `img/<name>-art.jpg` (cards) and `img/<name>-tall.jpg` (strip). Its real screens are `img/<name>.jpg` and `img/<name>-1.jpg` onwards (set how many with `g` in `works`).

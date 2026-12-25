@@ -40,7 +40,7 @@ export async function start(stage){
  const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
  const loader=new GLTFLoader().setDRACOLoader(draco);
  const [g,station,rackModel]=await Promise.all([
-  loader.loadAsync(HERE+'avatar.glb?v=mouth2'),
+  loader.loadAsync(HERE+'avatar.glb?v=mustache1'),
   loader.loadAsync(HERE+'workstation.glb?v=cables1').catch(e=>console.warn('Workstation unavailable',e)),
   loader.loadAsync(HERE+'servers.glb').catch(e=>console.warn('Servers unavailable',e))
  ]);
@@ -553,22 +553,24 @@ function makeLaptop(hand){
  return laptop;
 }
 
-/* the sunglasses: a code feed on one lens, dials on the other */
-function glasses(mesh){
+/* the sunglasses: a code feed on one lens, dials on the other. The canvas is 300 units wide across both
+   lenses; L and M are the parts of it that stay clear of the frame and the nose bridge */
+function glasses(mesh,sharp=2){
+ const L={x:20,y:20,w:96},M={x:187,y:20,w:96};
  mesh.updateMatrixWorld(true);
  const pos=mesh.geometry.attributes.position,v=new THREE.Vector3(),pts=[];let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;
  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);pts.push(v.x,v.y);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}
  const uv=new Float32Array(pos.count*2);for(let i=0;i<pos.count;i++){uv[i*2]=(pts[i*2]-x0)/(x1-x0||1);uv[i*2+1]=(pts[i*2+1]-y0)/(y1-y0||1)}
  mesh.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
- const W=300,H=Math.max(72,Math.round(W*(y1-y0)/(x1-x0||1))),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;mesh.material=new THREE.MeshPhysicalMaterial({map:tex,roughness:.18,clearcoat:.35,clearcoatRoughness:.14,envMapIntensity:.23,emissiveMap:tex,emissive:0x888888});
+ const W=300,H=Math.max(72,Math.round(W*(y1-y0)/(x1-x0||1))),cv=document.createElement('canvas');cv.width=W*sharp;cv.height=H*sharp;const g=cv.getContext('2d',{willReadFrequently:true});g.scale(sharp,sharp);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;mesh.material=new THREE.MeshPhysicalMaterial({map:tex,roughness:.18,clearcoat:.35,clearcoatRoughness:.14,envMapIntensity:.23,emissiveMap:tex,emissive:0x888888});
  const FEED=['deploy --edge --prod','> build ok','docker ps','> running','n8n run lead-route','> sheet +1 row','curl -I hydrogen.ca','> HTTP/2 200','git push origin main','> main -> main','webflow publish','> live','wg show','> peer ok','nginx -t','> syntax ok'];
- const dials=[['HUMOR',75],['HONESTY',90],['TRUST',100],['CPU',23],['NET',61]],lines=[];let f=0,typed='',acc=1,step=0;
+ const dials=[['CPU',34],['RAM',62],['GPU',71],['DISK',48],['NET',57]],lines=FEED.slice(0,5);let f=5,typed='',acc=1,step=0;
  return dt=>{acc+=dt;if(acc<.07)return;acc=0;step++;const to=FEED[f%FEED.length];
   if(typed.length<to.length)typed+=to[typed.length];else if(step%6===0){lines.push(typed);typed='';f++;if(lines.length>20)lines.shift()}
-  if(step%5===0){dials[3][1]=Math.max(8,Math.min(95,dials[3][1]+(Math.random()-.5)*18));dials[4][1]=Math.max(15,Math.min(98,dials[4][1]+(Math.random()-.5)*22))}
-  g.fillStyle='#0c0d0f';g.fillRect(0,0,W,H);g.font='600 8px ui-monospace,Consolas,monospace';g.textBaseline='top';
-  lines.slice(1-Math.floor((H-4)/9)).concat(typed+(step%2?'_':' ')).forEach((l,i)=>{g.fillStyle=l[0]==='>'?'#ff7a45':'#f7f6f3';g.fillText(l,5,4+i*9)});
-  dials.forEach(([n,x],i)=>{const y=3+i*9;if(y+9>H)return;g.fillStyle='#f7f6f3';g.fillText(n,W/2+4,y);const bw=W/2-52;g.fillStyle='rgba(247,246,243,.18)';g.fillRect(W/2+46,y+2,bw,4);g.fillStyle='#ff5a1f';g.fillRect(W/2+46,y+2,bw*x/100,4)});
+  if(step%5===0)for(const [n,by] of [[0,18],[1,3],[2,10],[4,22]])dials[n][1]=Math.max(12,Math.min(95,dials[n][1]+(Math.random()-.5)*by));
+  g.fillStyle='#0c0d0f';g.fillRect(0,0,W,H);g.font='600 8px ui-monospace,Consolas,monospace';g.textBaseline='middle';
+  lines.slice(-5).concat(typed+(step%2?'_':' ')).forEach((l,i)=>{g.fillStyle=l[0]==='>'?'#ff7a45':'#f7f6f3';g.fillText(l,L.x,L.y+5+i*11,L.w)});
+  dials.forEach(([n,x],i)=>{const y=M.y+6+i*13,bx=M.x+27,bw=M.w-27;g.fillStyle='#f7f6f3';g.fillText(n,M.x,y,24);g.fillStyle='rgba(247,246,243,.18)';g.fillRect(bx,y-2.5,bw,4);g.fillStyle='#ff5a1f';g.fillRect(bx,y-2.5,bw*x/100,4)});
   tex.needsUpdate=true};
 }

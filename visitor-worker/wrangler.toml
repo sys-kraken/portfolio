@@ -5,3 +5,12 @@ compatibility_date = "2026-09-01"
 # Secrets (set with `npx wrangler secret put <NAME>`, never committed):
 #   TG_TOKEN — Telegram bot token from @BotFather
 #   TG_CHAT  — your Telegram chat id
+
+# The project form: at most 3 messages a minute from one address (needs wrangler 4.36 or later)
+[[ratelimits]]
+name = "FORM_LIMIT"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60

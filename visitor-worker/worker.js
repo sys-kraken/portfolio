@@ -1,9 +1,9 @@
-// Visitor alerts: the portfolio pings this Worker once per visit and the
-// Worker forwards a summary to Telegram. The bot token and chat id live in
+// Two jobs, both ending in Telegram: POST /project delivers the portfolio's
+// "Start a project" form, and POST / sends a visitor alert. The bot token and chat id live in
 // Cloudflare secrets (TG_TOKEN, TG_CHAT) — they never ship to the browser.
 
 const ALLOWED = [
-  'https://syskraken.github.io',
+  'https://sys-kraken.github.io',
   'http://localhost',
   'http://127.0.0.1',
 ];
@@ -42,12 +42,58 @@ function parseUA(ua) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).slice(0, 300);
 
+// The form trusts nothing from the browser: every field is trimmed, capped and escaped here too
+const clean = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').trim().slice(0, max).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+async function project(request, env, origin) {
+  const reply = (status, data) => Response.json(data, { status, headers: cors(origin) });
+
+  let b;
+  try { b = await request.json(); } catch {}
+  if (!b || typeof b !== 'object') return reply(400, { ok: false, error: 'Bad request' });
+  if (b.website2) return reply(200, { ok: true }); // hidden field: only bots fill it in
+
+  const name = clean(b.name, 80), email = clean(b.email, 120), about = clean(b.about, 1200);
+  if (!name || !about || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { ok: false, error: 'Missing name, email or message' });
+
+  if (env.FORM_LIMIT) {
+    const { success } = await env.FORM_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+    if (!success) return reply(429, { ok: false, error: 'Too many messages' });
+  }
+
+  const row = (label, value) => (value ? `<b>${label}:</b> ${value}` : null);
+  const text = [
+    '<b>NEW PROJECT</b>',
+    row('Need', clean(b.need, 60)),
+    row('Timeline', clean(b.timeline, 60)),
+    row('Name', name),
+    row('Email', email),
+    row('Link', clean(b.link, 300)),
+    '',
+    about,
+  ].filter((l) => l !== null).join('\n');
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    });
+    if (res.ok) return reply(200, { ok: true });
+    console.error('Telegram said', res.status);
+  } catch (err) {
+    console.error('Telegram unreachable', err.message);
+  }
+  return reply(502, { ok: false, error: 'Not delivered' });
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     if (!allowed(origin)) return new Response('Forbidden', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors(origin) });
+    if (new URL(request.url).pathname === '/project') return project(request, env, origin);
 
     let body = {};
     try { body = await request.json(); } catch {}

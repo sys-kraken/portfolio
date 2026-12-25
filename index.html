@@ -35,7 +35,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,Inte
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
-button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .wrap{max-width:1176px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px))}
 .up{text-transform:uppercase;font-weight:500;font-size:14px;letter-spacing:-.03em}
 .mut{color:var(--mut)}
@@ -93,7 +93,6 @@ nav{display:flex;align-items:center;justify-content:space-between;height:56px}
 /* three-column intro blocks */
 .tri{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,1fr);gap:24px 40px;align-items:start}
 .tri .lead{font-size:clamp(21px,2.2vw,26px);line-height:1.25;letter-spacing:-.035em;margin-bottom:28px}
-.tri .num{text-align:right;font-size:12px;font-weight:500}
 .tri .label{font-size:12px;font-weight:500;text-transform:uppercase}
 @media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr) auto}.tri>div:nth-child(2){grid-column:1/-1;grid-row:2}}
 
@@ -292,8 +291,43 @@ dialog::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
 .lb-txt h3{font-size:24px;font-weight:500;text-transform:uppercase;letter-spacing:-.045em;line-height:1.05;padding-right:40px}
 .lb-txt p{color:var(--mut);font-size:14px}
 .lb-nav{display:flex;gap:16px;margin-top:8px}
-#lbClose{position:absolute;z-index:1;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+#lbClose,#pjClose{position:absolute;z-index:1;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
 @media(max-width:760px){.lb{grid-template-columns:minmax(0,1fr)}.lb-img{padding:16px;min-height:0}.lb-img img{max-height:45vh}}
+
+/* project form */
+#pj{width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:hidden}
+#pj[open]{display:grid}
+.pj{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:minmax(0,1fr);max-height:inherit}
+.pj-side{background:var(--card);padding:32px;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+.pj-side h2{font-size:clamp(32px,4vw,48px);font-weight:500;line-height:.95;letter-spacing:-.06em;text-transform:uppercase}
+.pj-side p{font-size:15px;max-width:32ch}
+.pj-side img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);margin-top:auto}
+.pj form{padding:32px;display:grid;gap:24px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
+.pj fieldset{border:0;margin:0;padding:0}
+.pj legend,.pj .f>span{padding:0;font-size:13px;font-weight:500;color:var(--mut)}
+.pj .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pj .opts label{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);font-size:14px;cursor:pointer;transition:background-color .2s,color .2s}
+.pj .opts input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.pj .opts label:hover{background:var(--line)}
+.pj .opts label:has(:checked){background:var(--btn);color:var(--on)}
+.pj .opts label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.pj .f{display:block}
+.pj .f input,.pj .f textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--faint);border-radius:0;background:none;padding:8px 0 12px;font-size:16px;line-height:1.5;outline:none}
+.pj .f textarea{resize:none;field-sizing:content;min-height:84px;max-height:180px}
+.pj .f :is(input,textarea):focus{border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+.pj ::placeholder{color:var(--mut);opacity:.75}
+.pj .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.pj .note{margin:0;min-height:20px}
+.pj [hidden]{display:none}
+.pj .pill[aria-disabled=true]{opacity:.6;cursor:default}
+.pj-done{padding:32px;display:grid;gap:16px;align-content:center;justify-items:start;outline:none}
+.pj-done h3{font-size:clamp(32px,4vw,48px);font-weight:500;line-height:.95;letter-spacing:-.06em;text-transform:uppercase}
+.pj-done p{max-width:36ch;margin-bottom:8px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .pj{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .pj-side{padding:20px 64px 20px 24px}.pj-side h2{font-size:24px;line-height:28px;letter-spacing:-.05em}.pj-side :is(img,p){display:none}
+ .pj form,.pj-done{padding:24px}.pj .two{grid-template-columns:minmax(0,1fr)}
+}
 
 /* ---------- motion ---------- */
 :root{interpolate-size:allow-keywords;--out:cubic-bezier(.16,1,.3,1)}
@@ -335,7 +369,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
  <div class="hero-row">
   <div>
    <p class="mut">Web developer. I build production websites and web apps, plus the server, network and automation layer they run on.</p>
-   <div class="acts"><a class="pill" href="#contact">Start a project</a><a class="lnk" href="#work">See the work <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+   <div class="acts"><a class="pill" href="#contact" data-start>Start a project</a><a class="lnk" href="#work">See the work <svg width="14" height="14"><use href="#ne"/></svg></a></div>
   </div>
   <div class="info">
    <div><span>Status</span><span>Available for work</span></div>
@@ -360,7 +394,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
  <div class="ask" id="askBar">
   <button class="pill" type="button" id="askGo">Make me a website</button>
   <button class="pill" type="button" id="askFlow">Automate my work</button>
-  <a class="pill" id="askCta" href="#contact" hidden>Start a project</a>
+  <a class="pill" id="askCta" href="#contact" data-start hidden>Start a project</a>
   <button class="pill hire" id="askHire" type="button" aria-controls="resumeSheet resumeActions"><span id="hireLabel">Hire me</span> <svg width="16" height="16" aria-hidden="true"><use href="#ne"/></svg></button>
   <button class="lnk" type="button" id="askAgain" hidden>Play it again</button>
   <button class="lnk" type="button" id="askNext" hidden></button>
@@ -381,7 +415,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
    <p class="lead">I build web platforms end to end, from the interface through to the infrastructure it’s deployed on. Most of my work is agency and product sites, where the brief arrives as a design file and has to ship fast, accessible and easy to maintain.</p>
    <div class="acts"><a class="pill" href="#work">See the work</a><a class="lnk" href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Read my resume <svg width="14" height="14"><use href="#ne"/></svg></a></div>
   </div>
-  <span class="num">01</span>
+  <span></span>
  </div>
  <div class="artists">
   <div class="tri"><span></span><div><p class="mut" style="font-size:13px">Tools I reach for most</p>
@@ -425,7 +459,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
    <p class="lead">I also run my own server and network at home: containers, separate VLANs, local DNS and automated workflows. I break things there on purpose, before they reach anything a client depends on.</p>
    <div class="acts"><a class="pill" href="#contact">Work with me</a><a class="lnk" href="#experience">My experience <svg width="14" height="14"><use href="#ne"/></svg></a></div>
   </div>
-  <span class="num">02</span>
+  <span></span>
  </div>
  <div class="tri"><span></span><div>
   <div class="photo"><img src="img/island.jpg" alt="3D artwork: a server rack on a small island between two palm trees, with an orange sun and an orange cable running out to sea" loading="lazy"><span style="top:16px;right:18px;text-align:right">Home lab<br>Danao City, Cebu</span></div>
@@ -489,7 +523,7 @@ dialog[open]::backdrop{animation:fade .4s ease}
   <p class="mut">Danao City, Cebu,<br>Philippines</p>
   <div class="cols"><a href="#work">Work</a><a href="#services">Services</a><a href="#layers">Builds</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="https://github.com/sys-kraken" target="_blank" rel="noopener">GitHub</a><a href="resume/FranklinTripole-Resume.pdf" target="_blank" rel="noopener">Resume</a><a href="#top">Back to top</a></div>
  </div>
- <div class="copy"><span>© 2026 Franklin Tripole</span><span>Designed and built in Danao City</span></div>
+ <div class="copy"><span>© 2026 Franklin Tripole</span></div>
 </footer>
 
 <dialog id="lb" aria-labelledby="lbT">
@@ -505,6 +539,31 @@ dialog[open]::backdrop{animation:fade .4s ease}
    <a class="pill" id="lbGo" target="_blank" rel="noopener" style="justify-self:start"></a>
    <div class="lb-nav"><button class="lnk" id="lbPrev">← Previous</button><button class="lnk" id="lbNext">Next →</button></div>
   </div>
+ </div>
+</dialog>
+
+<dialog id="pj" aria-labelledby="pjT">
+ <button id="pjClose" type="button" aria-label="Close"><svg width="18" height="18" style="transform:rotate(45deg)"><use href="#pl"/></svg></button>
+ <div class="pj">
+  <div class="pj-side">
+   <h2 id="pjT">Start a project</h2>
+   <p class="mut">Tell me what you have in mind. It comes straight to me.</p>
+   <img id="pjImg" alt="">
+  </div>
+  <form id="pjForm">
+   <fieldset><legend>What do you need?</legend><div class="opts" id="pjKind"></div></fieldset>
+   <label class="f"><span>About the project</span><textarea id="pjText" required maxlength="1200" rows="3"></textarea></label>
+   <fieldset><legend>Timeline (optional)</legend><div class="opts" id="pjWhen"></div></fieldset>
+   <div class="two">
+    <label class="f"><span>Your name</span><input id="pjName" type="text" required maxlength="80" autocomplete="name"></label>
+    <label class="f"><span>Your email</span><input id="pjEmail" type="email" required maxlength="120" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="An address like name@example.com" autocomplete="email"></label>
+   </div>
+   <label class="f"><span>Website or design link (optional)</span><input id="pjLink" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+   <input type="text" id="pjBot" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+   <div class="acts"><button class="pill" id="pjSend" type="submit">Send</button><button class="lnk" id="pjCopy" type="button" hidden>Copy message</button></div>
+   <p id="pjMsg" class="note" aria-live="polite"></p>
+  </form>
+  <div class="pj-done" id="pjDone" tabindex="-1" hidden><h3>Sent</h3><p class="mut" id="pjThanks"></p><button class="pill" id="pjOkay" type="button">Close</button></div>
  </div>
 </dialog>
 
@@ -632,7 +691,7 @@ drawLayer();
 /* avatar: the 3D code and model load only when the section is close */
 const stage=$('stage');
 new IntersectionObserver(async(e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();
- try{const me=await (await import('./avatar/avatar.js?v=build39')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
+ try{const me=await (await import('./avatar/avatar.js?v=build42')).start(stage);stage.classList.add('on');if(me.ready)ask(me)}
  catch(err){console.warn('Avatar unavailable',err);$('meet').remove()}},{rootMargin:'100px'}).observe(stage);
 
 /* "Make me a website" and "Automate my work": he walks to the desk (on phones he is already there) and builds it on the monitors */
@@ -654,6 +713,7 @@ function ask(me){
   for(const k of Object.values(jobs)){k.go.textContent=k===j&&!done&&j[phase]||k.idle;k.go.hidden=done||!!phase&&k!==j}
   cta.hidden=again.hidden=next.hidden=!done;
   next.textContent=j.next;
+  cta.dataset.start=job==='flow'?'Automation':'Website';
   if(done){if(had)cta.focus({preventScroll:true});busy=false}
  };
  const frameStage=()=>{
@@ -720,17 +780,61 @@ function ask(me){
 /* hire */
 const ok='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const plans=[
- {n:'Freelance',tag:'Open',a:'Project',d:'For a site, a redesign or an automation with a clear finish line.',f:['Website and Webflow builds','Redesigns of an existing site','n8n, Make and Zapier workflows','Server and network setup'],b:'Start a project',h:mail('Project enquiry','Hi Franklin,\n\nWhat I need:\nTimeline:\nLinks or design files:\n')},
+ {n:'Freelance',tag:'Open',a:'Project',d:'For a site, a redesign or an automation with a clear finish line.',f:['Website and Webflow builds','Redesigns of an existing site','n8n, Make and Zapier workflows','Server and network setup'],b:'Start a project',h:'#contact',form:true},
  {n:'Full-time',tag:'Open',a:'Role',d:'For teams that want a developer who can also run what gets shipped.',f:['Webflow, WordPress, Framer, Shopify','JavaScript, TypeScript, React, Python','Docker, Nginx, Cloudflare, Linux','Agency experience since 2024'],b:'Talk about a role',h:mail('Full-time role','Hi Franklin,\n\nCompany:\nRole:\n')}
 ];
-$('plans').innerHTML=plans.map(p=>`<div class="plan"><div class="top"><h3>${p.n}</h3><span>${p.tag}</span></div><p class="mut" style="font-size:14px">${p.d}</p><div class="amt">${p.a}</div><a class="pill" href="${p.h}">${p.b} ${ne}</a><ul>${p.f.map(x=>`<li>${ok}<span>${x}</span></li>`).join('')}</ul></div>`).join('');
+$('plans').innerHTML=plans.map(p=>`<div class="plan"><div class="top"><h3>${p.n}</h3><span>${p.tag}</span></div><p class="mut" style="font-size:14px">${p.d}</p><div class="amt">${p.a}</div><a class="pill" href="${p.h}"${p.form?' data-start':''}>${p.b} ${ne}</a><ul>${p.f.map(x=>`<li>${ok}<span>${x}</span></li>`).join('')}</ul></div>`).join('');
+
+/* project form: every "Start a project" button opens it; the artwork follows the choice */
+/* visitor-worker/ passes it on to my Telegram */
+const FORM_URL='https://portfolio-visitor.nzeus624.workers.dev/project';
+const pj=$('pj'),pjNote='Goes straight to me. I’ll reply by email.';
+let sending=false;
+const kinds={
+ Website:['design','A new site for my resort, about six pages'],
+ Redesign:['editor','Our current site is slow and hard to use on a phone'],
+ Automation:['automation','When someone fills in our form, add it to a sheet and message me'],
+ 'Server or network':['server','Move our site to its own server and set up the domain'],
+ 'Something else':['network','What you need, in your own words']
+};
+const radios=(name,list)=>list.map(v=>`<label><input type="radio" name="${name}" value="${v}">${v}</label>`).join('');
+$('pjKind').innerHTML=radios('kind',Object.keys(kinds));
+$('pjWhen').innerHTML=radios('when',['As soon as possible','In 1 to 3 months','No rush']);
+const picked=n=>$('pjForm').elements[n].value;
+const pickKind=k=>{$('pjForm').elements.kind.value=k;const [i,hint]=kinds[k];$('pjImg').src=`img/layer-${i}.jpg`;$('pjText').placeholder=hint};
+const openPj=k=>{if($('pjForm').hidden){$('pjForm').hidden=false;$('pjDone').hidden=true}
+ pickKind(k||picked('kind')||'Website');if(!sending)$('pjMsg').textContent=pjNote;if(!pj.open)pj.showModal();$('pjForm').querySelector('[name=kind]:checked').focus({preventScroll:true})};
+const letter=()=>{const v=id=>$(id).value.trim(),k=picked('kind'),w=picked('when');
+ return`Hi Franklin,\n\n${v('pjText')}\n\nWhat I need: ${k}\n${w?`Timeline: ${w}\n`:''}${v('pjLink')?`Link: ${v('pjLink')}\n`:''}\n${v('pjName')}\n${v('pjEmail')}\n`};
+/* spaces alone do not count as an answer */
+const pjOk=()=>{for(const id of ['pjText','pjName'])if(!$(id).value.trim())$(id).value='';return $('pjForm').reportValidity()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openPj(b.dataset.start)});
+$('pjKind').addEventListener('change',e=>pickKind(e.target.value));
+$('pjForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(sending||!pjOk())return;
+ const btn=$('pjSend'),name=$('pjName').value.trim(),email=$('pjEmail').value.trim();
+ sending=true;btn.textContent='Sending…';btn.setAttribute('aria-disabled','true');$('pjMsg').textContent='';
+ try{
+  const res=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({need:picked('kind'),timeline:picked('when'),about:$('pjText').value,name,email,link:$('pjLink').value,website2:$('pjBot').value}),signal:AbortSignal.timeout(20000)});
+  if(!res.ok||!(await res.json()).ok)throw new Error('status '+res.status);
+  $('pjThanks').textContent=`Thanks, ${name}. I’ll reply to ${email}.`;
+  $('pjForm').reset();$('pjCopy').hidden=true;$('pjForm').hidden=true;$('pjDone').hidden=false;$('pjDone').focus({preventScroll:true});
+ }catch(err){
+  console.warn('Project form',err);$('pjCopy').hidden=false;$('pjMsg').textContent=`That didn’t send. Try again, or copy the message and email it to ${MAIL}.`;
+ }
+ sending=false;btn.textContent='Send';btn.removeAttribute('aria-disabled');
+});
+$('pjOkay').addEventListener('click',()=>pj.close());
+$('pjCopy').addEventListener('click',async()=>{if(!pjOk())return;try{await navigator.clipboard.writeText(letter());$('pjMsg').textContent=`Copied. Send it to ${MAIL}.`}catch(err){$('pjMsg').textContent=`Couldn’t copy. Write to ${MAIL} instead.`}});
+$('pjClose').addEventListener('click',()=>pj.close());
+/* close on a click outside, but not when a text selection ends out there */
+let pjOut=false;pj.addEventListener('pointerdown',e=>{pjOut=e.target===pj});pj.addEventListener('click',e=>{if(e.target===pj&&pjOut)pj.close()});
 
 /* faq */
 const faq=[
  ['What do you build with?','Webflow for most company sites, plus WordPress, Framer, Wix and Shopify. For custom work I use JavaScript, TypeScript, React, Node.js and Python.'],
  ['Can you work from our design file?','Yes, that’s most of what I do. Send the Figma link and I’ll build it as responsive components.'],
  ['Can you redesign a site we already have?','Yes. Elsalvador Beach Resort and The Beach House are both redesigns, and both are in the work section.'],
- ['Do you handle hosting and DNS too?','Yes. I run my own server and network, so domains, DNS, reverse proxies and tunnels are familiar ground.'],
  ['Which languages do you speak?','English, Tagalog and Visaya.'],
  ['Where are you, and when are you online?','Danao City, Cebu, in the Philippines. That’s UTC+8, and my local time is at the top of this page.']
 ];
